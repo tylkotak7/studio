@@ -149,6 +149,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .row [aria-current=true]{color:#fff}
 .row [aria-current=true] img{opacity:1;box-shadow:0 0 0 2.5px #000,0 0 0 5px #fff}
 .row button:active img{transform:scale(.92)}
+@media(max-width:819.98px){
+ [data-d="gry"] .info{padding-block:10px}
+ [data-d="gry"] .info h3{font-size:clamp(23px,6.3vw,26px);font-stretch:100%}
+ [data-d="gry"] .info p{font-size:15px;line-height:1.3;min-height:2.6em;margin:4px 0 9px}
+ [data-d="gry"] .info .btn{min-height:44px;padding-inline:16px}
+ [data-d="gry"] .row{padding-block:8px}
+ [data-d="gry"] .row button{gap:4px}
+ [data-d="gry"] .row img{width:min(48px,100%);border-radius:12px}
+}
 @media(max-width:374px){.row button{font-size:12px;font-stretch:72%}}
 @media(min-width:820px){
  .view{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
@@ -193,11 +202,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 const L = 'https://tylkotak7.github.io/';
 const DANE = {
  gry: [
-  {id:'demolka', film:1, n:'Demolka: Tornado i Dzik', k:'Demolka', c:'#4a1a78', p:'50% 38%', url:L+'rozwalka/', o:'Wybierz dzika albo tornado i rozwal miasto z klocków, zanim skończy się czas.'},
-  {id:'trigger', film:1, n:'Trigger AR', k:'Trigger AR', c:'#1d4a45', p:'62% 50%', typ:'wide', url:L+'trigger-ar/', o:'Pojedynek 1 na 1 z kamerą telefonu. Jest też trening bez kamery.'},
-  {id:'kanapowa', film:1, n:'Kanapowa Bitwa', k:'Kanapowa', c:'#2447a8', p:'42% 50%', typ:'tv', url:L+'tv', o:'Impreza na telewizorze dla 2–8 osób. Skanujesz kod QR i grasz telefonem.'},
-  {id:'discgolf', film:1, n:'Disc Golf PL', k:'Disc Golf', c:'#1f5c35', p:'50% 48%', url:L+'discgolf/', o:'Rzucaj do kosza na prawdziwych polach. Solo albo online.'},
-  {id:'wieza', film:1, n:'Ostatnia Wieża', k:'Wieża', c:'#33276b', p:'50% 30%', url:L+'ostatnia-wieza/', o:'Układaj wieżę klocek po klocku. Celne trafienia wysyłają wojsko do walki.'}
+  {id:'demolka', film:1, n:'Demolka: Tornado i Dzik', k:'Demolka', c:'#4a1a78', p:'50% 38%', url:L+'rozwalka/', o:'Zostań dzikiem lub tornadem i zrównaj miasto z ziemią!'},
+  {id:'trigger', film:1, n:'Trigger AR', k:'Trigger AR', c:'#1d4a45', p:'62% 50%', typ:'wide', url:L+'trigger-ar/', o:'Graj 1 na 1 z kamerą lub trenuj bez niej.'},
+  {id:'kanapowa', film:1, n:'Kanapowa Bitwa', k:'Kanapowa', c:'#2447a8', p:'42% 50%', typ:'tv', url:L+'tv', o:'Grajcie na TV w 2–8 osób. Telefon jest kontrolerem.'},
+  {id:'discgolf', film:1, n:'Disc Golf PL', k:'Disc Golf', c:'#1f5c35', p:'50% 48%', url:L+'discgolf/', o:'Rzucaj na prawdziwych polach solo lub online.'},
+  {id:'wieza', film:1, n:'Ostatnia Wieża', k:'Wieża', c:'#33276b', p:'50% 30%', url:L+'ostatnia-wieza/', o:'Buduj wieżę. Celne trafienia wysyłają wojsko do walki.'}
  ],
  apki: [
   {id:'jedzonko', film:1, n:'Jedzonko Wągrowiec', k:'Jedzonko', c:'#b92d18', p:'50% 0', url:L+'jedzonko-wagrowiec/', apk:'https://github.com/tylkotak7/jedzonko-wagrowiec/releases/latest/download/JedzonkoWagrowiec.apk', o:'37 knajp: co jest otwarte, menu z cenami, mapa i koło fortuny.'},
