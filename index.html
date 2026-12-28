@@ -183,23 +183,59 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <main id="main"></main>
 
 <style>
-.end{background:#4a2fc4;color:#fff;padding:clamp(80px,18vh,180px) var(--pad) 40px}
-.end h2{font-size:clamp(46px,13vw,190px);line-height:.95;letter-spacing:-.05em}
-.end p{font-size:20px;margin:22px 0 28px;max-width:40ch}
-.fbk{display:grid;gap:34px}
-.end form{display:grid;gap:8px;background:#fff;color:#000;border-radius:24px;padding:24px 20px}
-.end fieldset{border:0;margin:0 0 12px;padding:0}.end legend,.end label{font-weight:700;padding:0;margin-bottom:8px;font-size:17px}
-.wybor{display:flex;flex-wrap:wrap;gap:8px}
-.wybor button{min-height:44px;padding:0 14px;border-radius:10px;background:#eceaf6;font-weight:600;font-size:16px;transition:background .15s,color .15s}
-.wybor [aria-pressed=true]{background:#4a2fc4;color:#fff}
-.end textarea,.end input{font:inherit;color:#000;background:#fff;border:2px solid #b9b3d6;border-radius:12px;padding:12px 14px;width:100%;margin-bottom:12px;resize:vertical}
-.end textarea:focus,.end input:focus{outline:0;border-color:#4a2fc4;box-shadow:0 0 0 3px #4a2fc440}
-.end form .btn{width:100%}.end form .btn:disabled{opacity:.55}
-.end .stan{margin:4px 0 0;font-size:16px;font-weight:600;min-height:1.5em}.stan.zle{color:#b3200c}.stan.ok{color:#146c2e}
-.podaj{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:clamp(56px,10vh,100px)}.podaj h3{font-size:clamp(24px,4vw,40px);margin:0}
+@font-face{font-family:Caveat;src:url(font/caveat-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Caveat;src:url(font/caveat-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+.end{--noc:#1b1145;--zorza:#ff7f5c;background:#0f0829;color:#fff;overflow:clip}
+.niebo{position:relative;isolation:isolate;display:grid;gap:30px;padding:clamp(72px,14vh,140px) var(--pad) 0;background:radial-gradient(1.5px 1.5px at 12% 8%,#fff,#fff0),radial-gradient(2px 2px at 31% 4%,#ffe9b8,#fff0),radial-gradient(1.5px 1.5px at 52% 11%,#fff,#fff0),radial-gradient(2px 2px at 71% 5%,#fff,#fff0),radial-gradient(1.5px 1.5px at 88% 13%,#ffe9b8,#fff0),radial-gradient(1.5px 1.5px at 6% 24%,#fff,#fff0),radial-gradient(1.5px 1.5px at 94% 29%,#fff,#fff0),radial-gradient(2px 2px at 44% 21%,#fff,#fff0),linear-gradient(var(--noc),#3a1c78 42%,#a33a78 76%,var(--zorza))}
+.niebo::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-1px;height:clamp(90px,15vw,190px);background:#0f0829;border-radius:50% 50% 0 0/100% 100% 0 0}
+.end h2{font-size:clamp(46px,12vw,150px);line-height:.95;letter-spacing:-.05em}
+.niebo .wstep p{font-size:20px;margin:18px 0 0;max-width:34ch}
+.list{position:relative;z-index:2;color:#221650;border-radius:6px;padding:12px;background:repeating-linear-gradient(-45deg,#ff4f6a 0 16px,#fff 16px 28px,#3a2fa8 28px 44px,#fff 44px 56px);box-shadow:0 24px 60px #0a042080}
+.kartka{background:#fffdf8;border-radius:2px;padding:22px 18px 20px;display:grid;gap:14px}
+.gora{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.recznie{font-family:Caveat,cursive;font-weight:700;font-size:46px;line-height:1}
+.znaczek{flex:none;border:6px dotted #fffdf8;background:#ffab1a;box-sizing:content-box;width:52px;height:60px;display:grid;place-items:center;transform:rotate(4deg)}
+.znaczek img{width:38px}
+.end fieldset{border:0;margin:0;padding:0}.end legend,.end label{font-weight:650;padding:0;margin-bottom:8px;font-size:16px}
+.wybor{display:flex;flex-wrap:wrap;gap:7px}
+.wybor button{min-height:44px;padding:0 13px;border-radius:22px;box-shadow:inset 0 0 0 1.5px #22165040;color:#221650;font-weight:600;font-size:16px;transition:background .15s,color .15s}
+.wybor button:hover{background:#ffab1a33}
+.wybor [aria-pressed=true]{background:#221650;color:#fff}.oceny [aria-pressed=true]{background:#ffab1a;color:#221650;box-shadow:inset 0 0 0 2px #221650}
+.end textarea,.end input{font:600 27px/36px Caveat,cursive;color:#2b1fa0;border:0;border-radius:0;width:100%;outline:0}
+.end textarea{display:block;min-height:152px;padding:0 2px 8px;resize:none;field-sizing:content;background:repeating-linear-gradient(#0000 0 34px,#2216502e 34px 36px) local}
+.end textarea:focus{background-image:repeating-linear-gradient(#0000 0 34px,#ff7f5c 34px 36px)}
+.podpis{display:flex;align-items:baseline;gap:12px}.end .podpis label{font:700 30px/1 Caveat,cursive;margin:0}
+.end input{flex:1;min-width:0;height:44px;background:none;border-bottom:2px solid #2216502e}.end input:focus{border-color:#ff7f5c}
+.end ::placeholder{color:#6b6390;opacity:1}
+.end .btn{background:var(--hot);color:#000;min-height:58px;padding:0 30px;font-size:19px}.end .btn:hover{background:#ffc04f}.end .btn:disabled{opacity:.6}
+.stan{margin:0;font-size:16px;font-weight:600}.stan:empty{display:none}.stan.zle{color:#b3200c}
+.skrzynka{position:relative;z-index:3;margin-top:46px;justify-self:center;width:min(400px,92%);margin-bottom:clamp(8px,3vw,30px)}
+.skrzynka .obr{position:relative;aspect-ratio:720/760;transform-origin:50% 88%}
+.skrzynka .obr img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.skrzynka[data-stan=otwarta] img:nth-child(1),.skrzynka[data-stan=zamknieta] img:nth-child(2),.skrzynka[data-stan=choragiewka] img:nth-child(3){opacity:1}
+.dymek{position:absolute;z-index:3;left:0;right:0;bottom:100%;margin:0 auto -14%;width:max-content;max-width:100%;background:#fff;color:#221650;border-radius:18px;padding:14px 20px;text-align:center;font-weight:650;font-size:18px;line-height:1.3;transform:scale(0);transform-origin:50% 120%;transition:transform .35s cubic-bezier(.3,1.500,.5,1)}
+.dymek::after{content:"";position:absolute;left:50%;top:100%;border:10px solid #0000;border-top-color:#fff;margin-left:-10px}
+.dymek.on{transform:none}.dymek b{display:block;font:700 32px/1.05 Caveat,cursive}
+/* koperta: tył, kartka, kieszeń, klapa, pieczęć */
+.koperta{position:absolute;z-index:6;left:0;top:0;width:300px;height:196px;pointer-events:none;will-change:transform}
+.koperta>*{position:absolute;inset:0}
+.koperta .tyl{background:#e9ddc8;border-radius:6px}
+.koperta .mala{inset:8px 16px auto;height:180px;background:repeating-linear-gradient(#0000 0 20px,#2b1fa055 20px 22px) 0 18px,#fffdf8;border-radius:3px}
+.koperta .przod{filter:drop-shadow(0 -1px 1px #0003)}.koperta .przod::before,.koperta .przod::after{content:"";position:absolute;inset:0;border-radius:6px}
+.koperta .przod::before{background:#fff3dc;clip-path:polygon(0 0,50% 56%,0 100%)}.koperta .przod::after{background:#fff3dc;clip-path:polygon(100% 0,50% 56%,100% 100%)}
+.koperta .dol{background:#fffaf0;clip-path:polygon(0 100%,46% 50%,54% 50%,100% 100%);border-radius:6px}
+.koperta .klapa{height:60%;bottom:auto;transform-origin:50% 0;background:#ffe7bd;clip-path:polygon(0 0,100% 0,54% 96%,46% 96%);border-radius:6px 6px 0 0}
+.koperta .pieczec{inset:auto;left:50%;top:50%;width:52px;height:52px;margin:-20px 0 0 -26px;border-radius:50%;background:#ff4f6a;display:grid;place-items:center;box-shadow:inset 0 0 0 4px #d8304c}
+.koperta .pieczec img{width:26px;filter:brightness(0) invert(1)}
+.ziemia{padding:20px var(--pad) 40px}
+.podaj{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}.podaj h3{font-size:clamp(24px,4vw,40px);margin:0}
 .end .btn.rama2{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.end .btn.rama2:hover{background:#ffffff26}
+.end .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:34px 28px;margin-top:clamp(44px,8vh,80px);padding-top:34px;border-top:1px solid #ffffff33}
+.map h3{font-size:22px;margin-bottom:10px}.end .map a{display:block;padding:8px 0;text-decoration:none;color:#ffffffe0}.end .map a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.end small{display:block;margin-top:44px;color:#ffffffc0;font-size:16px}
+@media(min-width:900px){.niebo{grid-template:auto 1fr/minmax(0,5fr) minmax(0,6fr);column-gap:72px}.list{grid-column:2;grid-row:1/3;align-self:start;margin-bottom:clamp(150px,17vw,220px)}.end h2{font-size:clamp(60px,7.6vw,124px)}.kartka{padding:34px 36px 30px;gap:20px}.skrzynka{width:min(430px,100%);align-self:end}.wstep p{font-size:22px!important}}
 #pytanie{position:fixed;z-index:12;left:12px;right:12px;bottom:14px;margin:auto;max-width:460px;background:#fff;color:#000;border-radius:18px;padding:16px 18px;display:grid;gap:12px;box-shadow:0 18px 50px #000a;transform:translateY(160%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s}
-#pytanie.on{transform:none;visibility:visible}#pytanie b{font-size:20px;font-stretch:112%;line-height:1.15}#pytanie .btn{min-height:46px;padding:0 18px}#pytanie .c{background:#4a2fc4;color:#fff}#pytanie .n{background:#eceaf6}
+#pytanie.on{transform:none;visibility:visible}#pytanie b{font-size:20px;font-stretch:112%;line-height:1.15}#pytanie .btn{min-height:46px;padding:0 18px}#pytanie .c{background:#1b1145;color:#fff}#pytanie .n{background:#ffe7bd;color:#221650}
 @media(min-width:900px){.fbk{grid-template-columns:5fr 6fr;gap:72px;align-items:start}.end form{padding:36px}}
 .end .btn{background:var(--hot);color:#000;min-height:60px;padding:0 32px;font-size:20px}.end .btn:hover{background:#ffc04f}
 .end .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:34px 28px;margin-top:clamp(70px,14vh,150px);padding-top:34px;border-top:1px solid #ffffff4d}
@@ -208,17 +244,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #toast{position:fixed;z-index:9;left:50%;top:74px;translate:-50% 0;background:#fff;color:#000;padding:12px 20px;border-radius:8px;font-weight:650;opacity:0;visibility:hidden;transition:opacity .2s;white-space:nowrap}
 #toast.on{opacity:1;visibility:visible}
 </style>
-<footer class="end" id="feedback"><div class="fbk">
-  <div><h2>I jak?</h2><p>Dopiero się uczę, więc każda uwaga pomaga. Napisz, co się podoba, co nie działa i co byś dodał.</p></div>
-  <form id="fb" novalidate>
-    <fieldset><legend>O czym piszesz?</legend><div class="wybor" id="fbco"></div></fieldset>
-    <fieldset><legend>Jak wyszło?</legend><div class="wybor oceny" id="fbocena"></div></fieldset>
-    <label for="fbtx">Twój feedback</label><textarea id="fbtx" rows="4" maxlength="1200" placeholder="Np. świetna rozwałka, ale na moim telefonie przycina"></textarea>
-    <label for="fbkto">Nick (jeśli chcesz)</label><input id="fbkto" maxlength="24" autocomplete="nickname">
-    <button class="btn" type="submit">Wyślij feedback</button><p class="stan" id="fbstan" role="status"></p>
-  </form></div>
+<footer class="end"><section class="niebo" id="feedback" aria-label="Feedback">
+  <div class="wstep"><h2>Napisz do mnie</h2><p>Dopiero się uczę, więc każdy list pomaga. Co się podoba, co nie działa, co byś dodał?</p></div>
+  <form class="list" id="fb" novalidate><div class="kartka">
+    <div class="gora"><span class="recznie">Cześć!</span><span class="znaczek" aria-hidden="true"><img src="img/logo.svg" alt=""></span></div>
+    <fieldset><legend>Piszę w sprawie</legend><div class="wybor" id="fbco"></div></fieldset>
+    <fieldset><legend>Moim zdaniem jest</legend><div class="wybor oceny" id="fbocena"></div></fieldset>
+    <div><label for="fbtx">I jeszcze parę słów</label><textarea id="fbtx" rows="4" maxlength="1200" placeholder="Świetna rozwałka, ale na moim telefonie trochę przycina…"></textarea></div>
+    <div class="podpis"><label for="fbkto">Pozdrawiam,</label><input id="fbkto" maxlength="24" autocomplete="nickname" placeholder="nick, jeśli chcesz"></div>
+    <button class="btn" type="submit">Wyślij list</button><p class="stan" id="fbstan" role="status"></p>
+  </div></form>
+  <div class="skrzynka" id="skrzynka" data-stan="otwarta"><div class="dymek" id="dymek" role="status"></div><div class="obr"><img src="img/skrzynka-otwarta.webp" width="720" height="760" alt="Skrzynka na listy, obok siedzi kot" loading="lazy"><img src="img/skrzynka-zamknieta.webp" alt="" loading="lazy"><img src="img/skrzynka-choragiewka.webp" alt="" loading="lazy"></div></div>
+</section>
+<div class="ziemia">
   <div class="podaj"><h3>Podoba się? Podaj dalej</h3><button class="btn rama2" data-all type="button">Wyślij stronę</button></div>
-  <div class="map" id="map"></div><small>Zrobione z pomocą AI. Stronę możesz dodać do ekranu głównego telefonu jak zwykłą apkę.</small></footer>
+  <div class="map" id="map"></div><small>Zrobione z pomocą AI. Stronę możesz dodać do ekranu głównego telefonu jak zwykłą apkę.</small></div></footer>
 <div id="toast" role="status"></div><div id="zaslona"></div>
 <div id="pytanie" role="dialog" aria-label="Pytanie o feedback"><b id="pytb"></b><span class="acts"><button class="btn c" type="button" id="pytak">Rzuć feedback</button><button class="btn n" type="button" id="pynie">Nie teraz</button></span></div>
 <script src="dzwiek.js"></script>
@@ -400,7 +440,7 @@ addEventListener('click',e=>{ if(e.target.closest('[data-all]'))return send('Moj
 
 // ====== FEEDBACK ====== trafia do tej samej bazy co zgłoszenia z Disc Golfa (kolekcja „bugi”, kategoria „Studio”)
 const BAZA='https://firestore.googleapis.com/v1/projects/discgolf-8c7ad/databases/(default)/documents/bugi?key=AIzaSyDWIhbCYrM9mSoqtG4VADxPelAgSOBtcbs';
-const OCENY=['Super','Spoko','Średnio','Nie działa']; let fbCo='Cała strona', fbOcena='';
+const OCENY=['super','spoko','średnie','zepsute']; let fbCo='Cała strona', fbOcena='';
 $('fbco').innerHTML=['Cała strona',...wszystko.map(x=>x.k)].map(x=>`<button type="button" aria-pressed="${x===fbCo}">${x}</button>`).join('');
 $('fbocena').innerHTML=OCENY.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('');
 const zaznacz=(box,t)=>[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===t));
@@ -411,11 +451,45 @@ const stan=(t,kl='')=>{$('fbstan').textContent=t;$('fbstan').className='stan '+k
 if(pamiec('fb-szkic'))$('fbtx').value=pamiec('fb-szkic'); $('fbtx').addEventListener('input',()=>pamiec('fb-szkic',$('fbtx').value));
 const wyslij=d=>{const c=new AbortController(), t=setTimeout(()=>c.abort(),12000);
   return fetch(BAZA,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]))})}).then(r=>{if(!r.ok)throw r.status}).finally(()=>clearTimeout(t))};
+// List składa się do koperty, koperta leci do skrzynki, skrzynka się zamyka i podnosi chorągiewkę
+const czekaj=ms=>new Promise(ok=>setTimeout(ok,ms)), SK=$('skrzynka');
+const czysto=()=>{$('fbtx').value='';fbOcena='';zaznacz($('fbocena'),'')};
+const lotListu=async()=>{ const l=$('fb'), n=$('feedback'), koniec=()=>{SK.dataset.stan='choragiewka';$('dymek').innerHTML='<b>List doszedł!</b>Dzięki, przeczytam na pewno.';$('dymek').classList.add('on');D.efekt('puchar',{v:.5,dl:3});setTimeout(()=>{$('dymek').classList.remove('on');SK.dataset.stan='otwarta'},9000)};
+  document.activeElement?.blur(); $('dymek').classList.remove('on'); SK.dataset.stan='otwarta';
+  if(spokojnie){czysto();SK.scrollIntoView({block:'center'});return koniec()}
+  const poz=e=>{const a=e.getBoundingClientRect(),b=n.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}};
+  // koperta czeka tam, gdzie patrzy czytelnik
+  const q=poz(l), k=document.createElement('div'); k.className='koperta'; k.setAttribute('aria-hidden','true');
+  k.innerHTML='<div class="tyl"></div><div class="klapa"></div><div class="mala"></div><div class="przod"></div><div class="dol"></div><div class="pieczec"><img src="img/logo.svg" alt=""></div>';
+  const srodek=Math.min(q.y+q.h-140,Math.max(q.y+140,innerHeight*.5-n.getBoundingClientRect().top)), x0=q.x+q.w/2-150, y0=srodek-60; n.append(k);
+  const [tyl,klapa,mala,przod,dol,piecz]=k.children, B='cubic-bezier(.5,0,.2,1)', T=(x,y,sk=1,o=0)=>`translate(${x}px,${y}px) rotate(${o}deg) scale(${sk})`;
+  k.style.transform=T(x0,y0); klapa.style.transform='rotateX(180deg)'; piecz.style.transform='scale(0)'; mala.style.transform='translateY(-120px)'; mala.style.opacity=0;
+  D.efekt('rzut',{v:.35,tempo:.8});
+  k.animate([{opacity:0,transform:T(x0,y0+60,.8)},{opacity:1,transform:T(x0,y0)}],{duration:350,easing:B});
+  l.style.transformOrigin=`50% ${srodek-q.y-90}px`;
+  await l.animate([{transform:getComputedStyle(l).transform==='none'?'scale(1)':getComputedStyle(l).transform,opacity:1},{transform:'scale(.45,.3)',opacity:1,offset:.8},{transform:'scale(.4,.22)',opacity:0}],{duration:620,easing:B,fill:'forwards'}).finished;
+  czysto(); mala.style.opacity=1; D.efekt('pizza',{v:.35,tempo:1.4});
+  await mala.animate([{transform:'translateY(-120px)'},{transform:'translateY(0)'}],{duration:420,easing:B,fill:'forwards'}).finished;
+  klapa.style.zIndex=4; piecz.style.zIndex=5;
+  await klapa.animate([{transform:'rotateX(180deg)'},{transform:'rotateX(0)'}],{duration:320,easing:'ease-in',fill:'forwards'}).finished;
+  D.efekt('lotka',{v:.6}); await piecz.animate([{transform:'scale(2.2)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:200,easing:'ease-in',fill:'forwards'}).finished; await czekaj(260);
+  // lot łukiem: strona przewija się razem z kopertą, więc koperta cały czas jest w kadrze
+  const obr=SK.querySelector('.obr'), s=poz(obr), x1=s.x+s.w*.68-150, y1=s.y+s.h*.335-98, r0=obr.getBoundingClientRect(), sc0=scrollY, sc1=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,sc0+r0.top+r0.height/2-(innerHeight+62)/2));
+  const waski=innerWidth<900, luk=waski?60:150, bujanie=waski?40:20, ek0=y0-sc0, ek1=y1-sc1; D.efekt('wjazd',{v:.45,tempo:1.3});
+  await new Promise(ok=>{let st=0;const kl=t0=>{st=st||t0;const t=Math.min(1,(t0-st)/1500),u=t*t*(3-2*t);scrollTo({top:sc0+(sc1-sc0)*u,behavior:'instant'});
+    k.style.transform=T(x0+(x1-x0)*u+Math.sin(t*Math.PI*2)*bujanie,scrollY+ek0+(ek1-ek0)*u-Math.sin(t*Math.PI)*luk,1-.8*Math.pow(t,1.5),Math.sin(t*Math.PI*2)*-14+t*26); t<1?requestAnimationFrame(kl):ok()};
+    k.getAnimations().forEach(a=>a.cancel()); requestAnimationFrame(kl)});
+  await k.animate([{transform:T(x1,y1,.2,26),opacity:1},{transform:T(x1-22,y1-8,.11,10),opacity:0}],{duration:200,fill:'forwards'}).finished; k.remove();
+  SK.dataset.stan='zamknieta'; D.efekt('pizza',{v:.6});
+  await SK.querySelector('.obr').animate([{transform:'none'},{transform:'scale(1.05,.94) rotate(-1.5deg)'},{transform:'scale(.97,1.04) rotate(1deg)'},{transform:'none'}],{duration:420,easing:'ease-out'}).finished;
+  koniec();
+  // na miejscu listu czeka nowa, pusta kartka
+  l.getAnimations().forEach(a=>a.cancel()); l.animate([{opacity:0},{opacity:1}],{duration:500}) };
 $('fb').addEventListener('submit',async e=>{ e.preventDefault(); const t=$('fbtx').value.trim(), b=$('fb').querySelector('[type=submit]');
-  if(!t&&!fbOcena){stan('Wybierz ocenę albo napisz parę słów.','zle');$('fbtx').focus();return}
+  if(!t&&!fbOcena){stan('List jest pusty. Wybierz ocenę albo napisz parę słów.','zle');$('fbtx').focus();return}
   b.disabled=true; stan('Wysyłam…');
   try{ await wyslij({t:(fbOcena?`[${fbOcena}] `:'')+(t||'bez komentarza'),cat:'Studio',layout:fbCo,n:$('fbkto').value.trim()||'Gość',at:Date.now(),v:'studio',scr:innerWidth+'x'+innerHeight});
-    $('fbtx').value='';pamiec('fb-szkic',null);fbOcena='';zaznacz($('fbocena'),'');stan('Dzięki! Feedback wysłany.','ok');D.efekt('brawa',{v:.6,dl:3}) }
+    pamiec('fb-szkic',null); stan(''); await lotListu() }
   catch(x){ stan('Nie udało się wysłać. Tekst został, sprawdź internet i spróbuj jeszcze raz.','zle') }
   b.disabled=false });
 // Po powrocie z gry strona pyta, jak poszło (raz na grę)
