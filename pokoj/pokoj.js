@@ -9,7 +9,7 @@ window.Pokoj = function ({sekcja, plotno, miejsce, kropki, rzeczy, klik, spokojn
 
   // --- klocki ---
   const NAZWY = ['stale', 'dev', 'ramie', 'kot', 'dzik', 'robot', 'cel', 'pizza', 'puchar'];
-  const OS = {stale: [0, 0, 0], dev: [52.5, 41, 3], ramie: [43, 39, 36], kot: [12, 38, 17], dzik: [68, 66, 4], robot: [78, 12.5, 28], cel: [90, 36, 3], pizza: [26, 60, 3], puchar: [55, 6, 61]};
+  const OS = {stale: [0, 0, 0], dev: [52.5, 41, 3], ramie: [43, 39, 36], kot: [12, 33, 17], dzik: [68, 66, 4], robot: [78, 12.5, 28], cel: [90, 36, 3], pizza: [26, 60, 3], puchar: [55, 6, 61]};
   const ROG = [[[1,0,0],[1,1,0],[1,1,1],[1,0,1]], [[0,1,0],[0,0,0],[0,0,1],[0,1,1]], [[1,1,0],[0,1,0],[0,1,1],[1,1,1]], [[0,0,0],[1,0,0],[1,0,1],[0,0,1]], [[0,0,1],[1,0,1],[1,1,1],[0,1,1]], [[0,1,0],[1,1,0],[1,0,0],[0,0,0]]];
   const G = {};
   const zbuduj = d => {
@@ -154,7 +154,7 @@ window.Pokoj = function ({sekcja, plotno, miejsce, kropki, rzeczy, klik, spokojn
     barwa.value.setRGB(1 + .1 * zlota, 1 - .13 * zlota, 1 - .3 * zlota);
     if (teraz - oknoT > 80) { oknoT = teraz; rysujOkno(teraz); }
     const spi = jasno < .35 && (godz >= 22 || godz < 6) && teraz - obudzony > 9000;
-    zzz.forEach((s, i) => { s.visible = spi && p > .9; if (!s.visible) return; const q = (teraz * .00035 + i / 3) % 1; s.position.set(14 + q * 6, 40 + Math.sin(q * 7) * 2, 38 + q * 18); s.scale.setScalar(3 + q * 5); s.material.opacity = Math.sin(q * Math.PI); });
+    zzz.forEach((s, i) => { s.visible = spi && p > .9; if (!s.visible) return; const q = (teraz * .00035 + i / 3) % 1; s.position.set(14 + q * 6, 36 + Math.sin(q * 7) * 2, 41 + q * 18); s.scale.setScalar(3 + q * 5); s.material.opacity = Math.sin(q * Math.PI); });
     plansze.forEach(m => m.material.color.setScalar(mix(m.userData.n + (1 - m.userData.n) * .4 * swieci.value, 1, jasno)));
     ruchy = ruchy.filter(m => { const x = Math.min(1, (teraz - m.t) / m.czas); m.fn(x); if (x === 1 && m.koniec) m.koniec(); return x < 1; });
     const a = spokojnie ? 2.2 : teraz * .00042; samolot.position.set(40 + Math.cos(a) * 34, 38 + Math.sin(a) * 34, 80 + Math.sin(a * 3) * 2); samolot.rotation.set(0, 0, a + Math.PI / 2); samolot.rotateX(.22 + (samolot.userData.beczka || 0));

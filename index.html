@@ -191,26 +191,36 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .end h2{font-size:clamp(46px,12vw,150px);line-height:.95;letter-spacing:-.05em}
 .niebo .wstep p{font-size:20px;margin:18px 0 0;max-width:34ch}
 .list{position:relative;z-index:2;color:#221650;border-radius:6px;padding:12px;background:repeating-linear-gradient(-45deg,#ff4f6a 0 16px,#fff 16px 28px,#3a2fa8 28px 44px,#fff 44px 56px);box-shadow:0 24px 60px #0a042080}
-.kartka{background:#fffdf8;border-radius:2px;padding:22px 18px 20px;display:grid;gap:14px}
-.gora{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
-.recznie{font-family:Caveat,cursive;font-weight:700;font-size:46px;line-height:1}
-.znaczek{flex:none;border:6px dotted #fffdf8;background:#ffab1a;box-sizing:content-box;width:52px;height:60px;display:grid;place-items:center;transform:rotate(4deg)}
+.kartka{position:relative;background:linear-gradient(#0000 32.8%,#2216500f 33.2%,#fff0 34.500%,#0000 65.800%,#2216500f 66.200%,#fff0 67.500%),#fffdf8;border-radius:2px;padding:20px 20px 22px;display:grid;gap:16px}
+.gora{display:flex;justify-content:space-between;align-items:flex-start;min-height:74px;margin-bottom:-26px}
+.end .data{font:600 23px/1.2 Caveat,cursive;color:#5b5285;margin:2px 0 0}
+.poczta{position:relative;flex:none}
+.znaczek{display:grid;place-items:center;border:6px dotted #fffdf8;background:#ffab1a;width:52px;height:60px;transform:rotate(4deg);box-shadow:0 1px 5px #22165033}
 .znaczek img{width:38px}
-.end fieldset{border:0;margin:0;padding:0}.end legend,.end label{font-weight:650;padding:0;margin-bottom:8px;font-size:16px}
-.wybor{display:flex;flex-wrap:wrap;gap:7px}
-.wybor button{min-height:44px;padding:0 13px;border-radius:22px;box-shadow:inset 0 0 0 1.5px #22165040;color:#221650;font-weight:600;font-size:16px;transition:background .15s,color .15s}
-.wybor button:hover{background:#ffab1a33}
-.wybor [aria-pressed=true]{background:#221650;color:#fff}.oceny [aria-pressed=true]{background:#ffab1a;color:#221650;box-shadow:inset 0 0 0 2px #221650}
+.stempel{position:absolute;right:26px;top:14px;width:118px;color:#3a2fa8;opacity:.62;transform:rotate(-9deg);mix-blend-mode:multiply}
+.recznie{font:700 52px/1 Caveat,cursive}
+.end fieldset{border:0;margin:0;padding:0}.end legend,.tresc label{font-weight:650;padding:0;margin-bottom:8px;font-size:16px;display:block}
+.zdanie{display:grid;gap:8px}.zdanie>label{font-weight:650;font-size:16px}
+.lista{position:relative;display:block;color:#2b1fa0}
+.lista select{appearance:none;-webkit-appearance:none;width:100%;height:54px;padding:0 48px 0 16px;border:2px solid #221650;border-radius:12px;background:#fff3dc;color:#2b1fa0;font:700 28px/1 Caveat,cursive;cursor:pointer}
+.lista select:focus-visible{outline:3px solid #ff7f5c;outline-offset:2px}
+.lista option,.lista optgroup{font:16px Archivo,system-ui,sans-serif;color:#221650;background:#fff}
+.lista svg{position:absolute;right:16px;top:17px;pointer-events:none;color:#221650}
+.oceny{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.oceny button{display:grid;justify-items:center;gap:4px;padding:9px 2px 8px;border-radius:12px;color:#221650;box-shadow:inset 0 0 0 2px #22165030;font-weight:650;font-size:15px;transition:background .15s,box-shadow .15s}
+.oceny svg{width:34px;height:34px;transition:transform .25s cubic-bezier(.3,1.800,.5,1)}
+.oceny button:not([aria-pressed=true]):hover{background:#fff3dc}
+.oceny [aria-pressed=true]{background:#ffab1a;box-shadow:inset 0 0 0 2px #221650}.oceny [aria-pressed=true] svg{transform:scale(1.14) rotate(-6deg)}
 .end textarea,.end input{font:600 27px/36px Caveat,cursive;color:#2b1fa0;border:0;border-radius:0;width:100%;outline:0}
-.end textarea{display:block;min-height:152px;padding:0 2px 8px;resize:none;field-sizing:content;background:repeating-linear-gradient(#0000 0 34px,#2216502e 34px 36px) local}
+.end textarea{display:block;min-height:116px;padding:0 2px 8px;resize:none;field-sizing:content;background:repeating-linear-gradient(#0000 0 34px,#2216502e 34px 36px) local}
 .end textarea:focus{background-image:repeating-linear-gradient(#0000 0 34px,#ff7f5c 34px 36px)}
 .podpis{display:flex;align-items:baseline;gap:12px}.end .podpis label{font:700 30px/1 Caveat,cursive;margin:0}
 .end input{flex:1;min-width:0;height:44px;background:none;border-bottom:2px solid #2216502e}.end input:focus{border-color:#ff7f5c}
 .end ::placeholder{color:#6b6390;opacity:1}
 .end .btn{background:var(--hot);color:#000;min-height:58px;padding:0 30px;font-size:19px}.end .btn:hover{background:#ffc04f}.end .btn:disabled{opacity:.6}
 .stan{margin:0;font-size:16px;font-weight:600}.stan:empty{display:none}.stan.zle{color:#b3200c}
-.skrzynka{position:relative;z-index:3;margin-top:46px;justify-self:center;width:min(400px,92%);margin-bottom:clamp(8px,3vw,30px)}
-.skrzynka .obr{position:relative;aspect-ratio:720/760;transform-origin:50% 88%}
+.skrzynka{position:relative;z-index:3;margin-top:46px;justify-self:center;width:min(430px,104%);margin-bottom:clamp(8px,3vw,30px)}
+.skrzynka .obr{position:relative;aspect-ratio:840/780;transform-origin:50% 88%}
 .skrzynka .obr img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .skrzynka[data-stan=otwarta] img:nth-child(1),.skrzynka[data-stan=zamknieta] img:nth-child(2),.skrzynka[data-stan=choragiewka] img:nth-child(3){opacity:1}
 .dymek{position:absolute;z-index:3;left:0;right:0;bottom:100%;margin:0 auto -14%;width:max-content;max-width:100%;background:#fff;color:#221650;border-radius:18px;padding:14px 20px;text-align:center;font-weight:650;font-size:18px;line-height:1.3;transform:scale(0);transform-origin:50% 120%;transition:transform .35s cubic-bezier(.3,1.500,.5,1)}
@@ -233,7 +243,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .end .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:34px 28px;margin-top:clamp(44px,8vh,80px);padding-top:34px;border-top:1px solid #ffffff33}
 .map h3{font-size:22px;margin-bottom:10px}.end .map a{display:block;padding:8px 0;text-decoration:none;color:#ffffffe0}.end .map a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .end small{display:block;margin-top:44px;color:#ffffffc0;font-size:16px}
-@media(min-width:900px){.niebo{grid-template:auto 1fr/minmax(0,5fr) minmax(0,6fr);column-gap:72px}.list{grid-column:2;grid-row:1/3;align-self:start;margin-bottom:clamp(150px,17vw,220px)}.end h2{font-size:clamp(60px,7.6vw,124px)}.kartka{padding:34px 36px 30px;gap:20px}.skrzynka{width:min(430px,100%);align-self:end}.wstep p{font-size:22px!important}}
+@media(min-width:900px){.niebo{grid-template:auto 1fr/minmax(0,5fr) minmax(0,6fr);column-gap:72px}.list{grid-column:2;grid-row:1/3;align-self:start;margin-bottom:clamp(150px,17vw,220px)}.end h2{font-size:clamp(60px,7.6vw,124px)}.kartka{padding:32px 38px 32px;gap:22px}.zdanie{grid-template-columns:auto 1fr;align-items:center;gap:16px}.skrzynka{width:min(430px,100%);align-self:end}.wstep p{font-size:22px!important}}
 #pytanie{position:fixed;z-index:12;left:12px;right:12px;bottom:14px;margin:auto;max-width:460px;background:#fff;color:#000;border-radius:18px;padding:16px 18px;display:grid;gap:12px;box-shadow:0 18px 50px #000a;transform:translateY(160%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s}
 #pytanie.on{transform:none;visibility:visible}#pytanie b{font-size:20px;font-stretch:112%;line-height:1.15}#pytanie .btn{min-height:46px;padding:0 18px}#pytanie .c{background:#1b1145;color:#fff}#pytanie .n{background:#ffe7bd;color:#221650}
 @media(min-width:900px){.fbk{grid-template-columns:5fr 6fr;gap:72px;align-items:start}.end form{padding:36px}}
@@ -247,14 +257,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <footer class="end"><section class="niebo" id="feedback" aria-label="Feedback">
   <div class="wstep"><h2>Napisz do mnie</h2><p>Dopiero się uczę, więc każdy list pomaga. Co się podoba, co nie działa, co byś dodał?</p></div>
   <form class="list" id="fb" novalidate><div class="kartka">
-    <div class="gora"><span class="recznie">Cześć!</span><span class="znaczek" aria-hidden="true"><img src="img/logo.svg" alt=""></span></div>
-    <fieldset><legend>Piszę w sprawie</legend><div class="wybor" id="fbco"></div></fieldset>
-    <fieldset><legend>Moim zdaniem jest</legend><div class="wybor oceny" id="fbocena"></div></fieldset>
-    <div><label for="fbtx">I jeszcze parę słów</label><textarea id="fbtx" rows="4" maxlength="1200" placeholder="Świetna rozwałka, ale na moim telefonie trochę przycina…"></textarea></div>
+    <div class="gora"><p class="data" id="fbdata"></p><span class="poczta" aria-hidden="true"><span class="znaczek"><img src="img/logo.svg" alt=""></span><svg class="stempel" viewBox="0 0 150 80"><g fill="none" stroke="currentColor" stroke-width="2.200"><circle cx="40" cy="40" r="33"/><circle cx="40" cy="40" r="22"/><path d="M74 24q9-7 18 0t18 0 18 0 18 0M77 35q9-7 18 0t18 0 18 0 14 0M77 46q9-7 18 0t18 0 18 0 14 0M74 57q9-7 18 0t18 0 18 0 18 0"/></g><text x="40" y="45" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">AI</text></svg></span></div>
+    <p class="recznie">Cześć!</p>
+    <div class="zdanie"><label for="fbco">Piszę w sprawie</label><span class="lista"><select id="fbco"></select><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <fieldset><legend>Moim zdaniem wyszło</legend><div class="oceny" id="fbocena"></div></fieldset>
+    <div class="tresc"><label for="fbtx">I jeszcze parę słów</label><textarea id="fbtx" rows="3" maxlength="1200" placeholder="Fajne, ale na moim telefonie trochę przycina…"></textarea></div>
     <div class="podpis"><label for="fbkto">Pozdrawiam,</label><input id="fbkto" maxlength="24" autocomplete="nickname" placeholder="nick, jeśli chcesz"></div>
     <button class="btn" type="submit">Wyślij list</button><p class="stan" id="fbstan" role="status"></p>
   </div></form>
-  <div class="skrzynka" id="skrzynka" data-stan="otwarta"><div class="dymek" id="dymek" role="status"></div><div class="obr"><img src="img/skrzynka-otwarta.webp" width="720" height="760" alt="Skrzynka na listy, obok siedzi kot" loading="lazy"><img src="img/skrzynka-zamknieta.webp" alt="" loading="lazy"><img src="img/skrzynka-choragiewka.webp" alt="" loading="lazy"></div></div>
+  <div class="skrzynka" id="skrzynka" data-stan="otwarta"><div class="dymek" id="dymek" role="status"></div><div class="obr"><img src="img/skrzynka-otwarta.webp" width="980" height="910" alt="Skrzynka na listy, obok siedzi kot" loading="lazy"><img src="img/skrzynka-zamknieta.webp" alt="" loading="lazy"><img src="img/skrzynka-choragiewka.webp" alt="" loading="lazy"></div></div>
 </section>
 <div class="ziemia">
   <div class="podaj"><h3>Podoba się? Podaj dalej</h3><button class="btn rama2" data-all type="button">Wyślij stronę</button></div>
@@ -315,7 +326,7 @@ let czeka=false; const popros=()=>{if(!czeka){czeka=true;requestAnimationFrame(r
 const RZECZY=[
   {id:'demolka',k:[68,72,32],b:[60,48,3,77,87,30],t:'Dzik z Demolki'},
   {id:'trigger',k:[90,37,27],b:[81,33,3,98,40,25],t:'Cel z Trigger AR'},
-  {id:'kanapowa',k:[12,38,38],b:[6,25,17,18,45,37],t:'Kot z Kanapowej Bitwy'},
+  {id:'kanapowa',k:[12,33,42],b:[4,25,17,20,42,41],t:'Kot z Kanapowej Bitwy'},
   {id:'discgolf',k:[17,76,49],b:[9,68,3,25,85,48],t:'Kosz do disc golfa'},
   {id:'wieza',k:[22,11,59],b:[13,8,31,31,11,57],t:'Ostatnia Wieża na monitorze'},
   {id:'jedzonko',k:[26,60,9],b:[16,51,3,35,69,18],t:'Pizza z Jedzonka'},
@@ -440,12 +451,13 @@ addEventListener('click',e=>{ if(e.target.closest('[data-all]'))return send('Moj
 
 // ====== FEEDBACK ====== trafia do tej samej bazy co zgłoszenia z Disc Golfa (kolekcja „bugi”, kategoria „Studio”)
 const BAZA='https://firestore.googleapis.com/v1/projects/discgolf-8c7ad/databases/(default)/documents/bugi?key=AIzaSyDWIhbCYrM9mSoqtG4VADxPelAgSOBtcbs';
-const OCENY=['super','spoko','średnie','zepsute']; let fbCo='Cała strona', fbOcena='';
-$('fbco').innerHTML=['Cała strona',...wszystko.map(x=>x.k)].map(x=>`<button type="button" aria-pressed="${x===fbCo}">${x}</button>`).join('');
-$('fbocena').innerHTML=OCENY.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('');
-const zaznacz=(box,t)=>[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===t));
-$('fbco').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fbCo=b.textContent;zaznacz($('fbco'),fbCo)}});
-$('fbocena').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fbOcena=fbOcena===b.textContent?'':b.textContent;zaznacz($('fbocena'),fbOcena)}});
+const TWARZ=u=>`<svg viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle cx="17" cy="17" r="14"/>${u}</g></svg>`, OCZY='<path d="M12 13v2M22 13v2"/>';
+const OCENY=[['super','<path d="M10 14q2-3 4 0M20 14q2-3 4 0M10 19q7 9 14 0z"/>'],['spoko',OCZY+'<path d="M11 20q6 5 12 0"/>'],['średnio',OCZY+'<path d="M12 22h10"/>'],['kiepsko','<path d="m10 12 4 3-4 3M24 12l-4 3 4 3M12 24q5-4 10 0"/>']]; let fbOcena='';
+$('fbco').innerHTML='<option>Cała strona</option>'+[['Gry',DANE.gry],['Apki',DANE.apki]].map(([t,l])=>`<optgroup label="${t}">${l.map(x=>`<option value="${x.k}">${x.n.split(':')[0]}</option>`).join('')}</optgroup>`).join('');
+$('fbocena').innerHTML=OCENY.map(([t,u])=>`<button type="button" data-o="${t}" aria-pressed="false">${TWARZ(u)}${t}</button>`).join('');
+$('fbdata').textContent=new Date().toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'});
+const ocen=t=>{fbOcena=t;[...$('fbocena').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===t))};
+$('fbocena').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ocen(fbOcena===b.dataset.o?'':b.dataset.o);D.efekt('klik',{v:.5})}});
 const pamiec=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 const stan=(t,kl='')=>{$('fbstan').textContent=t;$('fbstan').className='stan '+kl};
 if(pamiec('fb-szkic'))$('fbtx').value=pamiec('fb-szkic'); $('fbtx').addEventListener('input',()=>pamiec('fb-szkic',$('fbtx').value));
@@ -453,7 +465,7 @@ const wyslij=d=>{const c=new AbortController(), t=setTimeout(()=>c.abort(),12000
   return fetch(BAZA,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]))})}).then(r=>{if(!r.ok)throw r.status}).finally(()=>clearTimeout(t))};
 // List składa się do koperty, koperta leci do skrzynki, skrzynka się zamyka i podnosi chorągiewkę
 const czekaj=ms=>new Promise(ok=>setTimeout(ok,ms)), SK=$('skrzynka');
-const czysto=()=>{$('fbtx').value='';fbOcena='';zaznacz($('fbocena'),'')};
+const czysto=()=>{$('fbtx').value='';ocen('')};
 const lotListu=async()=>{ const l=$('fb'), n=$('feedback'), koniec=()=>{SK.dataset.stan='choragiewka';$('dymek').innerHTML='<b>List doszedł!</b>Dzięki, przeczytam na pewno.';$('dymek').classList.add('on');D.efekt('puchar',{v:.5,dl:3});setTimeout(()=>{$('dymek').classList.remove('on');SK.dataset.stan='otwarta'},9000)};
   document.activeElement?.blur(); $('dymek').classList.remove('on'); SK.dataset.stan='otwarta';
   if(spokojnie){czysto();SK.scrollIntoView({block:'center'});return koniec()}
@@ -474,7 +486,7 @@ const lotListu=async()=>{ const l=$('fb'), n=$('feedback'), koniec=()=>{SK.datas
   await klapa.animate([{transform:'rotateX(180deg)'},{transform:'rotateX(0)'}],{duration:320,easing:'ease-in',fill:'forwards'}).finished;
   D.efekt('lotka',{v:.6}); await piecz.animate([{transform:'scale(2.2)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:200,easing:'ease-in',fill:'forwards'}).finished; await czekaj(260);
   // lot łukiem: strona przewija się razem z kopertą, więc koperta cały czas jest w kadrze
-  const obr=SK.querySelector('.obr'), s=poz(obr), x1=s.x+s.w*.68-150, y1=s.y+s.h*.335-98, r0=obr.getBoundingClientRect(), sc0=scrollY, sc1=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,sc0+r0.top+r0.height/2-(innerHeight+62)/2));
+  const obr=SK.querySelector('.obr'), s=poz(obr), x1=s.x+s.w*.644-150, y1=s.y+s.h*.332-98, r0=obr.getBoundingClientRect(), sc0=scrollY, sc1=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,sc0+r0.top+r0.height/2-(innerHeight+62)/2));
   const waski=innerWidth<900, luk=waski?60:150, bujanie=waski?40:20, ek0=y0-sc0, ek1=y1-sc1; D.efekt('wjazd',{v:.45,tempo:1.3});
   await new Promise(ok=>{let st=0;const kl=t0=>{st=st||t0;const t=Math.min(1,(t0-st)/1500),u=t*t*(3-2*t);scrollTo({top:sc0+(sc1-sc0)*u,behavior:'instant'});
     k.style.transform=T(x0+(x1-x0)*u+Math.sin(t*Math.PI*2)*bujanie,scrollY+ek0+(ek1-ek0)*u-Math.sin(t*Math.PI)*luk,1-.8*Math.pow(t,1.5),Math.sin(t*Math.PI*2)*-14+t*26); t<1?requestAnimationFrame(kl):ok()};
@@ -488,7 +500,7 @@ const lotListu=async()=>{ const l=$('fb'), n=$('feedback'), koniec=()=>{SK.datas
 $('fb').addEventListener('submit',async e=>{ e.preventDefault(); const t=$('fbtx').value.trim(), b=$('fb').querySelector('[type=submit]');
   if(!t&&!fbOcena){stan('List jest pusty. Wybierz ocenę albo napisz parę słów.','zle');$('fbtx').focus();return}
   b.disabled=true; stan('Wysyłam…');
-  try{ await wyslij({t:(fbOcena?`[${fbOcena}] `:'')+(t||'bez komentarza'),cat:'Studio',layout:fbCo,n:$('fbkto').value.trim()||'Gość',at:Date.now(),v:'studio',scr:innerWidth+'x'+innerHeight});
+  try{ await wyslij({t:(fbOcena?`[${fbOcena}] `:'')+(t||'bez komentarza'),cat:'Studio',layout:$('fbco').value,n:$('fbkto').value.trim()||'Gość',at:Date.now(),v:'studio',scr:innerWidth+'x'+innerHeight});
     pamiec('fb-szkic',null); stan(''); await lotListu() }
   catch(x){ stan('Nie udało się wysłać. Tekst został, sprawdź internet i spróbuj jeszcze raz.','zle') }
   b.disabled=false });
@@ -498,7 +510,7 @@ const zapytaj=()=>{ const id=pamiec('grane'); if(!id)return; pamiec('grane',null
 addEventListener('click',e=>{const a=e.target.closest('a[data-wjazd]');if(a)pamiec('grane',a.dataset.wjazd)},true);
 addEventListener('pageshow',zapytaj);
 $('pynie').addEventListener('click',()=>$('pytanie').classList.remove('on'));
-$('pytak').addEventListener('click',()=>{fbCo=$('pytanie').dataset.k;zaznacz($('fbco'),fbCo);$('pytanie').classList.remove('on');$('feedback').scrollIntoView({behavior:spokojnie?'instant':'smooth'})});
+$('pytak').addEventListener('click',()=>{$('fbco').value=$('pytanie').dataset.k;$('pytanie').classList.remove('on');$('feedback').scrollIntoView({behavior:spokojnie?'instant':'smooth'})});
 
 // #wieza itp. prowadzi prosto do gry; #dg1 i #jz1 to adresy ze starej wersji strony.
 const start=()=>{let h=location.hash.slice(1);h=({dg1:'discgolf',jz1:'jedzonko'})[h]||h;
