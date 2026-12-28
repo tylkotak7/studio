@@ -5,15 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moje apki i gry</title>
 <meta name="claude:search" content="Duża, ciemna strona ze zbiorem gier i apek jednego autora. Na starcie ruchoma ściana zrzutów ekranu, niżej gry i apki, które zmieniają się przy przewijaniu, z rzędem ikon na dole. Portfolio, katalog gier przeglądarkowych.">
-<meta name="description" content="Gry i apki, które odpalasz od razu w przeglądarce. Bez instalowania.">
+<meta name="description" content="Bawię się AI i robię gry oraz apki. Sprawdź, co mi wyszło, i rzuć feedback.">
 <meta property="og:title" content="Moje apki i gry">
-<meta property="og:description" content="Gry i apki, które odpalasz od razu w przeglądarce.">
+<meta property="og:description" content="Bawię się AI. Zobacz, co mi wyszło, i rzuć feedback.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tylkotak7.github.io/studio/">
 <meta property="og:image" content="https://tylkotak7.github.io/studio/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="img/logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/ikona-192.png">
+<link rel="preload" href="font/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;src:url(font/archivo-latin-ext-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:Archivo;src:url(font/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
@@ -38,7 +41,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <style>
 .nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:0 var(--pad);height:62px;background:#000}
 .nav .logo{flex:1;display:flex;align-items:center;gap:10px;color:#fff!important}.nav b{font-size:17px;font-stretch:115%;font-weight:750;letter-spacing:-.02em;white-space:nowrap}
-.nav a{text-decoration:none;padding:12px 0;font-weight:600}.nav a:hover{color:var(--hot)}
+.nav a{text-decoration:none;padding:12px 0;font-weight:600}.nav a:hover{color:var(--hot)}.nav a:not(.logo){position:relative}.nav a:not(.logo)::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:2px;background:var(--hot);transform:scaleX(0);transform-origin:0 0;transition:transform .3s}.nav a[aria-current]::after{transform:scaleX(1)}
 .nav .btn{min-height:44px;padding:0 14px;font-size:16px}
 .hero{position:relative;height:calc(100svh - 62px);min-height:560px;overflow:hidden;display:flex;align-items:flex-end}
 .wall{position:absolute;inset:-34% -34% 20%;display:flex;gap:16px;justify-content:center;transform:perspective(1100px) rotateX(calc(34deg + var(--my,0)*1deg)) rotateY(calc(var(--mx,0)*1deg)) rotateZ(-14deg) translateY(calc(var(--s,0)*-90px)) scale(calc(1 + var(--s,0)*.22));will-change:transform}
@@ -48,27 +51,27 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes up{to{transform:translateY(-50%)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 25%,#000d 58%,#000 76%)}
 .say{position:relative;z-index:1;padding:0 var(--pad) 40px;opacity:calc(1 - var(--s,0)*1.3)}
-.say h1{font-size:clamp(46px,13.4vw,64px);line-height:.98}
+.say h1{font-size:clamp(38px,11.9vw,64px);line-height:.98}
 .say h1 span{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .14em 0;margin-bottom:-.14em}
 .say h1 i{display:inline-block;font-style:normal;animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*70ms)}
 @keyframes rise{from{transform:translateY(110%)}}
 .say p{margin:16px 0 22px;font-size:19px;line-height:1.4;color:#d0d0d0;max-width:32ch}
 .glosnik{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border-radius:50%}.glosnik .fale,.glosnik[aria-pressed=true] .iks{display:none}.glosnik[aria-pressed=true] .fale{display:inline}.glosnik[aria-pressed=true]{color:var(--hot)}
-@media(max-width:480px){.nav{gap:16px}.nav .logo b{font-size:14px;white-space:normal;line-height:1.05;max-width:5.2em}.nav .btn{display:none}}
+@media(max-width:480px){.nav{gap:15px}.nav .logo b{display:none}.nav .btn{display:none}}
 @media(max-width:420px){.nav b{font-size:15px}.nav{gap:14px}.nav a{font-size:15px}}
 @media(max-width:374px){.nav .logo b{display:none}}
 @media(min-width:820px){
  .nav b{font-size:20px}.nav{gap:34px}
  .hero{align-items:center}.wall{inset:-30% -14% -30% 34%;gap:22px}.wall img{border-radius:28px;margin-bottom:22px}
  .hero::after{background:linear-gradient(90deg,#000 37%,#000b 50%,#0000 70%)}
- .say{padding-bottom:30px}.say h1{font-size:clamp(56px,6.3vw,116px);max-width:6.2em}.say p{font-size:23px;margin:24px 0 32px}
+ .say{padding-bottom:30px}.say h1{font-size:clamp(56px,6.3vw,116px);max-width:7.2em}.say p{font-size:23px;margin:24px 0 32px}
 }
 </style>
-<header class="nav"><a class="logo" href="#hero"><img src="img/logo.svg" width="30" height="30" alt=""><b>Moje apki i gry</b></a><a href="#omnie">O mnie</a><a href="#gry">Gry</a><a href="#apki">Apki</a><button class="glosnik" id="glosnik" type="button" aria-pressed="false" aria-label="Dźwięk"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4.500v-15L7 9z"/><path class="fale" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/><path class="iks" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9.500 5 5m0-5-5 5"/></svg></button><button class="btn ghost" data-all type="button">Wyślij</button></header>
+<header class="nav"><a class="logo" href="#hero"><img src="img/logo.svg" width="30" height="30" alt=""><b>Moje apki i gry</b></a><a href="#omnie">Pokój</a><a href="#gry">Gry</a><a href="#apki">Apki</a><a href="#feedback" class="fb">Feedback</a><button class="glosnik" id="glosnik" type="button" aria-pressed="false" aria-label="Dźwięk"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4.500v-15L7 9z"/><path class="fale" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/><path class="iks" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9.500 5 5m0-5-5 5"/></svg></button><button class="btn ghost" data-all type="button">Wyślij</button></header>
 <section class="hero" id="hero">
   <div class="wall" id="wall" aria-hidden="true"></div>
-  <div class="say"><h1 id="h1">Gry i apki, które odpalasz od razu</h1><p>Klikasz i działa. Na telefonie, komputerze i telewizorze, bez instalowania.</p>
-  <span class="acts"><a class="btn fill" href="#gry">Zobacz gry</a><a class="btn ghost" href="#apki">Zobacz apki</a></span></div>
+  <div class="say"><h1 id="h1">Bawię się AI. Zobacz, co mi wyszło</h1><p>To gry i apki, które udało mi się zrobić. Odpal, pobaw się i napisz, co myślisz.</p>
+  <span class="acts"><a class="btn fill" href="#gry">Zobacz gry</a><a class="btn ghost" href="#feedback">Rzuć feedback</a></span></div>
 </section>
 
 <style>
@@ -117,10 +120,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 .me.bez{height:auto}.me.bez #omnie{top:0}.me.bez .kadr{position:static;height:auto}.me.bez .licz,.me.bez .pora,.me.bez #lampa{display:none}
 </style>
-<section class="me" id="pokoj" aria-label="O mnie"><span id="omnie"></span><div class="kadr">
+<section class="me" id="pokoj" aria-label="Pokój"><span id="omnie"></span><div class="kadr">
   <canvas id="plotno" aria-hidden="true"></canvas><div id="kropki"></div>
-  <h2>Cześć, jestem solo devem</h2>
-  <div id="miejsce"><img src="img/pokoj.webp" width="1100" height="1021" alt="Pokój z klocków: solo dev przy komputerze, obok robot, kot i dzik z gier"></div>
+  <h2>Tu bawię się AI</h2>
+  <div id="miejsce"><img src="img/pokoj.webp" width="1100" height="1021" alt="Pokój z klocków: ja przy komputerze, obok robot, kot i dzik z gier"></div>
   <div class="panel"><div id="opis" aria-live="polite"></div>
     <span class="acts" id="akcje"></span>
     <div class="pora"><output id="zegar"></output><input type="range" id="suwak" min="0" max="23.99" step="0.05" aria-label="Pora dnia w pokoju"><button type="button" id="teraz" hidden>Teraz</button></div>
@@ -182,6 +185,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .end{background:#4a2fc4;color:#fff;padding:clamp(80px,18vh,180px) var(--pad) 40px}
 .end h2{font-size:clamp(46px,13vw,190px);line-height:.95;letter-spacing:-.05em}
 .end p{font-size:20px;margin:22px 0 28px;max-width:40ch}
+.fbk{display:grid;gap:34px}
+.end form{display:grid;gap:8px;background:#fff;color:#000;border-radius:24px;padding:24px 20px}
+.end fieldset{border:0;margin:0 0 12px;padding:0}.end legend,.end label{font-weight:700;padding:0;margin-bottom:8px;font-size:17px}
+.wybor{display:flex;flex-wrap:wrap;gap:8px}
+.wybor button{min-height:44px;padding:0 14px;border-radius:10px;background:#eceaf6;font-weight:600;font-size:16px;transition:background .15s,color .15s}
+.wybor [aria-pressed=true]{background:#4a2fc4;color:#fff}
+.end textarea,.end input{font:inherit;color:#000;background:#fff;border:2px solid #b9b3d6;border-radius:12px;padding:12px 14px;width:100%;margin-bottom:12px;resize:vertical}
+.end textarea:focus,.end input:focus{outline:0;border-color:#4a2fc4;box-shadow:0 0 0 3px #4a2fc440}
+.end form .btn{width:100%}.end form .btn:disabled{opacity:.55}
+.end .stan{margin:4px 0 0;font-size:16px;font-weight:600;min-height:1.5em}.stan.zle{color:#b3200c}.stan.ok{color:#146c2e}
+.podaj{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:clamp(56px,10vh,100px)}.podaj h3{font-size:clamp(24px,4vw,40px);margin:0}
+.end .btn.rama2{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.end .btn.rama2:hover{background:#ffffff26}
+#pytanie{position:fixed;z-index:12;left:12px;right:12px;bottom:14px;margin:auto;max-width:460px;background:#fff;color:#000;border-radius:18px;padding:16px 18px;display:grid;gap:12px;box-shadow:0 18px 50px #000a;transform:translateY(160%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s}
+#pytanie.on{transform:none;visibility:visible}#pytanie b{font-size:20px;font-stretch:112%;line-height:1.15}#pytanie .btn{min-height:46px;padding:0 18px}#pytanie .c{background:#4a2fc4;color:#fff}#pytanie .n{background:#eceaf6}
+@media(min-width:900px){.fbk{grid-template-columns:5fr 6fr;gap:72px;align-items:start}.end form{padding:36px}}
 .end .btn{background:var(--hot);color:#000;min-height:60px;padding:0 32px;font-size:20px}.end .btn:hover{background:#ffc04f}
 .end .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:34px 28px;margin-top:clamp(70px,14vh,150px);padding-top:34px;border-top:1px solid #ffffff4d}
 .end h3{font-size:22px;margin-bottom:10px}.end .map a{display:block;padding:8px 0;text-decoration:none;color:#ffffffe0}.end .map a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
@@ -189,8 +207,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #toast{position:fixed;z-index:9;left:50%;top:74px;translate:-50% 0;background:#fff;color:#000;padding:12px 20px;border-radius:8px;font-weight:650;opacity:0;visibility:hidden;transition:opacity .2s;white-space:nowrap}
 #toast.on{opacity:1;visibility:visible}
 </style>
-<footer class="end"><h2>Pokaż to znajomym</h2><p>Jeden link do wszystkich gier i apek.</p><button class="btn" data-all type="button">Wyślij stronę</button><div class="map" id="map"></div><small>Zrobione solo, z pomocą AI. Każdą z tych stron możesz dodać do ekranu głównego telefonu.</small></footer>
+<footer class="end" id="feedback"><div class="fbk">
+  <div><h2>I jak?</h2><p>Dopiero się uczę, więc każda uwaga pomaga. Napisz, co się podoba, co nie działa i co byś dodał.</p></div>
+  <form id="fb" novalidate>
+    <fieldset><legend>O czym piszesz?</legend><div class="wybor" id="fbco"></div></fieldset>
+    <fieldset><legend>Jak wyszło?</legend><div class="wybor oceny" id="fbocena"></div></fieldset>
+    <label for="fbtx">Twój feedback</label><textarea id="fbtx" rows="4" maxlength="1200" placeholder="Np. świetna rozwałka, ale na moim telefonie przycina"></textarea>
+    <label for="fbkto">Nick (jeśli chcesz)</label><input id="fbkto" maxlength="24" autocomplete="nickname">
+    <button class="btn" type="submit">Wyślij feedback</button><p class="stan" id="fbstan" role="status"></p>
+  </form></div>
+  <div class="podaj"><h3>Podoba się? Podaj dalej</h3><button class="btn rama2" data-all type="button">Wyślij stronę</button></div>
+  <div class="map" id="map"></div><small>Zrobione z pomocą AI. Stronę możesz dodać do ekranu głównego telefonu jak zwykłą apkę.</small></footer>
 <div id="toast" role="status"></div><div id="zaslona"></div>
+<div id="pytanie" role="dialog" aria-label="Pytanie o feedback"><b id="pytb"></b><span class="acts"><button class="btn c" type="button" id="pytak">Rzuć feedback</button><button class="btn n" type="button" id="pynie">Nie teraz</button></span></div>
 <script src="dzwiek.js"></script>
 
 <script>
@@ -210,11 +239,11 @@ const DANE = {
  ],
  apki: [
   {id:'jedzonko', film:1, n:'Jedzonko Wągrowiec', k:'Jedzonko', c:'#b92d18', p:'50% 0', url:L+'jedzonko-wagrowiec/', apk:'https://github.com/tylkotak7/jedzonko-wagrowiec/releases/latest/download/JedzonkoWagrowiec.apk', o:'37 knajp: co jest otwarte, menu z cenami, mapa i koło fortuny.'},
-  {id:'wagrowiec', n:'Dziś w Wągrowcu', k:'Wągrowiec', c:'#1b57b5', p:'50% 0', url:L+'tanie-loty/wagrowiec/', o:'Pogoda, ceny paliw, promocje, pociągi i wywóz śmieci w jednym miejscu.'},
-  {id:'loty', n:'Tanie loty', k:'Loty', c:'#22375c', p:'50% 45%', url:L+'tanie-loty/', o:'Okazje z Poznania i innych polskich lotnisk.'},
-  {id:'darts', n:'Darts', k:'Darts', c:'#1c6b60', p:'50% 0', url:L+'darts/', o:'Licznik punktów 301, 501 i 701 ze statystykami.'},
-  {id:'turnieje', n:'Turnieje darta', k:'Turnieje', c:'#8c1f2b', p:'50% 0', url:L+'turnieje-darta/', o:'Terminy w okolicy Wągrowca na tarczy-mapie.'},
-  {id:'kolaz', n:'Świąteczny kolaż', k:'Kolaż', c:'#0f5f41', p:'50% 0', url:L+'swiateczny-kolaz/', o:'Kolaż albo film ze zdjęć, z kolędą w tle.'}
+  {id:'wagrowiec', film:1, n:'Dziś w Wągrowcu', k:'Wągrowiec', c:'#1b57b5', p:'50% 0', url:L+'tanie-loty/wagrowiec/', o:'Pogoda, ceny paliw, promocje, pociągi i wywóz śmieci w jednym miejscu.'},
+  {id:'loty', film:1, n:'Tanie loty', k:'Loty', c:'#22375c', p:'50% 45%', url:L+'tanie-loty/', o:'Okazje z Poznania i innych polskich lotnisk.'},
+  {id:'darts', film:1, n:'Darts', k:'Darts', c:'#1c6b60', p:'50% 0', url:L+'darts/', o:'Licznik punktów 301, 501 i 701 ze statystykami.'},
+  {id:'turnieje', film:1, n:'Turnieje darta', k:'Turnieje', c:'#8c1f2b', p:'50% 0', url:L+'turnieje-darta/', o:'Terminy w okolicy Wągrowca na tarczy-mapie.'},
+  {id:'kolaz', film:1, n:'Świąteczny kolaż', k:'Kolaż', c:'#0f5f41', p:'50% 0', url:L+'swiateczny-kolaz/', o:'Kolaż albo film ze zdjęć, z kolędą w tle.'}
  ]
 };
 {
@@ -256,7 +285,7 @@ const RZECZY=[
   {id:'kolaz',k:[86,5,45],b:[80,2,33,97,5,50],t:'Ramka ze zdjęciami'},
   {id:'monitor',b:[32,8,28,70,11,54]},{id:'robot',b:[72,8,27,84,18,51]},{id:'dev',b:[40,22,3,65,49,61]},{id:'lampa',b:[84,2,3,96,14,64]}
 ];
-const INNE={robot:['Mój pomocnik AI','Pomaga mi pisać kod. Czasem coś zepsuje, ale razem to naprawiamy.'],dev:['To ja','Siedzę i dłubię przy kolejnej grze.']};
+const INNE={robot:['Mój pomocnik AI','Pomaga mi pisać kod. Czasem coś zepsuje, ale razem to naprawiamy.'],dev:['To ja','Siedzę i sprawdzam, co jeszcze da się zrobić z AI.']};
 const wszystko=Object.values(DANE).flat(), znalezione=new Set(), P3=$('pokoj'), DO_ZNALEZIENIA=RZECZY.filter(x=>x.k).length;
 let pokoj=null, laduje=false, lampaSwieci=false, lampaReczna=null, reczna=null, pogoda=null, nocTeraz=false;
 
@@ -279,7 +308,7 @@ const pobierzPogode=()=>fetch('https://api.open-meteo.com/v1/forecast?latitude=5
 let ktory=0; const D=Dzwiek;
 const HALAS={demolka:()=>D.efekt(ktory++%2?'dzik2':'dzik1'),trigger:()=>D.efekt('cel'),discgolf:()=>{D.efekt('rzut',{v:.8});D.efekt('kosz',{po:.94,v:.8})},darts:()=>{D.efekt('rzut',{v:.35,tempo:1.7});D.efekt('lotka',{po:.48})},turnieje:()=>D.efekt('puchar',{v:.7,dl:4}),jedzonko:()=>D.efekt('pizza',{v:.6}),wagrowiec:()=>D.efekt('wiatr',{v:.8,dl:4}),wieza:()=>D.efekt('misja',{v:.7}),loty:()=>D.efekt('wiatr',{v:.6,dl:1.8,tempo:1.5}),kolaz:()=>D.efekt('klik'),robot:()=>D.efekt('robot',{v:.6}),dev:()=>D.efekt('klik'),lampa:()=>D.efekt('klik')};
 const KOT=[['j2','Witamy! Drapanie za uchem dozwolone.'],['i4','Za moich czasów pilot miał kabel. I dobrze się go gryzło.'],['i11','Pies aportuje. Ja deleguję.'],['i8','Szklanka na brzegu stołu to nie błąd. To zaproszenie.'],['i1','Kiedyś złapałem czerwoną kropkę. Do dziś nikt mi nie wierzy.'],['i7','Kupili mi legowisko za dwieście złotych. Śpię w kartonie.'],['i12','Okulary noszę dla powagi. Widzę świetnie, zwłaszcza szynkę.'],['i10','Weterynarz mówi, że jestem za gruby. A sam nie wejdzie na szafę.'],['i2','Ktoś tu ma sernik. Ja nic nie mówię. Ja tylko patrzę.']]; let kotNr=0;
-const bio=()=>{ $('opis').innerHTML='<p>Dopiero zaczynam swoją przygodę z AI. Wymyślam gry i apki, a potem buduję je z jego pomocą. To mój pokój: obracaj go, stukaj w rzeczy i zmieniaj porę dnia.</p>'; $('akcje').innerHTML=''; lampa() };
+const bio=()=>{ $('opis').innerHTML='<p>Ja wymyślam, AI pomaga budować. W pokoju schowało się wszystko, co udało mi się zrobić: obracaj, stukaj w kropki i zmieniaj porę dnia.</p>'; $('akcje').innerHTML=''; lampa() };
 const lampa=()=>{ let b=$('lampa'); if(!b){b=document.createElement('button');b.id='lampa';b.type='button';b.className='btn rama';b.onclick=()=>klik('lampa')} b.textContent=lampaSwieci?'Zgaś lampę':'Zapal lampę'; $('akcje').append(b) };
 const licznik=()=>{ const n=znalezione.size; $('ile').textContent=n===DO_ZNALEZIENIA?'Masz wszystkie!':`Znalezione: ${n} z ${DO_ZNALEZIENIA}`; P3.style.setProperty('--z',n/DO_ZNALEZIENIA) };
 const klik=id=>{ if(id==='monitor')id='demolka';
@@ -314,14 +343,16 @@ addEventListener('click',async e=>{ const a=e.target.closest('a[data-wjazd]'); i
     let kopia; if(z.videoWidth){kopia=document.createElement('canvas');kopia.width=z.videoWidth;kopia.height=z.videoHeight;kopia.getContext('2d').drawImage(z,0,0)}else{kopia=new Image();kopia.src=z.currentSrc||z.poster||z.src} k.append(kopia); document.body.append(k);
     await k.animate([{left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px',borderRadius:'30px'},{left:0,top:0,width:innerWidth+'px',height:innerHeight+'px',borderRadius:0}],{duration:650,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'}).finished }
   $('zaslona').classList.add('on'); await new Promise(ok=>setTimeout(ok,360)); a.dataset.juz=1; a.click(); delete a.dataset.juz; setTimeout(posprzataj,2500) });
-const bez3d=()=>{const tu=location.hash==='#omnie';P3.classList.add('bez');P3.style.setProperty('--o',1);$('opis').innerHTML='<p>Dopiero zaczynam swoją przygodę z AI. Wymyślam gry i apki, a potem buduję je z jego pomocą, jedną po drugiej.</p>';if(tu)$('omnie').scrollIntoView({behavior:'instant'})};
+const bez3d=()=>{const tu=location.hash==='#omnie';P3.classList.add('bez');P3.style.setProperty('--o',1);$('opis').innerHTML='<p>Ja wymyślam, AI pomaga budować. Poniżej jest wszystko, co udało mi się do tej pory zrobić.</p>';if(tu)$('omnie').scrollIntoView({behavior:'instant'})};
 const wczytaj=async()=>{ laduje=true; try{
   await new Promise((ok,zle)=>{let n=0;for(const f of['three.min.js','pokoj.js']){const e=document.createElement('script');e.src='pokoj/'+f;e.async=false;e.onload=()=>{if(++n===2)ok()};e.onerror=zle;document.head.append(e)}});
   pokoj=await Pokoj({sekcja:P3,plotno:$('plotno'),miejsce:$('miejsce'),kropki:$('kropki'),rzeczy:RZECZY,klik,spokojnie,baza:'pokoj/'}); P3.classList.add('zywy'); pokoj.pogoda(pogoda); ustawPore(); pokoj.odrazu(); popros();
  }catch(e){bez3d()} };
 let przywital=false;
 // Jaka muzyka: wybrana gra, apki albo pokój (w nocy spokojniejsza)
-const muzykaDla=H=>{ const w=e=>{const r=e.getBoundingClientRect();return r.top<H*.5&&r.bottom>H*.5}; let id=nocTeraz?'noc':'pokoj', t=0;
+const linki=[...document.querySelectorAll('.nav a[href^="#"]:not(.logo)')];
+const gdzieJestem=H=>{const nad=i=>$(i).getBoundingClientRect().top<H*.5; const id=nad('feedback')?'feedback':nad('apki')?'apki':nad('gry')?'gry':P3.getBoundingClientRect().top<H*.5?'omnie':''; linki.forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+const muzykaDla=H=>{ gdzieJestem(H); const w=e=>{const r=e.getBoundingClientRect();return r.top<H*.5&&r.bottom>H*.5}; let id=nocTeraz?'noc':'pokoj', t=0;
   if(w(P3))t=clamp((62-P3.getBoundingClientRect().top)/(H*.9))*.55; else for(const s of sceny)if(w(s.el)||s.el.getBoundingClientRect().bottom<H*.5)id=s.d==='gry'&&w(s.el)?s.lista[Math.max(0,s.nr)].id:s.d==='gry'?'apki':'apki';
   if(id!==D.chce)D.muzyka(id); if(!leci)D.tlum(t) };
 const pokojRysuj=H=>{ const b=P3.getBoundingClientRect(); if(!laduje&&b.top<H*2.5)wczytaj(); if(!pokoj)return;
@@ -365,6 +396,34 @@ const send=async(title,url)=>{ if(navigator.share){try{await navigator.share({ti
   try{await navigator.clipboard.writeText(url);toast('Skopiowano link')}catch(e){toast('Nie udało się skopiować linku')} };
 addEventListener('click',e=>{ if(e.target.closest('[data-all]'))return send('Moje apki i gry',L+'studio/');
   const b=e.target.closest('[data-send]'); if(b){const x=DANE[b.closest('.show').dataset.d][+b.dataset.send];send(x.n,x.url)} });
+
+// ====== FEEDBACK ====== trafia do tej samej bazy co zgłoszenia z Disc Golfa (kolekcja „bugi”, kategoria „Studio”)
+const BAZA='https://firestore.googleapis.com/v1/projects/discgolf-8c7ad/databases/(default)/documents/bugi?key=AIzaSyDWIhbCYrM9mSoqtG4VADxPelAgSOBtcbs';
+const OCENY=['Super','Spoko','Średnio','Nie działa']; let fbCo='Cała strona', fbOcena='';
+$('fbco').innerHTML=['Cała strona',...wszystko.map(x=>x.k)].map(x=>`<button type="button" aria-pressed="${x===fbCo}">${x}</button>`).join('');
+$('fbocena').innerHTML=OCENY.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('');
+const zaznacz=(box,t)=>[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===t));
+$('fbco').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fbCo=b.textContent;zaznacz($('fbco'),fbCo)}});
+$('fbocena').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fbOcena=fbOcena===b.textContent?'':b.textContent;zaznacz($('fbocena'),fbOcena)}});
+const pamiec=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const stan=(t,kl='')=>{$('fbstan').textContent=t;$('fbstan').className='stan '+kl};
+if(pamiec('fb-szkic'))$('fbtx').value=pamiec('fb-szkic'); $('fbtx').addEventListener('input',()=>pamiec('fb-szkic',$('fbtx').value));
+const wyslij=d=>{const c=new AbortController(), t=setTimeout(()=>c.abort(),12000);
+  return fetch(BAZA,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]))})}).then(r=>{if(!r.ok)throw r.status}).finally(()=>clearTimeout(t))};
+$('fb').addEventListener('submit',async e=>{ e.preventDefault(); const t=$('fbtx').value.trim(), b=$('fb').querySelector('[type=submit]');
+  if(!t&&!fbOcena){stan('Wybierz ocenę albo napisz parę słów.','zle');$('fbtx').focus();return}
+  b.disabled=true; stan('Wysyłam…');
+  try{ await wyslij({t:(fbOcena?`[${fbOcena}] `:'')+(t||'bez komentarza'),cat:'Studio',layout:fbCo,n:$('fbkto').value.trim()||'Gość',at:Date.now(),v:'studio',scr:innerWidth+'x'+innerHeight});
+    $('fbtx').value='';pamiec('fb-szkic',null);fbOcena='';zaznacz($('fbocena'),'');stan('Dzięki! Feedback wysłany.','ok');D.efekt('brawa',{v:.6,dl:3}) }
+  catch(x){ stan('Nie udało się wysłać. Tekst został, sprawdź internet i spróbuj jeszcze raz.','zle') }
+  b.disabled=false });
+// Po powrocie z gry strona pyta, jak poszło (raz na grę)
+const zapytaj=()=>{ const id=pamiec('grane'); if(!id)return; pamiec('grane',null); const x=wszystko.find(g=>g.id===id), byly=(pamiec('pytane')||'').split(','); if(!x||byly.includes(id))return; pamiec('pytane',[...byly,id].join());
+  setTimeout(()=>{$('pytb').textContent=`I jak ${x.n.split(':')[0]}?`;$('pytanie').dataset.k=x.k;$('pytanie').classList.add('on')},1200) };
+addEventListener('click',e=>{const a=e.target.closest('a[data-wjazd]');if(a)pamiec('grane',a.dataset.wjazd)},true);
+addEventListener('pageshow',zapytaj);
+$('pynie').addEventListener('click',()=>$('pytanie').classList.remove('on'));
+$('pytak').addEventListener('click',()=>{fbCo=$('pytanie').dataset.k;zaznacz($('fbco'),fbCo);$('pytanie').classList.remove('on');$('feedback').scrollIntoView({behavior:spokojnie?'instant':'smooth'})});
 
 // #wieza itp. prowadzi prosto do gry; #dg1 i #jz1 to adresy ze starej wersji strony.
 const start=()=>{let h=location.hash.slice(1);h=({dg1:'discgolf',jz1:'jedzonko'})[h]||h;
