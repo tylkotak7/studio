@@ -47,6 +47,13 @@ window.Pokoj = function ({sekcja, plotno, miejsce, kropki, rzeczy, klik, spokojn
   plansza(L.load(baza + 'tarcza.webp'), 'x', 5, 52, 33, 22, 22, .5);
   plansza(L.load(baza + 'kolaz.webp'), 'y', 81, 4, 34, 15, 15, .5);
 
+  // --- światło wylewa się z pokoju na podłogę strony: policzone wcześniej mapy z cieniami (dzik przy lampie, ja przy monitorze) ---
+  const smuga = {lampa: {value: 0}, slonce: {value: 0}, odbite: {value: 0}, noc: {value: 0}, barwa, m1: {value: null}, m2: {value: null}};
+  const podloga = new T.Mesh(new T.PlaneGeometry(409.6, 409.6), new T.ShaderMaterial({uniforms: smuga, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, vertexShader: 'varying vec2 u;void main(){u=vec2(uv.x,1.-uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform sampler2D m1,m2;uniform float lampa,slonce,odbite,noc;uniform vec3 barwa;varying vec2 u;float szum(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 a=texture2D(m1,u).rgb,b=texture2D(m2,u).rgb;vec3 c=vec3(1.,.60,.24)*a.r*lampa+vec3(1.,.90,.70)*barwa*barwa*(a.g*slonce+a.b*odbite)+b*vec3(.78,.62,1.)*noc;c=c/(1.+c*.55)+(szum(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(max(c,0.),0.);}'}));
+  podloga.position.set(134.8, 134.8, -.2); podloga.renderOrder = 5; podloga.visible = false; scena.add(podloga);
+  let map = 0; [['swiatlo', 'm1'], ['swiatlo-noc', 'm2']].forEach(([f, k]) => L.load(baza + f + '.webp', t => { t.flipY = false; t.generateMipmaps = false; t.minFilter = T.LinearFilter; smuga[k].value = t; if (++map === 2) podloga.visible = true; }));
+
   // --- małe modele: samolot, dysk, lotka ---
   const cegla = (w, d, h, kolor) => { const k = new T.Color(kolor); return new T.Mesh(new T.BoxGeometry(w, d, h), [.86, .62, .78, .62, 1, .5].map(s => new T.MeshBasicMaterial({color: k.clone().multiplyScalar(s)}))); };
   const zloz = cz => { const g = new T.Group(); cz.forEach(([w, d, h, x, y, z, k]) => { const m = cegla(w, d, h, k); m.position.set(x, y, z); g.add(m); }); scena.add(g); return g; };
@@ -161,6 +168,8 @@ window.Pokoj = function ({sekcja, plotno, miejsce, kropki, rzeczy, klik, spokojn
     if (!spokojnie && !zajete.robot) G.robot.position.z = OS.robot[2] + .8 + Math.sin(teraz * .002) * .8;
     if (!spokojnie && !zajete.dev) G.ramie.rotation.x = Math.sin(teraz * .013) * .035;
     if (!spokojnie && !zajete.kot) G.kot.rotation.z = Math.sin(teraz * .0009) * .05;
+    { const e = gladko(wjazdP === null ? p : wjazdP), bezchmur = 1 - .8 * (pogoda ? pogoda.chmury : 0), dr = spokojnie ? 1 : 1 + .025 * Math.sin(teraz * .011) * Math.sin(teraz * .0037);
+      smuga.lampa.value = swieci.value * mix(1.05, .45, jasno) * dr * e; smuga.slonce.value = jasno * .8 * bezchmur * e; smuga.odbite.value = jasno * .46 * e; smuga.noc.value = (1 - jasno) * mix(.62, .34, swieci.value) * e; }
     kamera(); r.render(scena, kam);
     const kr1 = p > .93 && wjazdP === null; kropki.style.opacity = kr1 ? 1 : 0; kropki.style.visibility = kr1 ? 'visible' : 'hidden';
     if (p > .93) rzeczy.forEach(x => { if (!x.el) return; if (x.id === 'loty') rz.copy(samolot.position); else rz.set(...x.k); rz.project(kam); x.el.style.transform = `translate(${(rz.x + 1) / 2 * W}px,${(1 - rz.y) / 2 * H}px)`; });
