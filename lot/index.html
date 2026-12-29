@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Lot do kosza</title>
+<meta name="description" content="Rzucaj dyskiem przez las i prowadź go palcem prosto do kosza. Trzy dołki, trzy dyski.">
+<link rel="icon" href="../ikona.png">
+<meta name="theme-color" content="#39431a">
+<meta name="claude:search" content="Gra 3D w przeglądarce o discgolfie z widokiem zza lecącego dysku. Trzy leśne dołki: Polana, Strumień i Złota jesień. Odciąga się palec, żeby ustawić moc, puszcza i lekko prowadzi dysk między drzewami. Po upadku rzuca się z miejsca, gdzie leży, a wynik liczy się względem par. Inne nazwy: disc golf, frisbee golf, symulator discgolfa.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+@font-face{font-family:"Sofia Sans Extra Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(font/latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-style:normal;font-weight:900;font-display:swap;src:url(font/latin-900-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-style:italic;font-weight:900;font-display:swap;src:url(font/latin-900-italic.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(font/latin-ext-700-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-style:normal;font-weight:900;font-display:swap;src:url(font/latin-ext-900-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-style:italic;font-weight:900;font-display:swap;src:url(font/latin-ext-900-italic.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F,U+2113,U+2C60-2C7F,U+A720-A7FF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#39431a;color:#fff;font:700 20px/1.2 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));pointer-events:none;text-shadow:0 2px 10px #1b220acc}
+button{font-family:inherit;color:#fff;cursor:pointer;pointer-events:auto;touch-action:none}
+#hud{display:flex;justify-content:space-between;align-items:flex-start;opacity:0;transition:opacity .3s}
+#hud.on{opacity:1}#hud b{display:block;font-size:46px;line-height:.9;font-weight:900}#hud div:nth-child(2){text-align:center}#hud div{min-width:92px}#ob{font-size:18px}
+#mute{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:24px;background:#1b220a80;display:grid;place-items:center}
+#dyski{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(420px,calc(100% - 28px));opacity:0;visibility:hidden;transition:opacity .2s}#dyski.on{opacity:1;visibility:visible}#dyski button{border:2px solid transparent;border-radius:14px;background:#1b220ab0;padding:7px 4px 8px;font-size:20px;font-weight:900;line-height:1.05;min-height:66px}#dyski button[aria-pressed=true]{border-color:#fff;background:#1b220ae6}#dyski i{display:block;width:38px;height:12px;border-radius:50%;margin:0 auto 5px;box-shadow:0 3px 0 #0005}#dyski small{display:block;font-size:16px;font-weight:700}
+#moc{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transition:opacity .15s}#moc.on{opacity:1}#moc div{width:22px;height:min(210px,32vh);border-radius:11px;background:#1b220a99;overflow:hidden;display:flex;align-items:flex-end}#moc i{width:100%;height:0;background:#ff4a12;border-radius:11px}#moc div{position:relative}#mk{position:absolute;left:0;right:0;height:5px;margin-bottom:-2px;background:#ffd02e;opacity:0}#moc b{font-size:30px;font-weight:900}
+#wyj{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:24px;background:#1b220a80;display:grid;place-items:center;opacity:0;visibility:hidden}#wyj.on{opacity:1;visibility:visible}
+#czern{position:absolute;inset:0;background:#12160a;opacity:0;transition:opacity .25s}#czern.on{opacity:1}
+#pop{position:absolute;left:0;right:0;bottom:27%;text-align:center;font-size:32px;font-weight:900}
+#pop span{display:block;animation:p 1.5s ease-out forwards}@keyframes p{0%{transform:scale(.5);opacity:0}18%{transform:scale(1.12);opacity:1}70%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+#start,#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(70px + env(safe-area-inset-top)) 18px calc(100px + env(safe-area-inset-bottom));transition:opacity .35s}
+.off{opacity:0;visibility:hidden}.off *{pointer-events:none!important}
+h1{margin:0;font:italic 900 clamp(60px,18vw,120px)/.82 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
+#dolki{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:460px;margin-top:18px}
+#dolki button{border:0;border-radius:14px;padding:9px 4px 10px;background:#1b220aa8;font-size:20px;font-weight:900;line-height:1.1;min-height:66px}#dolki button[aria-pressed=true]{background:#ff4a12}#dolki button:disabled{color:#c4caa9}#dolki small{display:block;font-size:17px;font-weight:700;margin-top:4px}
+.gw{fill:none;stroke:#fff;stroke-width:1.8;width:19px;height:19px;vertical-align:-3px}.gw.t{fill:#ffd02e;stroke:#ffd02e}
+#tip{margin-top:auto;font-size:28px;font-weight:900}#tip svg{display:block;margin:0 auto 6px;animation:u 1.3s ease-in-out infinite}@keyframes u{50%{transform:translateY(12px)}}
+#keys{font-size:18px;margin-top:4px;max-width:340px}#wyn{margin:10px 0 0;font-size:23px;line-height:1.3;max-width:420px}#pkt{font-size:88px;font-weight:900;line-height:.9;margin-top:10px}#gwz{margin-top:14px;min-height:52px}#gwz .gw{width:50px;height:50px;margin:0 4px}
+#end{padding-bottom:calc(28px + env(safe-area-inset-bottom))}#btns{margin-top:auto;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#btns button{border:0;border-radius:18px;padding:15px 30px 17px;font:900 30px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}#next{background:#ff4a12;box-shadow:0 6px 0 #a72a05}#again{background:#1b220acc;box-shadow:0 6px 0 #10150699}#btns.solo #next{display:none}#btns.solo #again{background:#ff4a12;box-shadow:0 6px 0 #a72a05}
+button:focus-visible{outline:3px solid #ffd94a;outline-offset:3px}
+@media(max-height:480px){#start{padding-top:16px;padding-bottom:84px}#end{padding-top:16px;padding-bottom:12px}#dyski{bottom:10px}#dyski button{min-height:56px;padding:4px}#keys{display:none}h1{font-size:60px}h1 br{display:none}#pkt{font-size:54px;margin-top:2px}#pop{bottom:14%}#gwz{margin-top:2px;min-height:34px}#gwz .gw{width:32px;height:32px}#wyn{margin-top:2px;font-size:19px}#dolki{margin-top:8px}#dolki button{min-height:52px;padding:5px}#tip svg{display:none}}
+@media(prefers-reduced-motion:reduce){#tip svg{animation:none}}
+</style></head><body>
+<div id="ui">
+ <div id="hud"><div><b id="sc">1</b>rzut<br><span id="ob"></span></div><div><b id="ds">150 m</b>do kosza</div><div></div></div>
+ <div id="pop" aria-live="polite"></div>
+ <div id="start"><h1>Lot<br> do kosza</h1><div id="dolki"></div>
+  <div id="tip"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6v28M9 23l12 12 12-12"/></svg><span id="tt">Wczytuję las…</span></div><div id="keys">Im dalej odciągniesz, tym mocniej rzucisz. W locie lekko prowadź dysk palcem.</div></div>
+ <div id="end" class="off"><h1 id="eh" style="font-size:clamp(54px,16vw,104px)"></h1><div id="gwz"></div><div id="pkt"></div><div id="wyn"></div><div id="btns"><button id="again">Jeszcze raz</button><button id="next">Następny dołek</button></div></div>
+ <div id="dyski"><button data-d="0" aria-pressed="true"><i style="background:#ff4a12"></i>Driver<small>do 135 m</small></button><button data-d="1" aria-pressed="false"><i style="background:#1fb5c9"></i>Midrange<small>do 95 m</small></button><button data-d="2" aria-pressed="false"><i style="background:#f2c52b"></i>Putter<small>do 30 m</small></button></div>
+ <div id="moc"><div><i id="mp"></i><s id="mk"></s></div><b id="mt"></b></div>
+ <button id="wyj" aria-label="Zacznij dołek od nowa"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14"/></svg></button>
+ <div id="czern"></div>
+ <button id="mute" aria-label="Wycisz dźwięk"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="fale" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+</div>
+<script type="module" src="gra.js"></script>
+</body></html>

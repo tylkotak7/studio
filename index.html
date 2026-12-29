@@ -327,23 +327,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 // Nowa pozycja: dopisz wiersz do gry albo apki i wrzuć obrazki do folderu img:
 //   film:1 = zamiast zrzutu leci nagranie ID.mp4 (bez dźwięku)
 //   i-ID.webp (ikona), ID-1.webp (zrzut główny), ID-2.webp (drugi zrzut, widać go na komputerze)
-// id = końcówka linku (.../studio/#wieza), k = krótka nazwa pod ikoną, c = kolor tła,
+// id = końcówka linku (.../studio/#demolka), k = krótka nazwa pod ikoną, c = kolor tła,
 // p = która część zrzutu ma być widoczna na telefonie, typ: 'wide' (telefon poziomo) albo 'tv'
 const L = 'https://tylkotak7.github.io/';
 const DANE = {
  gry: [
   {id:'demolka', film:1, n:'Demolka: Tornado i Dzik', k:'Demolka', c:'#4a1a78', p:'50% 38%', url:L+'rozwalka/', o:'Zostań dzikiem lub tornadem i zrównaj miasto z ziemią!'},
-  {id:'trigger', film:1, n:'Trigger AR', k:'Trigger AR', c:'#1d4a45', p:'62% 50%', typ:'wide', url:L+'trigger-ar/', o:'Graj 1 na 1 z kamerą lub trenuj bez niej.'},
+  {id:'lot', film:1, n:'Lot do kosza', k:'Lot dysku', c:'#5d6b16', p:'50% 62%', url:'lot/', o:'Rzuć dyskiem i prowadź go między drzewami prosto do kosza.'},
   {id:'kanapowa', film:1, n:'Kanapowa Bitwa', k:'Kanapowa', c:'#2447a8', p:'42% 50%', typ:'tv', url:L+'tv', o:'Grajcie na TV w 2–8 osób. Telefon jest kontrolerem.'},
-  {id:'discgolf', film:1, n:'Disc Golf PL', k:'Disc Golf', c:'#1f5c35', p:'50% 48%', url:L+'discgolf/', o:'Rzucaj na prawdziwych polach solo lub online.'},
-  {id:'wieza', film:1, n:'Ostatnia Wieża', k:'Wieża', c:'#33276b', p:'50% 30%', url:L+'ostatnia-wieza/', o:'Buduj wieżę. Celne trafienia wysyłają wojsko do walki.'}
+  {id:'discgolf', film:1, n:'Disc Golf PL', k:'Disc Golf', c:'#1f5c35', p:'50% 48%', url:L+'discgolf/', o:'Rzucaj na prawdziwych polach solo lub online.'}
  ],
  apki: [
-  {id:'jedzonko', film:1, n:'Jedzonko Wągrowiec', k:'Jedzonko', c:'#b92d18', p:'50% 0', url:L+'jedzonko-wagrowiec/', apk:'https://github.com/tylkotak7/jedzonko-wagrowiec/releases/latest/download/JedzonkoWagrowiec.apk', o:'37 knajp: co jest otwarte, menu z cenami, mapa i koło fortuny.'},
-  {id:'wagrowiec', film:1, n:'Dziś w Wągrowcu', k:'Wągrowiec', c:'#1b57b5', p:'50% 0', url:L+'tanie-loty/wagrowiec/', o:'Pogoda, ceny paliw, promocje, pociągi i wywóz śmieci w jednym miejscu.'},
-  {id:'loty', film:1, n:'Tanie loty', k:'Loty', c:'#22375c', p:'50% 45%', url:L+'tanie-loty/', o:'Okazje z Poznania i innych polskich lotnisk.'},
-  {id:'darts', film:1, n:'Darts', k:'Darts', c:'#1c6b60', p:'50% 0', url:L+'darts/', o:'Licznik punktów 301, 501 i 701 ze statystykami.'},
-  {id:'turnieje', film:1, n:'Turnieje darta', k:'Turnieje', c:'#8c1f2b', p:'50% 0', url:L+'turnieje-darta/', o:'Terminy w okolicy Wągrowca na tarczy-mapie.'},
+  {id:'tdysk', film:1, n:'Turnieje disc golfa', k:'Turnieje DG', c:'#2f6b3f', p:'50% 40%', url:L+'discgolf/turnieje/', o:'Cały sezon 2027 w lesie. Przesuń dysk i odkryj terminy.'},
+  {id:'turnieje', film:1, n:'Turnieje darta', k:'Turnieje dart', c:'#8c1f2b', p:'50% 0', url:L+'turnieje-darta/', o:'Terminy w okolicy Wągrowca na tarczy-mapie.'},
   {id:'kolaz', film:1, n:'Świąteczny kolaż', k:'Kolaż', c:'#0f5f41', p:'50% 0', url:L+'swiateczny-kolaz/', o:'Kolaż albo film ze zdjęć, z kolędą w tle.'}
  ]
 };
@@ -352,7 +348,7 @@ const $=i=>document.getElementById(i), html=document.documentElement;
 const spokojnie=matchMedia('(prefers-reduced-motion:reduce)').matches, clamp=x=>Math.max(0,Math.min(1,x));
 
 // Ściana zrzutów na starcie
-const sciana=[['demolka','jedzonko','wieza'],['discgolf','darts','demolka-b'],['wagrowiec','wieza-b','loty'],['kolaz','discgolf-b','turnieje'],['wieza','loty','demolka']];
+const sciana=[['demolka','lot','turnieje'],['discgolf','kolaz','demolka-b'],['lot-b','tdysk','discgolf-b'],['kolaz','demolka','lot'],['tdysk','discgolf','lot-b']];
 $('wall').innerHTML=sciana.map(k=>'<div>'+[...k,...k].map(x=>`<img src="img/t-${x}.webp" alt="">`).join('')+'</div>').join('');
 $('h1').innerHTML=$('h1').textContent.split(' ').map((w,i)=>`<span><i style="--n:${i}">${w}</i></span>`).join(' ');
 
@@ -374,19 +370,17 @@ let czeka=false; const popros=()=>{if(!czeka){czeka=true;requestAnimationFrame(r
 // ====== POKÓJ 3D ======  k = gdzie stoi kropka, b = pudełko, w które się stuka (x,y,z od-do)
 const RZECZY=[
   {id:'demolka',k:[68,72,32],b:[60,48,3,77,87,30],t:'Dzik z Demolki'},
-  {id:'trigger',k:[90,37,27],b:[81,33,3,98,40,25],t:'Cel z Trigger AR'},
+  {id:'lot',k:[0,0,0],b:[0,0,0,0,0,0],t:'Dysk z Lotu do kosza'},
   {id:'kanapowa',k:[12,33,42],b:[4,25,17,20,42,41],t:'Kot z Kanapowej Bitwy'},
   {id:'discgolf',k:[17,76,49],b:[9,68,3,25,85,48],t:'Kosz do disc golfa'},
-  {id:'wieza',k:[22,11,59],b:[13,8,31,31,11,57],t:'Ostatnia Wieża na monitorze'},
-  {id:'jedzonko',k:[26,60,9],b:[16,51,3,35,69,18],t:'Pizza z Jedzonka'},
-  {id:'wagrowiec',k:[5,22,54],b:[2,12,32,7,45,60],t:'Pogoda za oknem'},
-  {id:'loty',k:[0,0,0],b:[0,0,0,0,0,0],t:'Samolot'},
-  {id:'darts',k:[6,63,44],b:[2,52,33,7,75,55],t:'Tarcza do darta'},
-  {id:'turnieje',k:[55,6,72],b:[49,3,60,61,10,71],t:'Puchar za turniej darta'},
+  {id:'tdysk',k:[55,6,72],b:[49,3,60,61,10,71],t:'Puchar za turniej disc golfa'},
+  {id:'turnieje',k:[6,63,44],b:[2,52,33,7,75,55],t:'Tarcza do darta'},
   {id:'kolaz',k:[86,5,45],b:[80,2,33,97,5,50],t:'Ramka ze zdjęciami'},
+  // bez kropki: niespodzianki dla ciekawskich
+  {id:'plakat',b:[13,8,31,31,11,57]},{id:'cel',b:[81,33,3,98,40,25]},{id:'pizza',b:[16,51,3,35,69,18]},{id:'okno',b:[2,12,32,7,45,60]},
   {id:'monitor',b:[32,8,28,70,11,54]},{id:'robot',b:[72,8,27,84,18,51]},{id:'dev',b:[40,22,3,65,49,61]},{id:'lampa',b:[84,2,3,96,14,64]}
 ];
-const INNE={robot:['Mój pomocnik AI','Pomaga mi pisać kod. Czasem coś zepsuje, ale razem to naprawiamy.'],dev:['To ja','Siedzę i sprawdzam, co jeszcze da się zrobić z AI.']};
+const INNE={cel:['W dziesiątkę!','Tu ćwiczę celność między jednym pomysłem a drugim.'],pizza:['Paliwo','Każda gra na tej stronie powstała przy pizzy. Prawie każda.'],okno:['Okno','Pora dnia i pogoda za oknem są prawdziwe.'],robot:['Mój pomocnik AI','Pomaga mi pisać kod. Czasem coś zepsuje, ale razem to naprawiamy.'],dev:['To ja','Siedzę i sprawdzam, co jeszcze da się zrobić z AI.']};
 const wszystko=Object.values(DANE).flat(), znalezione=new Set(), P3=$('pokoj'), DO_ZNALEZIENIA=RZECZY.filter(x=>x.k).length;
 let pokoj=null, laduje=false, lampaSwieci=false, lampaReczna=null, reczna=null, pogoda=null, nocTeraz=false;
 
@@ -407,19 +401,18 @@ const pobierzPogode=()=>fetch('https://api.open-meteo.com/v1/forecast?latitude=5
 
 // ====== DŹWIĘKI RZECZY ====== [plik, ustawienia: v głośność, po opóźnienie w s, tempo, dl ucięcie po s]
 let ktory=0; const D=Dzwiek;
-const HALAS={demolka:()=>D.efekt(ktory++%2?'dzik2':'dzik1'),trigger:()=>D.efekt('cel'),discgolf:()=>{D.efekt('rzut',{v:.8});D.efekt('kosz',{po:.94,v:.8})},darts:()=>{D.efekt('rzut',{v:.35,tempo:1.7});D.efekt('lotka',{po:.48})},turnieje:()=>D.efekt('puchar',{v:.7,dl:4}),jedzonko:()=>D.efekt('pizza',{v:.6}),wagrowiec:()=>D.efekt('wiatr',{v:.8,dl:4}),wieza:()=>D.efekt('misja',{v:.7}),loty:()=>D.efekt('wiatr',{v:.6,dl:1.8,tempo:1.5}),kolaz:()=>D.efekt('klik'),robot:()=>D.efekt('robot',{v:.6}),dev:()=>D.efekt('klik'),lampa:()=>D.efekt('klik')};
+const HALAS={demolka:()=>D.efekt(ktory++%2?'dzik2':'dzik1'),cel:()=>D.efekt('cel'),discgolf:()=>{D.efekt('rzut',{v:.8});D.efekt('kosz',{po:.94,v:.8})},turnieje:()=>{D.efekt('rzut',{v:.35,tempo:1.7});D.efekt('lotka',{po:.48})},tdysk:()=>D.efekt('puchar',{v:.7,dl:4}),pizza:()=>D.efekt('pizza',{v:.6}),okno:()=>D.efekt('wiatr',{v:.8,dl:4}),lot:()=>D.efekt('rzut',{v:.8}),kolaz:()=>D.efekt('klik'),robot:()=>D.efekt('robot',{v:.6}),dev:()=>D.efekt('klik'),lampa:()=>D.efekt('klik')};
 const KOT=[['j2','Witamy! Drapanie za uchem dozwolone.'],['i4','Za moich czasów pilot miał kabel. I dobrze się go gryzło.'],['i11','Pies aportuje. Ja deleguję.'],['i8','Szklanka na brzegu stołu to nie błąd. To zaproszenie.'],['i1','Kiedyś złapałem czerwoną kropkę. Do dziś nikt mi nie wierzy.'],['i7','Kupili mi legowisko za dwieście złotych. Śpię w kartonie.'],['i12','Okulary noszę dla powagi. Widzę świetnie, zwłaszcza szynkę.'],['i10','Weterynarz mówi, że jestem za gruby. A sam nie wejdzie na szafę.'],['i2','Ktoś tu ma sernik. Ja nic nie mówię. Ja tylko patrzę.']]; let kotNr=0;
 const bio=()=>{ $('opis').innerHTML='<p>Ja wymyślam, AI pomaga budować. W pokoju schowało się wszystko, co udało mi się zrobić: obracaj, stukaj w kropki i zmieniaj porę dnia.</p>'; $('akcje').innerHTML=''; lampa() };
 const lampa=()=>{ let b=$('lampa'); if(!b){b=document.createElement('button');b.id='lampa';b.type='button';b.className='btn rama';b.onclick=()=>klik('lampa')} b.textContent=lampaSwieci?'Zgaś lampę':'Zapal lampę'; $('akcje').append(b) };
 const licznik=()=>{ const n=znalezione.size; $('ile').textContent=n===DO_ZNALEZIENIA?'Masz wszystkie!':`Znalezione: ${n} z ${DO_ZNALEZIENIA}`; P3.style.setProperty('--z',n/DO_ZNALEZIENIA) };
-const klik=id=>{ if(id==='monitor')id='demolka';
+const klik=id=>{ if(id==='monitor')id='demolka'; if(id==='plakat')id='lot';
   HALAS[id]?.();
   if(id==='lampa'){ lampaReczna=!lampaSwieci; return ustawPore() }
   pokoj?.akcja(id);
-  if(INNE[id]){ $('opis').innerHTML=`<h3>${INNE[id][0]}</h3><p>${INNE[id][1]}</p>`; $('akcje').innerHTML=''; return lampa() }
+  if(INNE[id]){ $('opis').innerHTML=`<h3>${INNE[id][0]}</h3><p>${id==='okno'&&pogoda?`Teraz w Wągrowcu: ${pogoda.temp}°C, ${pogoda.opis}.`:INNE[id][1]}</p>`; $('akcje').innerHTML=''; return lampa() }
   const r=RZECZY.find(x=>x.id===id), x=wszystko.find(g=>g.id===id);
   let o=x.o; if(id==='kanapowa'){const spi=nocTeraz&&kotNr===0?['i3','Nie śpię. Sprawdzam powieki od środka.']:KOT[kotNr%KOT.length]; kotNr++; D.mow('kot-'+spi[0]); o=`„${spi[1]}”`}
-  if(id==='wagrowiec'&&pogoda)o=`Teraz w Wągrowcu: ${pogoda.temp}°C, ${pogoda.opis}. W apce też paliwa, pociągi i śmieci.`;
   $('opis').innerHTML=`<h3>${r.t}</h3><p>${o}</p>`; $('akcje').innerHTML=`<a class="btn ciemny" data-wjazd="${id}" href="${x.url}">${DANE.gry.includes(x)?'Zagraj':'Otwórz'}</a>`; lampa();
   r.el?.classList.add('jest'); const bylo=znalezione.size; znalezione.add(id); licznik();
   if(bylo<DO_ZNALEZIENIA&&znalezione.size===DO_ZNALEZIENIA)setTimeout(()=>{pokoj?.swieto();D.efekt('brawa');toast('Brawo, znasz już cały pokój!')},900) };
@@ -618,8 +611,8 @@ addEventListener('pageshow',zapytaj);
 $('pynie').addEventListener('click',()=>$('pytanie').classList.remove('on'));
 $('pytak').addEventListener('click',()=>{$('fbco').value=$('pytanie').dataset.k;$('pytanie').classList.remove('on');$('feedback').scrollIntoView({behavior:spokojnie?'instant':'smooth'})});
 
-// #wieza itp. prowadzi prosto do gry; #dg1 i #jz1 to adresy ze starej wersji strony.
-const start=()=>{let h=location.hash.slice(1);h=({dg1:'discgolf',jz1:'jedzonko'})[h]||h;
+// #lot itp. prowadzi prosto do gry; #dg1 to adres ze starej wersji strony.
+const start=()=>{let h=location.hash.slice(1);h=({dg1:'discgolf'})[h]||h;
   for(const s of sceny){const i=s.lista.findIndex(g=>g.id===h);if(i>=0)return idz(s,i,false)} if(h&&$(h))$(h).scrollIntoView({behavior:'instant'})};
 ustawPore(); pobierzPogode(); rysuj(); start(); addEventListener('hashchange',start);
 }

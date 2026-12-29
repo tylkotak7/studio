@@ -2,7 +2,7 @@
 // Domyślnie cisza. Muzyka zmienia się z miejscem na stronie, a w pokoju gra przytłumiona, jak z głośników.
 window.Dzwiek = (() => {
   // [plik, długość pętli w sekundach, początek pętli, głośność]
-  const UTWORY = {pokoj: ['muzyka-menu', 2116647 / 44100, .1, .5], noc: ['muzyka-spokojna', 39.9, .05, .8], demolka: ['muzyka-rozgrywka', 1984446 / 44100, .1, .42], trigger: ['muzyka-kosmici', 2469182 / 44100, .1, .42], kanapowa: ['muzyka-kanapa', 7.27273, .25, .5], discgolf: ['muzyka-spokojna', 39.9, .05, .9], wieza: ['muzyka-grunwald', 2371247 / 44100, .1, .42], apki: ['muzyka-sklep', 1881841 / 44100, .1, .42]};
+  const UTWORY = {pokoj: ['muzyka-menu', 2116647 / 44100, .1, .5], noc: ['muzyka-spokojna', 39.9, .05, .8], demolka: ['muzyka-rozgrywka', 1984446 / 44100, .1, .42], lot: ['muzyka-spokojna', 39.9, .05, .9], kanapowa: ['muzyka-kanapa', 7.27273, .25, .5], discgolf: ['muzyka-spokojna', 39.9, .05, .9], apki: ['muzyka-sklep', 1881841 / 44100, .1, .42]};
   let ac = null, szyna, filtr, efekty, wl = false, chce = '', gra = null, glos = null; const buf = {};
   const plik = n => buf[n] || (buf[n] = fetch('audio/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).catch(() => { delete buf[n]; return null; }));
   const start = () => { if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)(); szyna = ac.createGain(); filtr = ac.createBiquadFilter(); filtr.type = 'lowpass'; filtr.frequency.value = 18000; efekty = ac.createGain(); szyna.gain.value = .55; efekty.gain.value = .7; filtr.connect(szyna); szyna.connect(ac.destination); efekty.connect(ac.destination); };

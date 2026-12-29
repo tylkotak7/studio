@@ -41,7 +41,7 @@ window.Pokoj = function ({sekcja, plotno, miejsce, kropki, rzeczy, klik, spokojn
   const ekran = plansza(L.load(baza + 'monitor.webp'), 'y', 33, 10, 32, 36, 21, 1);
   const naFilm = () => { if (ekran.userData.film) return; ekran.userData.film = 1; const t = new T.VideoTexture(film); t.minFilter = T.LinearFilter; ekran.material.map = t; ekran.material.needsUpdate = true; };
   film.addEventListener('playing', naFilm);
-  plansza(L.load(baza + 'wieza.webp'), 'y', 14, 10, 32, 16, 24, 1);
+  plansza(L.load(baza + 'lot.webp'), 'y', 14, 10, 32, 16, 24, 1);
   const okno = document.createElement('canvas'); okno.width = 224; okno.height = 192; const oc = okno.getContext('2d'), ot = new T.CanvasTexture(okno); ot.magFilter = T.NearestFilter;
   plansza(ot, 'x', 5, 14, 34, 28, 24, 1).userData.stale = 1;
   plansza(L.load(baza + 'tarcza.webp'), 'x', 5, 52, 33, 22, 22, .5);
@@ -54,10 +54,11 @@ window.Pokoj = function ({sekcja, plotno, miejsce, kropki, rzeczy, klik, spokojn
   podloga.position.set(134.8, 134.8, -.2); podloga.renderOrder = 5; podloga.visible = false; scena.add(podloga);
   let map = 0; [['swiatlo', 'm1'], ['swiatlo-noc', 'm2']].forEach(([f, k]) => L.load(baza + f + '.webp', t => { t.flipY = false; t.generateMipmaps = false; t.minFilter = T.LinearFilter; smuga[k].value = t; if (++map === 2) podloga.visible = true; }));
 
-  // --- małe modele: samolot, dysk, lotka ---
+  // --- małe modele: krążący dysk, dysk, lotka ---
   const cegla = (w, d, h, kolor) => { const k = new T.Color(kolor); return new T.Mesh(new T.BoxGeometry(w, d, h), [.86, .62, .78, .62, 1, .5].map(s => new T.MeshBasicMaterial({color: k.clone().multiplyScalar(s)}))); };
   const zloz = cz => { const g = new T.Group(); cz.forEach(([w, d, h, x, y, z, k]) => { const m = cegla(w, d, h, k); m.position.set(x, y, z); g.add(m); }); scena.add(g); return g; };
-  const samolot = zloz([[16, 4, 4, 0, 0, 0, '#ffffff'], [3, 3, 3, 9, 0, -.3, '#e9eef8'], [5, 22, 1, 1, 0, -.6, '#d8371f'], [3, 9, 1, -7, 0, 1, '#d8371f'], [3, 1, 5, -7, 0, 4, '#d8371f'], [2, 4.2, 1.4, 6, 0, 1, '#1b2a4a'], [2, 2, 2, 2.5, 6, -2, '#9fb0c8'], [2, 2, 2, 2.5, -6, -2, '#9fb0c8']]);
+  // dysk z „Lotu do kosza” krąży nad pokojem
+  const latacz = zloz([[14, 6, 1.6, 0, 0, 0, '#ff5a1c'], [6, 14, 1.6, 0, 0, 0, '#ff5a1c'], [11, 11, 1.6, 0, 0, 0, '#ff5a1c'], [9, 9, .6, 0, 0, 1, '#ff7a35'], [8, 1.6, .5, 0, 0, 1.5, '#fff3e6'], [1.6, 8, .5, 0, 0, 1.5, '#fff3e6']]);
   const dysk = zloz([[7, 7, 1, 0, 0, 0, '#5bff6e'], [5, 9, 1, 0, 0, 0, '#5bff6e'], [9, 5, 1, 0, 0, 0, '#5bff6e'], [4, 4, .6, 0, 0, .7, '#ffffff']]); dysk.visible = false;
   const lotka = zloz([[6, .8, .8, 0, 0, 0, '#cfd6e6'], [3, 2.6, .5, 4, 0, 0, '#ffab1a'], [3, .5, 2.6, 4, 0, 0, '#ffab1a']]); lotka.visible = false;
 
@@ -101,13 +102,13 @@ window.Pokoj = function ({sekcja, plotno, miejsce, kropki, rzeczy, klik, spokojn
   const AKCJE = {
     demolka: () => raz('dzik', 1.5 * S, x => { const g = G.dzik; g.position.z = OS.dzik[2] + Math.abs(Math.sin(x * Math.PI * 3)) * 9 * (1 - x * .6); g.rotation.z = Math.PI * 2 * gladko(x); if (x === 1) g.rotation.z = 0; }),
     kanapowa: () => { obudzony = teraz; podskok('kot', 12, Math.PI * 2); },
-    trigger: () => raz('cel', 1 * S, x => { G.cel.rotation.x = -1.35 * (x < .15 ? x / .15 : x < .55 ? 1 : 1 - gladko((x - .55) / .45)); }),
-    jedzonko: () => podskok('pizza', 14, Math.PI * 2),
-    turnieje: () => podskok('puchar', 8, Math.PI * 2),
-    wagrowiec: () => {}, wieza: () => {}, kolaz: () => {},
-    loty: () => raz('samolot', 1.2 * S, x => { samolot.userData.beczka = Math.PI * 2 * gladko(x); }),
+    cel: () => raz('cel', 1 * S, x => { G.cel.rotation.x = -1.35 * (x < .15 ? x / .15 : x < .55 ? 1 : 1 - gladko((x - .55) / .45)); }),
+    pizza: () => podskok('pizza', 14, Math.PI * 2),
+    tdysk: () => podskok('puchar', 8, Math.PI * 2),
+    okno: () => {}, kolaz: () => {},
+    lot: () => raz('latacz', 1.2 * S, x => { latacz.userData.hop = x; }),
     discgolf: () => { dysk.visible = true; raz('dysk', 1.3 * S, x => { const k = Math.min(1, x / .72), y = gladko(k); dysk.position.set(105 + (17 - 105) * k, 118 + (76 - 118) * k, 30 + 26 * skok(k * .92) + (24 - 30) * k); dysk.rotation.z = x * 26; if (x > .72) { dysk.position.z = 24; dysk.rotation.z = 0; } }); },
-    darts: () => { lotka.visible = true; raz('lotka', .5 * S, x => { lotka.position.set(95 + (8 - 95) * x, 63 + (Math.random() < 0 ? 1 : 0), 44 + 9 * skok(x)); lotka.rotation.y = .25 * (1 - x) - .1; }); },
+    turnieje: () => { lotka.visible = true; raz('lotka', .5 * S, x => { lotka.position.set(95 + (8 - 95) * x, 63 + (Math.random() < 0 ? 1 : 0), 44 + 9 * skok(x)); lotka.rotation.y = .25 * (1 - x) - .1; }); },
     robot: () => raz('robot', 1.8 * S, x => { G.robot.position.z = OS.robot[2] + 13 * skok(x); G.robot.rotation.z = Math.PI * 4 * gladko(x); if (x === 1) G.robot.rotation.z = 0; }),
     dev: () => raz('dev', 3.6 * S, x => { const g = G.dev, k = x < .2 ? gladko(x / .2) : x > .8 ? gladko((1 - x) / .2) : 1; g.rotation.z = 2.55 * k; g.position.y = OS.dev[1] + 7 * k; g.position.x = OS.dev[0] + 2 * k; G.ramie.rotation.x = -2.5 * k; G.ramie.rotation.y = k * .28 * Math.sin(x * 34); })
   };
@@ -164,7 +165,7 @@ window.Pokoj = function ({sekcja, plotno, miejsce, kropki, rzeczy, klik, spokojn
     zzz.forEach((s, i) => { s.visible = spi && p > .9; if (!s.visible) return; const q = (teraz * .00035 + i / 3) % 1; s.position.set(14 + q * 6, 36 + Math.sin(q * 7) * 2, 41 + q * 18); s.scale.setScalar(3 + q * 5); s.material.opacity = Math.sin(q * Math.PI); });
     plansze.forEach(m => m.material.color.setScalar(mix(m.userData.n + (1 - m.userData.n) * .4 * swieci.value, 1, jasno)));
     ruchy = ruchy.filter(m => { const x = Math.min(1, (teraz - m.t) / m.czas); m.fn(x); if (x === 1 && m.koniec) m.koniec(); return x < 1; });
-    const a = spokojnie ? 2.2 : teraz * .00042; samolot.position.set(40 + Math.cos(a) * 34, 38 + Math.sin(a) * 34, 80 + Math.sin(a * 3) * 2); samolot.rotation.set(0, 0, a + Math.PI / 2); samolot.rotateX(.22 + (samolot.userData.beczka || 0));
+    const a = spokojnie ? 2.2 : teraz * .00042; latacz.position.set(40 + Math.cos(a) * 34, 38 + Math.sin(a) * 34, 80 + Math.sin(a * 3) * 2 + 9 * skok(latacz.userData.hop || 0)); latacz.rotation.set(0, 0, a); latacz.rotateY(-.34); latacz.rotateZ(spokojnie ? 0 : teraz * .009);
     if (!spokojnie && !zajete.robot) G.robot.position.z = OS.robot[2] + .8 + Math.sin(teraz * .002) * .8;
     if (!spokojnie && !zajete.dev) G.ramie.rotation.x = Math.sin(teraz * .013) * .035;
     if (!spokojnie && !zajete.kot) G.kot.rotation.z = Math.sin(teraz * .0009) * .05;
@@ -172,7 +173,7 @@ window.Pokoj = function ({sekcja, plotno, miejsce, kropki, rzeczy, klik, spokojn
       smuga.lampa.value = swieci.value * mix(1.05, .45, jasno) * dr * e; smuga.slonce.value = jasno * .8 * bezchmur * e; smuga.odbite.value = jasno * .46 * e; smuga.noc.value = (1 - jasno) * mix(.62, .34, swieci.value) * e; }
     kamera(); r.render(scena, kam);
     const kr1 = p > .93 && wjazdP === null; kropki.style.opacity = kr1 ? 1 : 0; kropki.style.visibility = kr1 ? 'visible' : 'hidden';
-    if (p > .93) rzeczy.forEach(x => { if (!x.el) return; if (x.id === 'loty') rz.copy(samolot.position); else rz.set(...x.k); rz.project(kam); x.el.style.transform = `translate(${(rz.x + 1) / 2 * W}px,${(1 - rz.y) / 2 * H}px)`; });
+    if (p > .93) rzeczy.forEach(x => { if (!x.el) return; if (x.id === 'lot') rz.copy(latacz.position); else rz.set(...x.k); rz.project(kam); x.el.style.transform = `translate(${(rz.x + 1) / 2 * W}px,${(1 - rz.y) / 2 * H}px)`; });
   };
   const obudz = () => {};
   const widac = tak => { if (!gotowe) return; if (tak && !gra) { gra = true; ost = 0; if (!spokojnie) film.play().catch(() => {}); requestAnimationFrame(klatka); } else if (!tak && gra) { gra = false; film.pause(); } };

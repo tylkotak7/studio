@@ -11,3 +11,6 @@ Strona ze zbiorem gier i apek: https://tylkotak7.github.io/studio/
 - `szyfr.js` szyfruje listy w przeglądarce, `klucz.js` trzyma klucz (można go pokazać, bo prywatna część jest zaszyfrowana hasłem właściciela).
 - Puste `KLUCZ` oznacza wysyłkę bez szyfrowania. Klucz powstaje w skrzynce, przy pierwszym otwarciu.
 - Zmiana klucza sprawia, że starszych listów nie da się już odczytać.
+
+## Lot do kosza
+`lot/` to pełna kopia gry (artefakt „Lot do kosza”, wersja z 29 grudnia 2026) z dołączonym three.js i fontem. Nową wersję wystarczy wgrać w to samo miejsce.
