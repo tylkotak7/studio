@@ -4,9 +4,9 @@ try{muted=localStorage.getItem('lot-mute')==='1'}catch{}
 export const isMuted=()=>muted;
 export function mute(v){muted=v;try{localStorage.setItem('lot-mute',v?'1':'0')}catch{}if(master)master.gain.setTargetAtTime(v?0:.9,A.currentTime,.03)}
 // nazwa: [pliki, glosnosc]
-const S={snap:[['wyrzut_snap_1','wyrzut_snap_2','wyrzut_snap_3','wyrzut_snap_4','wyrzut_snap_5','wyrzut_snap_6'],.60],lot:[['lot_1','lot_3'],.5],lancuchy:[['kosz_trafienie_1','kosz_trafienie_2','kosz_trafienie_4'],1.05],lekko:[['kosz_trafienie_3'],.9],obrecz:[['obrecz_3','obrecz_4'],.62],tacka:[['tacka_1','tacka_2','tacka_3','tacka_4','tacka_5'],.55],dzwon:[['dzwon_1'],.28],pien:[['drzewo_pien_1','drzewo_pien_2','drzewo_pien_3','drzewo_pien_4'],.95],liscie:[['drzewo_liscie_1','drzewo_liscie_2','drzewo_liscie_3'],.62],trawa:[['ladowanie_trawa_1','ladowanie_trawa_2','ladowanie_trawa_3','ladowanie_trawa_4'],.55],woda:[['woda_plusk_1','woda_plusk_2','woda_plusk_3'],.7],brawa:[['brawa_3','brawa_4'],.40],dzingiel:[['dzingiel_wygrana_1'],.42],klik:[['klik_menu_1'],.35]};
+const S={snap:[['wyrzut_snap_1','wyrzut_snap_2','wyrzut_snap_3','wyrzut_snap_4','wyrzut_snap_5','wyrzut_snap_6'],.60],lot:[['lot_1','lot_3'],.5],lancuchy:[['kosz_trafienie_1','kosz_trafienie_2','kosz_trafienie_4'],1.05],lekko:[['kosz_trafienie_3'],.9],obrecz:[['obrecz_3','obrecz_4'],.62],tacka:[['tacka_1','tacka_2','tacka_3','tacka_4','tacka_5'],.55],dzwon:[['dzwon_1'],.28],pien:[['drzewo_pien_1','drzewo_pien_2','drzewo_pien_3','drzewo_pien_4'],.95],liscie:[['drzewo_liscie_1','drzewo_liscie_2','drzewo_liscie_3'],.62],trawa:[['ladowanie_trawa_1','ladowanie_trawa_2','ladowanie_trawa_3','ladowanie_trawa_4'],.55],woda:[['woda_plusk_1','woda_plusk_2','woda_plusk_3'],.7],brawa:[['brawa_3','brawa_4'],.40],dzingiel:[['dzingiel_wygrana_1'],.42],klik:[['klik_menu_1'],.35],ptaki:[['ptaki_1','ptaki_2'],.62],sarna:[['sarna_1'],.75],sowa:[['sowa_1'],.34],powt:[['powtorka_1'],.5]};
 // limit jednoczesnych glosow na efekt; najstarszy glos ustepuje nowemu
-const LIMIT={snap:2,lot:2,lancuchy:2,lekko:2,obrecz:2,tacka:2,dzwon:2,pien:3,liscie:2,trawa:2,woda:2,brawa:2,dzingiel:1,klik:2},glosy={};
+const LIMIT={snap:2,lot:2,lancuchy:2,lekko:2,obrecz:2,tacka:2,dzwon:2,pien:3,liscie:2,trawa:2,woda:2,brawa:2,dzingiel:1,klik:2,ptaki:3,sarna:1,sowa:1,powt:1},glosy={};
 const surowe={},B={},ost={};
 const pobierz=f=>surowe[f]||=fetch(`audio/${f}.mp3`).then(r=>{if(!r.ok)throw Error(f);return r.arrayBuffer()}).catch(()=>null);
 // najpierw krotkie efekty, potem dlugie petle
@@ -57,3 +57,11 @@ export function win(d){if(d<=0)graj('brawa',d<0?1:.7,{po:.55});if(d<0)graj('dzin
 export function as(){graj('lancuchy',.5,{po:.95});graj('brawa',1.25,{po:.6,plik:'brawa_3'});graj('brawa',1.15,{po:.85,plik:'brawa_4'});graj('dzingiel',1.3,{po:1.5})}
 export function menu(m,muz=1){const k=m+'/'+muz;if(!A||k===stanM)return;stanM=k;const t=A.currentTime;petle.muzyka?.gain.setTargetAtTime(m&&muz?.24:0,t,m?1.4:.35);petle.las?.gain.setTargetAtTime(m?.35:.95,t,.8)}
 export const info=()=>({stan:A?.state,efekty:Object.keys(B).length,petle:Object.keys(petle),glosy:Object.fromEntries(Object.entries(glosy).map(([k,v])=>[k,v.length]))});
+
+// zwierzeta: g = glosnosc z odleglosci, p = strona (-1 lewa, 1 prawa)
+export const ptaki=(g,p)=>graj('ptaki',g,{p});
+export const sarna=(g,p)=>graj('sarna',g,{p});
+export const sowa=(g,p)=>graj('sowa',g,{p});
+export const przejscie=()=>graj('powt',1);
+export const brzek=()=>graj('lancuchy',.7);
+export const trzask=m=>graj('snap',.4+.4*m);

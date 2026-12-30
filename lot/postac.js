@@ -106,7 +106,7 @@ function wyjmij(t,a,w){
  v2.copy(oko).lerp(rK,ob);wzrok.copy(v2);patrz(P,wzrok,Math.max(.75*sm(-1.2,-.2,e),ob*.9),0);
  O.updateMatrixWorld(true);
  // --- kamera
- zapam(P,1);K.Head.getWorldPosition(glowa);glowa.y+=.06;
+ zapam(P,1);if(si>.15)zBliska(1-za);K.Head.getWorldPosition(glowa);glowa.y+=.06;
  w.dp.copy(dD);w.dq.copy(dQ);w.kp.copy(oko);
  // glowa zawodnika w gornej czesci kadru: przy sieganiu kadr schodzi nizej i lekko w strone dloni, potem wraca do twarzy
  v3.copy(glowa).sub(w.kp);const pol=(port?1:.80),sg=sm(-.35,.10,e)*(1-sm(.75,1.35,e)),bl=sm(.9,1.6,e),wys=Math.atan2(v3.y,Math.hypot(v3.x,v3.z)),pion=wys-pol*le(le(.30,-.09,sm(-1.55,-.65,e)),.02,bl),poz=Math.atan2(v3.x,v3.z)+.30*sg;
@@ -133,9 +133,18 @@ function rzuca(u,a,w){const c=a.cel,port=a.port,wt=gl(0,.45,u),wy=u<.45?0:Math.p
  w.fov=le(c.fov,port?86:68,sm(0,.5,u));w.foc=.24;w.roll=0;w.reka=true}
 // ===== dlon zawodnika na rancie dysku gracza (celowanie, zamach, plecak) =====
 const lk=V(),of0=V();
-function reka(dp,dq,az,off,zam,po=0){const K=ctx.postac.k;chwyt(dp,dq,az,0,po);cel.copy(hp).add(off||of0);lk.set(.35,-1,.25);const x=hq.x,y=hq.y,z=hq.z,w=hq.w;ik(K.RightArm,K.RightForeArm,K.RightHand,cel,lk,-1);hq.set(x,y,z,w);dlon(K.RightForeArm,K.RightHand,hq);
- K.RightFingers.rotation.set(0,0,.10+.95*zam);K.RightFingersTip.rotation.set(0,0,.10+.95*zam);K.RightThumb.rotation.set(-.25*(1-zam),0,.35*zam);ctx.postac.obj.updateMatrixWorld(true)}
+function reka(dp,dq,az,off,zam,po=0,luz=0){const K=ctx.postac.k;chwyt(dp,dq,az,0,po);cel.copy(hp).add(off||of0);lk.set(.35,-1,.25);const x=hq.x,y=hq.y,z=hq.z,w=hq.w;ik(K.RightArm,K.RightForeArm,K.RightHand,cel,lk,-1);hq.set(x,y,z,w);
+ // luz: w drodze po dysk nadgarstek nie zgina sie bardziej niz ok. 30 stopni, dlon idzie za przedramieniem
+ if(luz>0){K.RightForeArm.getWorldPosition(v1);v2.copy(cel).sub(v1).normalize();v3.set(-.03,-.965,.255).normalize().applyQuaternion(hq);const kt=v3.angleTo(v2);if(kt>.5){q4.setFromUnitVectors(v3,v2);hq.premultiply(q1.identity().slerp(q4,luz*(kt-.5)/kt))}}
+ qC.copy(hq);pC.copy(cel);dlon(K.RightForeArm,K.RightHand,hq);
+ K.RightFingers.rotation.set(0,0,.10+.95*zam);K.RightFingersTip.rotation.set(0,0,.10+.95*zam);K.RightThumb.rotation.set(-.25*(1-zam),0,.35*zam);ctx.postac.obj.updateMatrixWorld(true);zBliska(1-zam,hdM.compose(pC,qC,s1))}
+// dokladna dlon z Blendera w miejscu prostej dloni postaci
+const relM=[],hdM=new T.Matrix4(),pC=V(),qC=Q(),s1=new T.Vector3(1,1,1);let hd=null;
+function zBliska(otw,cel){const L=ctx.G.dlon,H=ctx.postac.k.RightHand;if(!L)return;if(!hd){hd=ctx.dlonHD=new T.Mesh(L.g,L.m);hd.frustumCulled=false;hd.matrixAutoUpdate=false;ctx.scene.add(hd);for(const r of L.d.rel)relM.push(new T.Matrix4().fromArray(r))}
+ hd.visible=true;L.m.uniforms.otw.value=otw;hdM.multiplyMatrices(cel||H.matrixWorld,relM[kob()?1:0]);hd.matrix.copy(hdM);{const u=ctx.discMat.uniforms;u.kcS.value=Math.max(0,1-otw*1.6);L.d.kc.forEach((p,i)=>u.kc.value[i].fromArray(p).applyMatrix4(hdM))}hd.matrixWorldNeedsUpdate=true;H.scale.setScalar(.02);H.position.multiplyScalar(.88);H.updateMatrixWorld(true)}
+// po zmieszaniu pozy: dokladna dlon wraca na koniec przedramienia
+function przyloz(zam){const H=ctx.postac.k.RightHand;H.scale.setScalar(1);H.position.multiplyScalar(1/.88);ctx.postac.obj.updateMatrixWorld(true);zBliska(1-zam)}
 // stoi bokiem do kierunku rzutu, po prawej stronie dysku, i trzyma go przed soba
-const ST={x:.56,z:.30,yaw:-1.45,az:1.78};
-function trzymaj(dp,dq,zam,kat=0){const P=ctx.postac,O=P.obj;P.poza('stanie',ctx.tm);O.visible=true;O.position.set(dp.x+ST.x,ctx.gz(dp.x+ST.x,-dp.z-ST.z),dp.z+ST.z);O.rotation.set(0,ST.yaw,0);O.updateMatrixWorld(true);reka(dp,dq,ST.az-kat,null,zam)}
-return{wyjmij,rzuca,reka,trzymaj,ST}}
+const ST={x:.56,z:.30,yaw:-1.45,az:1.70};
+function trzymaj(dp,dq,zam,kat=0){const P=ctx.postac,O=P.obj;P.poza('stanie',ctx.tm);O.visible=true;O.position.set(dp.x+ST.x,ctx.gz(dp.x+ST.x,-dp.z-ST.z),dp.z+ST.z);O.rotation.set(0,ST.yaw,0);O.updateMatrixWorld(true);reka(dp,dq,(innerWidth<innerHeight?1.70:1.25)-kat,null,zam)}
+return{przyloz,wyjmij,rzuca,reka,trzymaj,ST}}
