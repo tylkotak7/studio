@@ -12,5 +12,5 @@ Strona ze zbiorem gier i apek: https://tylkotak7.github.io/studio/
 - Puste `KLUCZ` oznacza wysyłkę bez szyfrowania. Klucz powstaje w skrzynce, przy pierwszym otwarciu.
 - Zmiana klucza sprawia, że starszych listów nie da się już odczytać.
 
-## Lot do kosza
-`lot/` to pełna kopia gry (artefakt „Lot do kosza”, wersja z 29 grudnia 2026) z dołączonym three.js i fontem. Nową wersję wystarczy wgrać w to samo miejsce.
+## Disc POVlf
+`lot/` to pełna kopia gry Disc POVlf (dawniej „Lot do kosza”, wersja z 30 grudnia 2026: 7 dołków, zawody, własny dysk) z dołączonym three.js i fontem. Nową wersję wystarczy wgrać w to samo miejsce.
