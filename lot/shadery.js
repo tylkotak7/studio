@@ -218,13 +218,13 @@ void main(){vec4 t=texture2D(tC,vuv);vec3 n0=normalize(wn),v=normalize(wp-cam);i
  if(rodz>1.5){a=t.a;if(rodz>2.5){if(a<.5)discard;}else{a=(a-.42)/max(fwidth(a),.001)+.5;if(a<.05)discard;a=clamp(a,0.,1.);}}
  float sv=.10+.90*sunVis(wp+n0*.05),cv=mix(1.,vo,.94);
  float sko=rodz<.5?1.:0.;if(rodz>3.5||rodz<.5){float qr=(b.r-b.g)/max(b.r,.02);sko=smoothstep(.27,.42,qr)*smoothstep(.10,.22,b.r);b=mix(b,mix(vec3(dot(b,vec3(.3,.6,.1))),b,.84)*vec3(.90,.94,.98)*ton,sko);}
- if(rodz<.5){vec2 ux=dFdx(vuv),uy=dFdy(vuv);vec3 kw=vec3(.25,.6,.15);float h=dot(b,kw),hx=dot(texture2D(tC,vuv+ux).rgb*ton,kw),hy=dot(texture2D(tC,vuv+uy).rgb*ton,kw);n=bump2(n0,wp,h*.0028*bl,hx*.0028*bl,hy*.0028*bl);n=normalize(mix(n0,n,.75));}
+ if(rodz<.5){vec2 ux=dFdx(vuv),uy=dFdy(vuv);vec3 kw=vec3(.25,.6,.15);float h=dot(t.rgb,kw),hx=dot(texture2D(tC,vuv+ux).rgb,kw),hy=dot(texture2D(tC,vuv+uy).rgb,kw);n=bump2(n0,wp,h*.0022*bl,hx*.0022*bl,hy*.0022*bl);n=normalize(mix(n0,n,.75));}
  if(maN>.5){vec3 m=texture2D(tN,vuv).xyz*2.-1.;if(rodz>3.5)m.xy*=mix(1.,.45,sko);n=zmapy(n0,m,1.15);}
  gN=n;float nl=dot(n,sun),ng=dot(n0,sun),s;vec3 R=reflect(v,n),c;float nv=max(dot(-v,n),0.),fr=pow(1.-nv,5.);s=max(dot(R,sun),0.);
  vec3 amb=vec3(.33,.37,.35)*(.58+.46*n.y)+vec3(.15,.13,.05)*(.5-.5*n.y);
  if(rodz>3.5||rodz<.5){// sportowe cialo: jedna tekstura, skora i material rozpoznane po barwie
   vec3 dif=vec3(max(mix(nl,ng,.4)*.74+.26,0.),max(nl*.88+.12,0.),max(nl*.95+.05,0.));dif*=dif;vec3 co=mix(vec3(cv),vec3(1.),vec3(.30,.07,.03)),cs=b*(amb*co+kolSun*sv*dif*1.50*mix(vec3(cv),vec3(1.),.45));
-  cs+=pano(R,4.)*(.022+.32*fr)*cv+kolSun*sv*(pow(s,9.)*.05+pow(s,34.)*.07)*step(0.,nl)*(.6+.9*dot(b,vec3(.3,.6,.1)));cs+=b*vec3(1.25,.40,.20)*kolSun*sv*pow(max(dot(v,sun),0.),3.)*pow(1.-nv,2.)*.9;
+  cs+=pano(R,4.)*(.020+.11*fr)*cv+kolSun*sv*cv*cv*(pow(s,9.)*.05+pow(s,30.)*.045)*smoothstep(0.,.15,nl)*(.6+.9*dot(b,vec3(.3,.6,.1)));cs+=b*vec3(1.25,.40,.20)*kolSun*sv*pow(max(dot(v,sun),0.),3.)*pow(1.-nv,2.)*.9;
   float w=max(nl*.72+.28,0.);vec3 cm=b*(amb*1.05*cv+kolSun*sv*1.55*w*w*mix(cv,1.,.4));cm+=(b*.6+.02)*pow(1.-nv,3.)*(amb*.6+kolSun*sv*max(ng+.3,0.)*.5)*cv;c=mix(cm,cs,sko);}
  else if(rodz<.5){// skora: czerwien wchodzi w cien, a cien w zaglebieniach jest cieply
   vec3 dif=vec3(max(mix(nl,ng,.4)*.74+.26,0.),max(nl*.88+.12,0.),max(nl*.95+.05,0.));dif*=dif;vec3 co=mix(vec3(cv),vec3(1.),vec3(.30,.07,.03));c=b*(amb*co+kolSun*sv*dif*1.72*mix(vec3(cv),vec3(1.),.45));
