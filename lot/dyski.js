@@ -16,6 +16,17 @@ export const GRAF=[
  ['Fala',x=>{for(let k=0;k<3;k++){const y=24+k*22,A=[],B=[];for(let i=0;i<=40;i++){const u=i/40,X=6+u*88,Y=y+Math.sin(u*g*2+k*.8)*8,w=5.5*Math.sin(Math.PI*Math.min(1,Math.max(0,u*1.04-.02)))**.4+.4;A.push([X,Y-w]);B.push([X,Y+w])}wiel(x,A.concat(B.reverse()))}}],
  ['Czaszka',x=>{x.moveTo(50,8);x.bezierCurveTo(78,8,90,28,88,46);x.bezierCurveTo(87,60,78,64,73,68);x.lineTo(72,88);x.lineTo(28,88);x.lineTo(27,68);x.bezierCurveTo(22,64,13,60,12,46);x.bezierCurveTo(10,28,22,8,50,8);x.closePath();for(const s of[-1,1]){x.moveTo(50+s*18+11,46);x.ellipse(50+s*18,46,11,12,0,0,g)}wiel(x,[[50,56],[56,68],[44,68]]);for(const a of[40,49,58])x.rect(a,77,2.6,11)}],
  ['Bez grafiki',()=>{}]];
+// Przekroje jak w prawdziwych dyskach do discgolfa (promien, wysokosc): plaska plyta, ramie, szeroki rant, krawedz, spod rantu, scianka, spod plyty
+const PROF=[
+ [[0,.0185],[.03,.0184],[.055,.0179],[.070,.0170],[.0775,.0157],[.0795,.0146],[.087,.0110],[.094,.0075],[.0988,.0049],[.1,.0040],[.0991,.0032],[.094,.0017],[.087,.0003],[.0815,0],[.0797,.0006],[.0790,.0030],[.0787,.0100],[.0765,.0136],[.055,.0156],[0,.0164]],
+ [[0,.0185],[.045,.0183],[.066,.0175],[.078,.0159],[.0875,.0126],[.0948,.0083],[.0990,.0052],[.1,.0042],[.0992,.0031],[.0955,.0012],[.0905,0],[.0884,.0005],[.0876,.0030],[.0872,.0112],[.0848,.0142],[.055,.0159],[0,.0165]],
+ [[0,.0185],[.058,.0184],[.077,.0177],[.0868,.0158],[.0935,.0122],[.0978,.0080],[.0997,.0050],[.1,.0038],[.0996,.0024],[.0978,.0006],[.0945,0],[.0918,.0004],[.0908,.0026],[.0904,.0120],[.0878,.0149],[.058,.0162],[0,.0167]]];
+export const RANT0=[.0785,.0862,.0880];                      // gdzie zaczyna sie rant (drugi kolor)
+export const NAPR=[.0800,.0712,.0725];                       // wewnetrzny promien napisu
+export const LOT=[['11','5','-1','2'],['5','5','0','1'],['2','3','0','1']]; // cyfry lotu: predkosc, niesienie, skret, koniec
+export function bryla(T,i){const P=PROF[i],s=new T.CatmullRomCurve3(P.map(([r,y])=>new T.Vector3(r,y,0)),false,'centripetal'),n=(P.length-1)*5,q=[];for(let k=n;k>=0;k--){const v=s.getPoint(k/n);q.push(new T.Vector2(k===0||k===n?0:Math.max(0,v.x),v.y))}return new T.LatheGeometry(q,112)}
+// ksztalt grafiki jako sciezka SVG (pole 100 x 100), do logo w menu
+export function sciezka(i){let d='';const f=v=>Math.round(v*10)/10,o=(c,...a)=>{d+=c+a.map(f).join(' ')},el=(x,y,a,b)=>{d+=`M${f(x+a)} ${f(y)}A${f(a)} ${f(b)} 0 1 1 ${f(x-a)} ${f(y)}A${f(a)} ${f(b)} 0 1 1 ${f(x+a)} ${f(y)}Z`};GRAF[i][1]({moveTo:(...a)=>o('M',...a),lineTo:(...a)=>o('L',...a),quadraticCurveTo:(...a)=>o('Q',...a),bezierCurveTo:(...a)=>o('C',...a),closePath(){d+='Z'},rect(x,y,w,h){d+=`M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`},arc:(x,y,r)=>el(x,y,r,r),ellipse:(x,y,a,b)=>el(x,y,a,b)});return d}
 export const NAPIS='DISC POVLF',MAXN=16;
 const START=()=>({n:NAPIS,d:[{k:'#ff4a12',r:'#ff4a12',s:'#f4ead2',g:0},{k:'#1fb5c9',r:'#1fb5c9',s:'#f4ead2',g:0},{k:'#f2c52b',r:'#f2c52b',s:'#f4ead2',g:0}]});
 const hex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);

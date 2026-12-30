@@ -133,7 +133,7 @@ function rzuca(u,a,w){const c=a.cel,port=a.port,wt=gl(0,.45,u),wy=u<.45?0:Math.p
  w.fov=le(c.fov,port?86:68,sm(0,.5,u));w.foc=.24;w.roll=0;w.reka=true}
 // ===== dlon zawodnika na rancie dysku gracza (celowanie, zamach, plecak) =====
 const lk=V(),of0=V();
-function reka(dp,dq,az,off,zam,po=0,luz=0){const K=ctx.postac.k;chwyt(dp,dq,az,0,po);cel.copy(hp).add(off||of0);lk.set(.35,-1,.25);const x=hq.x,y=hq.y,z=hq.z,w=hq.w;ik(K.RightArm,K.RightForeArm,K.RightHand,cel,lk,-1);hq.set(x,y,z,w);
+function reka(dp,dq,az,off,zam,po=0,luz=0,od=null,m=1){const K=ctx.postac.k;chwyt(dp,dq,az,0,po);cel.copy(hp).add(off||of0);if(od&&m<1){/* z pozy stojacej: najpierw w gore, potem nad krawedzia do srodka */const w=sm(.38,1,m),g=sm(0,.55,m);cel.set(le(od.x,cel.x,w),le(od.y,cel.y,g)+.05*Math.sin(Math.PI*m),le(od.z,cel.z,w))}lk.set(.35,-1,.25);if(od&&m<1){const w=1-sm(.5,1,m);lk.set(.35+1.0*w,-1+.65*w,.25+.05*w)}const x=hq.x,y=hq.y,z=hq.z,w=hq.w;ik(K.RightArm,K.RightForeArm,K.RightHand,cel,lk,-1);hq.set(x,y,z,w);
  // luz: w drodze po dysk nadgarstek nie zgina sie bardziej niz ok. 30 stopni, dlon idzie za przedramieniem
  if(luz>0){K.RightForeArm.getWorldPosition(v1);v2.copy(cel).sub(v1).normalize();v3.set(-.03,-.965,.255).normalize().applyQuaternion(hq);const kt=v3.angleTo(v2);if(kt>.5){q4.setFromUnitVectors(v3,v2);hq.premultiply(q1.identity().slerp(q4,luz*(kt-.5)/kt))}}
  qC.copy(hq);pC.copy(cel);dlon(K.RightForeArm,K.RightHand,hq);

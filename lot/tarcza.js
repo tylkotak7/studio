@@ -7,8 +7,8 @@ export function stworz({T,disc,camera,klik,opis}){const $=i=>document.getElement
  const P=new T.Vector3(),mod=i=>((i%N)+N)%N;
  // napis po luku, srodek w kacie a (0 = gora, zgodnie z zegarem)
  function luk(t,a,r,px){x.font=`900 ${px}px ${F}`;const w=[...t].map(z=>x.measureText(z).width+px*.035),s=w.reduce((p,q)=>p+q,0);let k=a-s/2/r;x.textAlign='center';x.textBaseline='middle';[...t].forEach((z,i)=>{k+=w[i]/2/r;x.save();x.translate(512+Math.sin(k)*r,512-Math.cos(k)*r);x.rotate(k);x.fillText(z,0,0);x.restore();k+=w[i]/2/r})}
- function maluj(){rys=wyb;x.fillStyle='#000';x.fillRect(0,0,1024,1024);x.fillStyle=x.strokeStyle='#fff';x.beginPath();x.arc(512,512,300,0,TAU);x.fill();x.lineWidth=5;x.beginPath();x.arc(512,512,505,0,TAU);x.stroke();
-  for(let i=0;i<N;i++){const a=i*KROK;if(i===wyb){const d=KROK*.44,g=-Math.PI/2+a;x.beginPath();x.arc(512,512,492,g-d,g+d);x.arc(512,512,296,g+d*.72,g-d*.72,true);x.closePath();x.fill();x.fillStyle='#000'}luk(POZ[i][1],a,408,104);x.fillStyle='#fff';const h=a+KROK/2;x.beginPath();x.arc(512+Math.sin(h)*408,512-Math.cos(h)*408,11,0,TAU);x.fill()}tex.needsUpdate=true}
+ function maluj(){rys=wyb;x.fillStyle='#000';x.fillRect(0,0,1024,1024);x.fillStyle=x.strokeStyle='#fff';x.beginPath();x.arc(512,512,300,0,TAU);x.fill();
+  for(let i=0;i<N;i++){const a=i*KROK;if(i===wyb){const d=KROK*.44,g=-Math.PI/2+a;x.beginPath();x.arc(512,512,492,g-d,g+d);x.arc(512,512,296,g+d*.72,g-d*.72,true);x.closePath();x.fill();x.fillStyle='#000'}luk(POZ[i][1],a,408,96);x.fillStyle='#fff';const h=a+KROK/2;x.save();x.translate(512+Math.sin(h)*408,512-Math.cos(h)*408);x.rotate(h);x.beginPath();x.moveTo(0,-17);x.lineTo(11,0);x.lineTo(0,17);x.lineTo(-11,0);x.fill();x.restore()}tex.needsUpdate=true}
  function opisz(){mc.children[0].textContent=POZ[wyb][2];mc.children[1].textContent=opis(wyb);mc.disabled=b[wyb].disabled;b.forEach((e,i)=>e.tabIndex=i===wyb?-1:0)}
  function zmien(i){i=mod(i);if(i===wyb)return;wyb=i;klik();navigator.vibrate?.(7);opisz()}
  const kat=e=>Math.atan2(e.clientX-sx,-(e.clientY-sy)/.84),rozn=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
@@ -28,5 +28,5 @@ export function stworz({T,disc,camera,klik,opis}){const $=i=>document.getElement
   klatka(dt){if(!cg||!ruch){const d=cel-fi;om+=(d*95-om*17)*dt;fi+=om*dt;if(Math.abs(d)<.004&&Math.abs(om)<.05){fi=cel;om=0}if(poObr&&Math.abs(d)<.05){const f=poObr;poObr=null;fi=cel;zmien(Math.round(cel/KROK));setTimeout(f,0)}}zmien(Math.round(fi/KROK));if(rys!==wyb)maluj();disc.spin.rotation.y=fi},
   // przyciski DOM leza dokladnie na nadruku
   uloz(){disc.updateMatrixWorld();const u=innerWidth,v=innerHeight,na=(e,px,pz,py)=>{P.set(px,py,pz).applyMatrix4(disc.spin.matrixWorld).project(camera);e.style.transform=`translate(-50%,-50%) translate(${((P.x*.5+.5)*u).toFixed(1)}px,${((.5-P.y*.5)*v).toFixed(1)}px)`};
-   b.forEach((e,i)=>{const a=i*KROK;na(e,Math.sin(a)*.053,-Math.cos(a)*.053,.016)});na(mc,0,0,.0165);sek.style.setProperty('--r',rp.toFixed(1)+'px')},
+   b.forEach((e,i)=>{const a=i*KROK;na(e,Math.sin(a)*.053,-Math.cos(a)*.053,.018)});na(mc,0,0,.0185);sek.style.setProperty('--r',rp.toFixed(1)+'px')},
   wejdz(){cg=null;ruch=0;poObr=null;opisz();rys=-1}}}
