@@ -21,7 +21,7 @@ export function stworz({dzwiek}){const $=i=>document.getElementById(i);let P,K,n
  function rysK(){const k=$('kombo'),m=Math.min(5,K);k.className=K>1?'on x'+m:'';if(K>1){const b=k.firstChild;b.textContent='×'+m;b.style.animation='none';void b.offsetWidth;b.style.animation='bum .2s ease-out'}k.children[1].textContent=P?liczba(P):'';$('zar').className=m>=5?'max':m===4?'on':''}
  function napis(t,p,zle){const d=document.createElement('div');d.textContent=t;if(zle)d.className='zle';if(p){const s=document.createElement('small');s.textContent='+'+liczba(p);d.append(s)}$('trik').replaceChildren(d)}
  // sztuczka: podbija kombo i dodaje punkty razy mnoznik; rzuty ponad par licza sie w polowie
- function daj(t,p,{cicho=false,bezK=false}={}){if(!bezK)K++;const m=Math.min(5,Math.max(1,K)),w=Math.round(p*m*(polowa?.5:1)/10)*10;P+=w;naj=Math.max(naj,m);ile[t]=(ile[t]||0)+1;zt=OKNO;if(!cicho){napis(t,w);dzwiek(m)}rysK();return w}
+ function daj(t,p,{cicho=false,bezK=false}={}){if(!bezK)K++;t0=0;const m=Math.min(5,Math.max(1,K)),w=Math.round(p*m*(polowa?.5:1)/10)*10;P+=w;naj=Math.max(naj,m);ile[t]=(ile[t]||0)+1;zt=OKNO;if(!cicho){napis(t,w);dzwiek(m)}rysK();return w}
  function strata(){if(K>1)napis('Kombo stracone',0,true);zero();rysK()}
  return{dolek(){P=0;naj=1;ile={};this.rzut(1,9)},
   rzut(nr,par){polowa=nr>par;zero();blisko=new Map();obok=[];nis=0;t0=0;rysK();$('trik').replaceChildren()},
@@ -29,6 +29,7 @@ export function stworz({dzwiek}){const $=i=>document.getElementById(i);let P,K,n
   // przeszkoda w poblizu lecacego dysku: pamieta najmniejszy odstep
   mija(key,d,y,bok,typ){const e=blisko.get(key);if(!e)blisko.set(key,{d,y,bok,typ});else{if(d<e.d){e.d=d;e.bok=bok}e.y=Math.max(e.y,y)}},
   pudlo(key){const e=blisko.get(key);if(e)e.zle=1;else blisko.set(key,{zle:1,d:0,y:-1})},
+  // niski lot liczy sie raz; t0 blokuje nastepny, dopoki nie wpadnie inna sztuczka
   // co krok lotu: y - ile przelecial, h - wysokosc nad ziemia lub woda, bramy - lista [y, srodek, polowa szerokosci, nazwa, max wysokosc]
   lot(dt,s,bramy){if(K&&(zt-=dt)<=0){zero();rysK()}if(K>1)$('kombo').children[2].style.setProperty('--c',Math.max(0,zt/OKNO).toFixed(3));
    for(const[k,e]of blisko){if(e.byl||s.y<e.y+.45)continue;e.byl=1;if(e.zle||s.v<5||e.brama)continue;if(bramy.some(b=>Math.abs(b[0]-e.y)<1.6))continue;
@@ -36,7 +37,7 @@ export function stworz({dzwiek}){const $=i=>document.getElementById(i);let P,K,n
      const q=obok.find(o=>e.y-o.y<2.6&&o.bok!==e.bok&&o.d<1.35);if(q&&e.d<1.35){obok=[];daj('Między drzewami',180);continue}obok.push(e);if(obok.length>4)obok.shift();
      if(e.d<.20)daj('Na styk!',180);else if(e.d<.50)daj('Blisko pnia',90)}
    for(const b of bramy){if(s.y<b[0]+.7||s.przeszl.has(b[0]))continue;s.przeszl.add(b[0]);if(s.y0<b[0]&&s.v>4&&Math.abs(s.ox-b[1])<b[2]&&(s.hb??s.oz)<b[4]&&(s.hb??s.oz)>(b[6]||-9)&&![...blisko.values()].some(e=>e.zle&&Math.abs(e.y-b[0])<2.5))daj(b[3],b[5]||250)}
-   if(s.h<.52&&s.v>6){nis+=dt;if(nis>.28){const n=t0++;nis-=.42;daj(s.woda?'Nad taflą wody':'Nisko nad ziemią',70,{cicho:n%3!==0,bezK:n%3!==0})}}else{nis=0;t0=0}},
+   if(s.h<.52&&s.v>6){nis+=dt;if(nis>.45&&!t0){daj(s.woda?'Nad taflą wody':'Nisko nad ziemią',120);t0=1}}else nis=0},
   // punkty za wynik na dolku; zwraca ocene
   koniec(n,par,dl,progi){const d=n-par,b=n===1?4000:d<=-2?3000:d===-1?2000:d===0?1000:d===1?300:0,tr=P,ds=Math.round(dl*(dl>30?6:18)/10)*10;P+=b+ds;K=0;rysK();$('trik').replaceChildren();return{p:P,tr,ds,b,o:ocena(P,progi),naj,ile}},
   schowaj(){K=0;rysK();$('trik').replaceChildren()}}}

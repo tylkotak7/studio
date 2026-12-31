@@ -15,7 +15,7 @@ export function stworz({T,Z,chain}){
  // odstep odcinka kamera-dysk od najblizszego pnia (z gory)
  function odst(X,Y,x,y,kol){let m=9;for(const c of kol){if(c[7]!=='pien')continue;const px=(c[0]+c[3])/2,py=-(c[2]+c[5])/2,dx=x-X,dy=y-Y,l=dx*dx+dy*dy,t=l?cl(((px-X)*dx+(py-Y)*dy)/l,0,1):0;m=Math.min(m,Math.hypot(X+dx*t-px,Y+dy*t-py)-c[6])}return m}
  function wybierz(kan,punkty,kol){let nj=null,b=-1e9;for(const k of kan){let m=.9;for(const[x,y]of punkty)m=Math.min(m,odst(k[0],k[1],x,y,kol));m-=k[3]||0;if(m>b){b=m;nj=k}}return nj}
- return{czysc(){N=[];ak=0},get gra(){return!!r},get n(){return N.length},get r(){return r},
+ return{czysc(){N=[];ak=0},get gra(){return!!r},get n(){return N.length},get dane(){return N},get r(){return r},
   nagraj(dt,s){ak+=dt;if(ak<1/60&&N.length)return;ak=Math.max(0,ak-1/60);if(N.length>1500||s.mode==='catch'&&s.catchT>1.25)return;N.push([s.x,s.y,s.z,s.roll,s.pitch,s.v,s.mode==='catch'?s.catchT:-1])},
   // w = {L,cx,gz,kol,postac,kolDysku,port}, napis = co pokazac przy koszu
   start(w,napis,koniec){if(N.length<20)return false;const D=(N.length-1)/60,X=w.cx(w.L),H=w.gz(X,w.L);let tk=D,nd=1e9;for(let i=0;i<N.length;i++){const n=N[i];if(n[6]>=0){tk=i/60;break}const d=Math.hypot(n[0]-X,n[1]-w.L,(n[2]-H-1.02)*.7);if(d<nd){nd=d;tk=i/60}}

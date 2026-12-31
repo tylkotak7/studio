@@ -1,5 +1,5 @@
 // Menu glowne: dysk w 3D jako pokretlo. Opcje sa nadrukowane dookola, srodek jest przyciskiem wybranej opcji.
-const POZ=[['b-runda','Runda','Zagraj rundę'],['b-zaw','Zawody','Zawody'],['b-dolki','Dołki','Wybierz dołek'],['b-dysk','Mój dysk','Mój dysk'],['b-jak','Jak grać','Jak grać'],['b-ust','Ustawienia','Ustawienia']],N=POZ.length,KROK=Math.PI*2/N,TAU=Math.PI*2;
+const POZ=[['b-runda','Runda','Zagraj rundę'],['b-online','Online','Gra online'],['b-dolki','Dołki','Wybierz dołek'],['b-dysk','Mój dysk','Mój dysk'],['b-jak','Jak grać','Jak grać'],['b-ust','Ustawienia','Ustawienia']],N=POZ.length,KROK=Math.PI*2/N,TAU=Math.PI*2;
 const F='"Sofia Sans Extra Condensed","Arial Narrow",sans-serif';
 export function stworz({T,disc,camera,klik,opis}){const $=i=>document.getElementById(i),sek=$('m-glowne'),mc=$('mc'),b=POZ.map(p=>$(p[0]));
  const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.NoColorSpace;tex.anisotropy=8;
