@@ -2,7 +2,17 @@
 // R = rysy, G = zielone smugi, B = ziemia. Rosa to jedna liczba, krople liczy shader.
 const N=512,PR=.108;
 export function stworz({T,u}){
- const d=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.anisotropy=4;return{c,x,t,rosa:0}});
+ const d=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.anisotropy=4;return{c,x,t,rosa:0,ubytki:Array.from({length:6},()=>new T.Vector3())}});
+ // Współrzędne na obracającym się dysku. Zostaw sześć najmocniejszych śladów.
+ u.ubytki={value:d[0].ubytki};
+ function nadgryz(a,s){
+  if(s<.23)return; // lekkie otarcie i ślizg po lodzie
+  const x=Math.cos(a),z=Math.sin(a),lista=d[i].ubytki;
+  const blisko=lista.find(v=>v.z>0&&v.x*x+v.y*z>.986);
+  const cel=blisko||lista.reduce((p,q)=>p.z<=q.z?p:q);
+  if(blisko)cel.z=Math.min(1,Math.max(cel.z,s)+.12*s);
+  else if(cel.z<s)cel.set(x,z,s);
+ }
  let i=0,ile={drzewa:0,ziemia:0,woda:0},R=Math.random;const px=m=>m/(2*PR)*N;
  const kol=(k,a)=>`rgba(${k==='r'?255:0},${k==='g'?255:0},${k==='b'?255:0},${a})`;
  // rysuje w miejscu na rancie o kacie a (uklad dysku), o obrot os x w strone rantu
@@ -13,9 +23,9 @@ export function stworz({T,u}){
  const luk=(x,r0,a0,dl,gr,k,al)=>{x.strokeStyle=kol(k,al);x.lineWidth=px(gr);x.beginPath();const w=(R()-.5)*.006;for(let q=0;q<=8;q++){const f=a0+dl*(q/8-.5),r=r0+w*(q/8-.5)+(R()-.5)*.0006;x.lineTo(px(r)*Math.cos(f),px(r)*Math.sin(f))}x.stroke()};
  const plama=(x,r,f,s,k,al)=>{const X=px(r)*Math.cos(f),Y=px(r)*Math.sin(f),S=px(s),g=x.createRadialGradient(X,Y,0,X,Y,S);g.addColorStop(0,kol(k,al));g.addColorStop(.6,kol(k,al*.8));g.addColorStop(1,kol(k,0));x.fillStyle=g;x.beginPath();x.arc(X,Y,S,0,7);x.fill()};
  return{get tex(){return d[i].t},get rosa(){return d[i].rosa},get ile(){return ile},
-  wybierz(k){i=k;u.tSlad.value=d[k].t;u.rosa.value=d[k].rosa},
-  czysc(){for(const q of d){q.x.globalCompositeOperation='source-over';q.x.fillStyle='#000';q.x.fillRect(0,0,N,N);q.t.needsUpdate=true;q.rosa=0}ile={drzewa:0,ziemia:0,woda:0};u.rosa.value=0},
-  pien(a,s){ile.drzewa++;dwa(a,x=>{const n=5+s*9|0;for(let q=0;q<n;q++)luk(x,.070+R()*.030,(R()-.5)*.35,.10+R()*(.25+.35*s),.0007+R()*.0017,'r',.7+.3*R());for(let q=0;q<7+s*10;q++)plama(x,.080+R()*.018,(R()-.5)*.5,.0015+R()*.004,'b',.16+.25*R())})},
+  wybierz(k){i=k;u.ubytki.value=d[k].ubytki;u.tSlad.value=d[k].t;u.rosa.value=d[k].rosa},
+  czysc(){for(const q of d){for(const v of q.ubytki)v.set(0,0,0);q.x.globalCompositeOperation='source-over';q.x.fillStyle='#000';q.x.fillRect(0,0,N,N);q.t.needsUpdate=true;q.rosa=0}ile={drzewa:0,ziemia:0,woda:0};u.rosa.value=0},
+  pien(a,s){nadgryz(a,s);ile.drzewa++;dwa(a,x=>{const n=5+s*9|0;for(let q=0;q<n;q++)luk(x,.070+R()*.030,(R()-.5)*.35,.10+R()*(.25+.35*s),.0007+R()*.0017,'r',.7+.3*R());for(let q=0;q<7+s*10;q++)plama(x,.080+R()*.018,(R()-.5)*.5,.0015+R()*.004,'b',.16+.25*R())})},
   galaz(a){dwa(a,x=>{for(let q=0;q<7;q++)luk(x,.052+R()*.044,(R()-.5)*.8,.10+R()*.40,.0008+R()*.0024,'g',.35+.45*R())})},
   ziemia(a,s){ile.ziemia++;/* stara ziemia po trochu sie wykrusza, wiec dysk nigdy nie jest caly brazowy */{const x=d[i].x;x.save();x.globalCompositeOperation='multiply';x.fillStyle='rgb(255,225,178)';x.fillRect(0,0,N,N);x.restore()}d[i].rosa=Math.min(1,d[i].rosa+.30);dwa(a,x=>{for(let q=0;q<3+4*s;q++)luk(x,.074+R()*.024,(R()-.5)*1.2,.20+R()*.7,.0015+R()*.0055,'b',.28+.40*R());for(let q=0;q<14+22*s;q++){const f=R()*R();plama(x,.096-.060*f,(R()-.5)*(1.1+f),.0010+R()*R()*.0095,'b',.5+.5*R())}for(let q=0;q<4+4*s;q++)luk(x,.066+R()*.030,(R()-.5)*1.1,.10+R()*.35,.0008+R()*.0022,'g',.25+.35*R())})},
   lancuchy(a){przy(a,x=>{for(let q=0;q<4;q++)luk(x,.060+R()*.036,(R()-.5)*.5,.03+R()*.09,.0005+R()*.0006,'r',.5+.4*R())})},
