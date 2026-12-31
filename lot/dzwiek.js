@@ -34,7 +34,7 @@ export function speed(v){if(!A||A.state!=='running')return;if(v<3){nast=0;return
 export const thud=(g=1,p=0)=>graj('pien',Math.min(1,.25+.8*g),{p});
 export const rustle=()=>graj('liscie',1);
 // podmuch, ktory spycha dysk w czasie puttu; k < 0 z prawej strony
-export const podmuch=k=>graj('lot',.9,{r:.75,p:k>0?-.6:.6});
+export const podmuch=(k,g=1)=>graj('lot',Math.min(1.3,.35+.6*g),{r:.9-.15*g,p:k>0?-.6:.6});
 export const szelest=()=>graj('liscie',.4);
 export const trawa=(g=1)=>graj('trawa',Math.min(1,g));
 export const splash=(g=1)=>graj('woda',g);
