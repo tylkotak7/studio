@@ -16,10 +16,10 @@ export const CSS=`
 export const HTML='<div id="zar"></div><div id="kombo" aria-hidden="true"><b></b><span></span><i></i></div><div id="trik" aria-live="polite"></div>';
 export const liczba=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
 const OKNO=2.4; // tyle sekund ma gracz na nastepna sztuczke
-export function stworz({dzwiek}){const $=i=>document.getElementById(i);let P,K,naj,ile,polowa,blisko,obok,nis,t0,zt;
+export function stworz({dzwiek}){const $=i=>document.getElementById(i);let kat=1,P,K,naj,ile,polowa,blisko,obok,nis,t0,zt;
  const zero=()=>{K=0;zt=0};
  function rysK(){const k=$('kombo'),m=Math.min(5,K);k.className=K>1?'on x'+m:'';if(K>1){const b=k.firstChild;b.textContent='×'+m;b.style.animation='none';void b.offsetWidth;b.style.animation='bum .2s ease-out'}k.children[1].textContent=P?liczba(P):'';$('zar').className=m>=5?'max':m===4?'on':''}
- function napis(t,p,zle){const d=document.createElement('div');d.textContent=t;if(zle)d.className='zle';if(p){const s=document.createElement('small');s.textContent='+'+liczba(p);d.append(s)}$('trik').replaceChildren(d)}
+ function napis(t,p,zle){const d=document.createElement('div');d.textContent=t;if(zle)d.className='zle';d.style.setProperty('--ob',((kat=-kat)>0?3:-5)+'deg');if(p){const s=document.createElement('small');s.textContent='+'+liczba(p);d.append(s)}$('trik').replaceChildren(d)}
  // sztuczka: podbija kombo i dodaje punkty razy mnoznik; rzuty ponad par licza sie w polowie
  function daj(t,p,{cicho=false,bezK=false}={}){if(!bezK)K++;t0=0;const m=Math.min(5,Math.max(1,K)),w=Math.round(p*m*(polowa?.5:1)/10)*10;P+=w;naj=Math.max(naj,m);ile[t]=(ile[t]||0)+1;zt=OKNO;if(!cicho){napis(t,w);dzwiek(m)}rysK();return w}
  function strata(){if(K>1)napis('Kombo stracone',0,true);zero();rysK()}
