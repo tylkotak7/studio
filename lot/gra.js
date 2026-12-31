@@ -82,7 +82,35 @@ async function start(){
  const gg=new T.PlaneGeometry(76,170,76,340);gg.rotateX(-Math.PI/2);gg.translate(0,0,-60);const gj=new T.PlaneGeometry(130,190,110,320);gj.rotateX(-Math.PI/2);gj.translate(0,0,-70);G.zie=gg;G.zieJ=gj;m.kosz={value:new T.Vector2()};ziemia=add(gg,mat(S.ground,{tSoil:{value:so},tMoss:{value:ms},kosz:m.kosz},{side:T.DoubleSide}));
  // trawa: gesta blisko, grubsza dalej
  const blade=(n,seg,sz,bl)=>{const g=new T.InstancedBufferGeometry(),p=[],id=[];for(let i=0;i<seg;i++)p.push(-1,i/seg,0,1,i/seg,0);p.push(0,1,0);for(let i=0;i<seg-1;i++){const a=i*2;id.push(a,a+1,a+3,a,a+3,a+2)}const e=(seg-1)*2;id.push(e,e+1,e+2);g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(id);return patch(g,S.grass,n,sz,{blade:{value:new T.Vector3(...bl,0)}})};
- blade(24000,5,[9,12],[.0078,.33]);blade(32000,3,[19,29],[.011,.34]);blade(30000,2,[46,68],[.020,.38]);
+ // Rozety z trzech źdźbeł, z osobną wiechą dla rzadszych traw.
+ const seedStart=sd;
+ function trawy(n,wiecha){
+  const g=new T.InstancedBufferGeometry(),p=[],id=[];
+  function pasek(seg,typ){
+   const start=p.length/3;
+   for(let i=0;i<seg;i++){
+    const a=start+2*i;
+    p.push(-1,i/seg,typ,1,i/seg,typ);
+    id.push(a,a+1,a+2);
+    if(i<seg-1)id.push(a+1,a+3,a+2);
+   }
+   p.push(0,1,typ);
+  }
+  if(wiecha){
+   pasek(6,3);
+   for(let i=0;i<12;i++){
+    const a=p.length/3,t=.69+.023*i,j=i%2?1:-1;
+    p.push(0,t,4,j,t+.036,4,j*.48,t+.077,4);
+    id.push(a,a+1,a+2);
+   }
+  }else{pasek(5,0);pasek(3,1);pasek(3,2)}
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(id);
+  patch(g,S.grass,n,[9,12],{blade:{value:new T.Vector3(wiecha?.0021:.0057,wiecha?.56:.35,0)}});
+ }
+ trawy(12600,false);trawy(540,true);
+ // Zachowaj sekwencję losowania pozostałych elementów mapy.
+ sd=seedStart;for(let i=0;i<24000*4;i++)rnd();
+ blade(32000,3,[19,29],[.011,.34]);blade(30000,2,[46,68],[.020,.38]);
  {const g=new T.InstancedBufferGeometry(),p=[],id=[];const w=[.02,1,1,.45,0],R0=5;for(let i=0;i<R0;i++)for(const v of[-1,0,1])p.push(v*.5,i/(R0-1),Math.abs(v)*.12);for(let i=0;i<R0-1;i++)for(const k of[0,1]){const a=i*3+k;id.push(a,a+1,a+4,a,a+4,a+3)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(id);patch(g,S.litter,4600,[8,14],{tOne:{value:li1}})}
  {const g=new T.InstancedBufferGeometry(),p=[-.003,0,0,.003,0,0,.002,.49,0,-.002,.49,0],id=[0,1,2,0,2,3];for(let k=0;k<6;k++){const a=k*Math.PI/3,c=Math.cos(a),s=Math.sin(a),n=p.length/3;p.push(0,1,0,c*.018-s*.011,1.004,s*.018+c*.011,c*.034,1.012,s*.034,c*.018+s*.011,1.004,s*.018-c*.011);id.push(n,n+1,n+2,n,n+2,n+3)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(id);patch(g,S.flower,1500,[18,26])}
  // dysk i reka
