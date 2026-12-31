@@ -35,7 +35,7 @@ export function stworz({dzwiek}){const $=i=>document.getElementById(i);let P,K,n
      if(e.typ==='galaz'){if(e.d<.75)daj(e.d<.25?'Na styk z gałęzią':'Między gałęziami',e.d<.25?160:120);continue}
      const q=obok.find(o=>e.y-o.y<2.6&&o.bok!==e.bok&&o.d<1.35);if(q&&e.d<1.35){obok=[];daj('Między drzewami',180);continue}obok.push(e);if(obok.length>4)obok.shift();
      if(e.d<.20)daj('Na styk!',180);else if(e.d<.50)daj('Blisko pnia',90)}
-   for(const b of bramy){if(s.y<b[0]+.7||s.przeszl.has(b[0]))continue;s.przeszl.add(b[0]);if(s.y0<b[0]&&s.v>4&&Math.abs(s.ox-b[1])<b[2]&&s.oz<b[4]&&s.oz>(b[6]||-9)&&![...blisko.values()].some(e=>e.zle&&Math.abs(e.y-b[0])<2.5))daj(b[3],b[5]||250)}
+   for(const b of bramy){if(s.y<b[0]+.7||s.przeszl.has(b[0]))continue;s.przeszl.add(b[0]);if(s.y0<b[0]&&s.v>4&&Math.abs(s.ox-b[1])<b[2]&&(s.hb??s.oz)<b[4]&&(s.hb??s.oz)>(b[6]||-9)&&![...blisko.values()].some(e=>e.zle&&Math.abs(e.y-b[0])<2.5))daj(b[3],b[5]||250)}
    if(s.h<.52&&s.v>6){nis+=dt;if(nis>.28){const n=t0++;nis-=.42;daj(s.woda?'Nad taflą wody':'Nisko nad ziemią',70,{cicho:n%3!==0,bezK:n%3!==0})}}else{nis=0;t0=0}},
   // punkty za wynik na dolku; zwraca ocene
   koniec(n,par,dl,progi){const d=n-par,b=n===1?4000:d<=-2?3000:d===-1?2000:d===0?1000:d===1?300:0,tr=P,ds=Math.round(dl*(dl>30?6:18)/10)*10;P+=b+ds;K=0;rysK();$('trik').replaceChildren();return{p:P,tr,ds,b,o:ocena(P,progi),naj,ile}},

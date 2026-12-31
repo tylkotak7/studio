@@ -1,10 +1,10 @@
 // Nagrania z biblioteki ElevenLabs (paczka "Disc Golf") z folderu audio/.
-let A,master,muted=false,szum=null,stanM=null;
+let A,master,fil=null,wiaG=null,wiaO=0,muted=false,szum=null,stanM=null;
 try{muted=localStorage.getItem('lot-mute')==='1'}catch{}
 export const isMuted=()=>muted;
 export function mute(v){muted=v;try{localStorage.setItem('lot-mute',v?'1':'0')}catch{}if(master)master.gain.setTargetAtTime(v?0:.9,A.currentTime,.03)}
 // nazwa: [pliki, glosnosc]
-const S={snap:[['wyrzut_snap_1','wyrzut_snap_2','wyrzut_snap_3','wyrzut_snap_4','wyrzut_snap_5','wyrzut_snap_6'],.60],lot:[['lot_1','lot_3'],.5],lancuchy:[['kosz_trafienie_1','kosz_trafienie_2','kosz_trafienie_4'],1.05],lekko:[['kosz_trafienie_3'],.9],obrecz:[['obrecz_3','obrecz_4'],.62],tacka:[['tacka_1','tacka_2','tacka_3','tacka_4','tacka_5'],.55],dzwon:[['dzwon_1'],.28],pien:[['drzewo_pien_1','drzewo_pien_2','drzewo_pien_3','drzewo_pien_4'],.95],liscie:[['drzewo_liscie_1','drzewo_liscie_2','drzewo_liscie_3'],.62],trawa:[['ladowanie_trawa_1','ladowanie_trawa_2','ladowanie_trawa_3','ladowanie_trawa_4'],.55],woda:[['woda_plusk_1','woda_plusk_2','woda_plusk_3'],.7],brawa:[['brawa_3','brawa_4'],.40],dzingiel:[['dzingiel_wygrana_1'],.42],klik:[['klik_menu_1'],.35],ptaki:[['ptaki_1','ptaki_2'],.62],sarna:[['sarna_1'],.75],sowa:[['sowa_1'],.34],powt:[['powtorka_1'],.5]};
+const S={k_najs:[['lektor_najs'],1.15],k_leci:[['lektor_leci'],1.15],k_niedowody:[['lektor_niedowody'],1.15],k_drzewo:[['lektor_drzewo'],1.15],k_plywa:[['lektor_plywa'],1.15],k_as:[['lektor_as'],1.15],k_siedzi:[['lektor_siedzi'],1.15],k_blisko:[['lektor_blisko'],1.15],snap:[['wyrzut_snap_1','wyrzut_snap_2','wyrzut_snap_3','wyrzut_snap_4','wyrzut_snap_5','wyrzut_snap_6'],.60],lot:[['lot_1','lot_3'],.5],lancuchy:[['kosz_trafienie_1','kosz_trafienie_2','kosz_trafienie_4'],1.05],lekko:[['kosz_trafienie_3'],.9],obrecz:[['obrecz_3','obrecz_4'],.62],tacka:[['tacka_1','tacka_2','tacka_3','tacka_4','tacka_5'],.55],dzwon:[['dzwon_1'],.28],pien:[['drzewo_pien_1','drzewo_pien_2','drzewo_pien_3','drzewo_pien_4'],.95],liscie:[['drzewo_liscie_1','drzewo_liscie_2','drzewo_liscie_3'],.62],trawa:[['ladowanie_trawa_1','ladowanie_trawa_2','ladowanie_trawa_3','ladowanie_trawa_4'],.55],woda:[['woda_plusk_1','woda_plusk_2','woda_plusk_3'],.7],brawa:[['brawa_3','brawa_4'],.40],dzingiel:[['dzingiel_wygrana_1'],.42],klik:[['klik_menu_1'],.35],ptaki:[['ptaki_1','ptaki_2'],.62],sarna:[['sarna_1'],.75],sowa:[['sowa_1'],.34],powt:[['powtorka_1'],.5]};
 // limit jednoczesnych glosow na efekt; najstarszy glos ustepuje nowemu
 const LIMIT={snap:2,lot:2,lancuchy:2,lekko:2,obrecz:2,tacka:2,dzwon:2,pien:3,liscie:2,trawa:2,woda:2,brawa:2,dzingiel:1,klik:2,ptaki:3,sarna:1,sowa:1,powt:1},glosy={};
 const surowe={},B={},ost={};
@@ -19,7 +19,7 @@ async function petla(n,f,sek){await dekoduj(f);if(!B[f])return;const s=A.createB
 let ruszyl=false;
 export function init(){if(ruszyl){if(A?.state==='suspended'&&!document.hidden)A.resume();return}ruszyl=true;
  try{A=new (window.AudioContext||window.webkitAudioContext)()}catch{return}
- master=A.createGain();master.gain.value=muted?0:.9;const lim=A.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=5;lim.attack.value=.003;lim.release.value=.18;master.connect(lim).connect(A.destination);A.resume();
+ master=A.createGain();master.gain.value=muted?0:.9;const lim=A.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=5;lim.attack.value=.003;lim.release.value=.18;fil=A.createBiquadFilter();fil.type='lowpass';fil.frequency.value=20000;fil.Q.value=.4;master.connect(fil).connect(lim).connect(A.destination);A.resume();
  Object.values(S).flatMap(a=>a[0]).forEach(dekoduj);petla('las','las',1);petla('muzyka','melodia_menu',1.5);
  document.addEventListener('visibilitychange',()=>{document.hidden?A.suspend():A.resume()})}
 function graj(n,g=1,{r=1,p=0,po=0,plik=null}={}){if(!A||A.state!=='running')return null;const[l,v]=S[n];let k=l.filter(f=>B[f]&&(!plik||f===plik));if(!k.length)return null;if(k.length>1)k=k.filter(f=>f!==ost[n]);const f=k[Math.random()*k.length|0];ost[n]=f;
@@ -65,3 +65,19 @@ export const sowa=(g,p)=>graj('sowa',g,{p});
 export const przejscie=()=>graj('powt',1);
 export const brzek=()=>graj('lancuchy',.7);
 export const trzask=m=>graj('snap',.4+.4*m);
+// --- zima: wszystko skladane z szumu i tonow, bez nagran
+const bufy={};function szumB(n,sek,f){if(bufy[n])return bufy[n];const sr=A.sampleRate,b=A.createBuffer(1,sek*sr|0,sr);f(b.getChannelData(0),sr);return bufy[n]=b}
+function zagraj(b,g,r=1,po=0){const s=A.createBufferSource(),q=A.createGain();s.buffer=b;s.playbackRate.value=r;q.gain.value=g;s.connect(q).connect(master);s.start(A.currentTime+po)}
+const gra=()=>A&&A.state==='running';
+// chrupniecie: gesto pekajace krysztalki na miekkim, niskim tapnieciu
+export function snieg(g=1){if(!gra())return;const b=szumB('s'+(Math.random()*3|0),.42,(d,sr)=>{let v=0,w=0;for(let i=0;i<d.length;i++){const t=i/sr,x=Math.random()*2-1;v+=(x-v)*.09;w+=(x-w)*.45;d[i]=v*1.5*Math.exp(-t*13)*Math.min(1,t*260)+(w-v)*.16*Math.exp(-t*8)}for(let k=0;k<170;k++){const t=Math.random()**1.6*.33,p=t*sr|0,l=sr*(.0008+.0035*Math.random())|0,a=(.10+.34*Math.random()**2)*Math.exp(-t*5);let y=0;for(let j=0;j<l&&p+j<d.length;j++){y+=((Math.random()*2-1)-y)*.6;d[p+j]+=y*a*(1-j/l)}}});zagraj(b,.55*Math.min(1.2,g),.82+.36*Math.random())}
+// lod na jeziorze: suchy stuk i spiewny, opadajacy ton
+export function lod(g=1){if(!gra())return;const b=szumB('l'+(Math.random()*2|0),1.5,(d,sr)=>{let f=0;const k=1+.2*Math.random();for(let i=0;i<d.length;i++){const t=i/sr;f+=6.2832/sr*(240*k+2300*Math.exp(-t*17)+700*Math.exp(-t*4));d[i]=Math.sin(f)*.30*Math.exp(-t*4.6)*Math.min(1,t*500)+(Math.random()*2-1)*.55*Math.exp(-t*150)+Math.sin(t*6.2832*910*k)*.22*Math.exp(-t*38)}});zagraj(b,.40*g,.9+.25*Math.random());zagraj(b,.10*g,.8,.16)}
+// dlon przeciera snieg
+export function przetrzyj(){if(!gra())return;const b=szumB('p',.5,(d,sr)=>{let v=0,w=0;for(let i=0;i<d.length;i++){const u=i/d.length,x=Math.random()*2-1;v+=(x-v)*(.16+.30*Math.sin(u*3.14));w+=(v-w)*.03;d[i]=(v-w)*Math.sin(u*3.14159)**1.3*(.75+.5*Math.random())}});zagraj(b,.62,.85+.3*Math.random())}
+export function stlum(v){if(fil)fil.frequency.setTargetAtTime(20000*Math.pow(.017,v),A.currentTime,.05)}
+export function wiatr(on){if(on===wiaO&&(!on||wiaG))return;if(on&&!gra())return;wiaO=on;if(on&&!wiaG){wiaG=A.createGain();wiaG.gain.value=0;wiaG.connect(master);const o=petlaZ(9.7,(d,sr)=>{let a=0,b=0,c=0;const n=d.length;for(let i=0;i<n;i++){const u=i/n*6.28318,p=.5+.28*Math.sin(u)+.22*Math.sin(u*3+1),k=.012+.030*p,x=Math.random()*2-1;a+=(x-a)*k;b+=(a-b)*k;c+=(b-c)*.0016;d[i]=(b-c)*(1.6+3.4*p)}const m=sr*.25|0;for(let i=0;i<m;i++){const u=i/m;d[i]*=u;d[n-1-i]*=u}});const g=A.createGain();g.gain.value=1.1;o.connect(g).connect(wiaG);o.start()}if(wiaG){wiaG.gain.setTargetAtTime(on?1:0,A.currentTime,.8);if(on||!nocO)petle.las?.gain.setTargetAtTime(on?.05:stanM?.startsWith?.('1')?.35:.95,A.currentTime,.8)}}
+// kumpel, ktory komentuje rzuty: jedna kwestia naraz, nowa ucina poprzednia
+let kwT=null,kwO=null;
+export function cicho(){clearTimeout(kwT);kwT=null;if(kwO&&A){try{kwO.q.gain.setTargetAtTime(0,A.currentTime,.03);kwO.s.stop(A.currentTime+.15)}catch{}}kwO=null}
+export function powiedz(n,po=0){cicho();kwT=setTimeout(()=>{kwT=null;kwO=graj('k_'+n,1)},po*1000)}

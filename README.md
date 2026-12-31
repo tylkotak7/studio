@@ -13,4 +13,4 @@ Strona ze zbiorem gier i apek: https://tylkotak7.github.io/studio/
 - Zmiana klucza sprawia, że starszych listów nie da się już odczytać.
 
 ## Disc POVlf
-`lot/` to pełna kopia gry Disc POVlf (dawniej „Lot do kosza”, wersja z 30 grudnia 2026: 7 dołków, zawody, własny dysk) z dołączonym three.js i fontem. Nową wersję wystarczy wgrać w to samo miejsce.
+`lot/` to pełna kopia gry Disc POVlf (dawniej „Lot do kosza”, wersja z 31 grudnia 2026: 8 dołków, zawody, własny dysk) z dołączonym three.js i fontem. Nową wersję wystarczy wgrać w to samo miejsce.

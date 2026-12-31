@@ -9,8 +9,8 @@ const s={usm:0,brwi:0,zmar:0,otw:0,gx:0,gy:0};
 export function klatka(u,cel,dt,t){const k=1-Math.exp(-dt*7),q=1-Math.exp(-dt*26);for(const n of['usm','brwi','zmar','otw'])s[n]+=((cel[n]||0)-s[n])*k;
  // mrugniecie co 2-5 s, czasem podwojne; spojrzenie skacze co ok. sekunde, ale wraca do kamery
  const o=3.1,i=Math.floor(t/o),w=t-i*o-.4-los(i)*1.9,m=x=>x<0||x>.24?0:x<.07?sm(0,.07,x):1-sm(.10,.24,x),mr=Math.max(m(w),los(i+.5)>.72?m(w-.32):0);
- const j=Math.floor(t/.9),pa=los(j+.2)>.62;s.gx+=((pa?(los(j+.7)-.5)*.62:0)-s.gx)*q;s.gy+=((pa?(los(j+.9)-.5)*.22:0)-s.gy)*q;
- const zy=Math.sin(t*1.3)*.04+Math.sin(t*.47+1.)*.05;u.mA.value.set(s.usm+zy*.5,s.brwi+zy,s.zmar,Math.max(0,s.otw));u.mB.value.set(Math.min(1,Math.max(mr,Math.max(0,s.usm)*.16+s.zmar*.18)),s.gx,s.gy,1)}
+ const j=Math.floor(t/.9),pa=los(j+.2)>.62;s.gx+=((pa?(los(j+.7)-.5)*.40:0)-s.gx)*q;s.gy+=((pa?(los(j+.9)-.5)*.14:0)-s.gy)*q;
+ const zy=Math.sin(t*1.3)*.04+Math.sin(t*.47+1.)*.05;u.mA.value.set(s.usm,s.brwi+zy*.6,s.zmar,Math.max(0,s.otw));u.mB.value.set(Math.min(1,Math.max(mr,s.zmar*.12)),s.gx,s.gy,1)}
 // GLSL wspolny dla ciala i twarzy: to samo przesuniecie po obu stronach szwu, wiec nic nie peka
 export const VERT=`uniform vec4 mA,mB,mE,mP,mU,mBr;uniform vec2 mO;varying vec2 ve;
 float mg(vec2 c,vec2 o,vec2 s){vec2 q=(c-o)/s;return exp(-dot(q,q));}

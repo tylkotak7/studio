@@ -4,11 +4,11 @@ const OFF=[.16,.05,.20,-.02,-.12,.10,-.18,.13,-.06,.02,-.10];
 export const TUR=[{n:'Puchar Polany',o:'Otwarcie sezonu, spokojna stawka',r:1,s:.12},{n:'Leśna Liga',o:'Rywale rzucają już pewniej',r:1,s:.34},{n:'Memoriał nad Jeziorem',o:'Dwie rundy, liczy się równa gra',r:2,s:.48},{n:'Złote Liście Open',o:'Dwie rundy z mocną czołówką',r:2,s:.66},{n:'Finał sezonu',o:'Trzy rundy z najlepszymi',r:3,s:.84}];
 const PKT=[100,85,75,67,60,54,48,43,38,34,30,27];
 export const wzgl=d=>d>0?`+${d}`:d<0?`−${-d}`:'E';
-export function stworz({par,asy,nazwy}){ // par i asy w kolejnosci grania
+export function stworz({par,asy,nazwy,uklad}){ // par i asy w kolejnosci grania
  const ILE=par.length,PAR=par.reduce((a,b)=>a+b),pusty=()=>({b:{},w:{}});let z=pusty();
  const num=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
- try{const a=JSON.parse(localStorage.getItem('lot-zawody')||'null');if(a&&typeof a==='object'){if(a.ile!==ILE)a.b={};for(let t=0;t<5;t++){const b=a.b?.[t];if(b&&num(b.sd,1,2147483646)&&Array.isArray(b.n)&&b.n.length<TUR[t].r*ILE&&b.n.every(q=>num(q,1,99)))z.b[t]={t,sd:b.sd,n:b.n};const w=a.w?.[t];if(w&&num(w.m,1,12)&&num(w.d,-99,999)&&Array.isArray(w.p)&&w.p.length===12&&w.p.every(q=>num(q,1,12)))z.w[t]={m:w.m,d:w.d,p:w.p}}}}catch{}
- const zapisz=()=>{try{localStorage.setItem('lot-zawody',JSON.stringify({...z,ile:ILE}))}catch{}};
+ try{const a=JSON.parse(localStorage.getItem('lot-zawody')||'null');if(a&&typeof a==='object'){if(a.ile!==ILE||a.uklad!==uklad)a.b={};for(let t=0;t<5;t++){const b=a.b?.[t];if(b&&num(b.sd,1,2147483646)&&Array.isArray(b.n)&&b.n.length<TUR[t].r*ILE&&b.n.every(q=>num(q,1,99)))z.b[t]={t,sd:b.sd,n:b.n};const w=a.w?.[t];if(w&&num(w.m,1,12)&&num(w.d,-99,999)&&Array.isArray(w.p)&&w.p.length===12&&w.p.every(q=>num(q,1,12)))z.w[t]={m:w.m,d:w.d,p:w.p}}}}catch{}
+ const zapisz=()=>{try{localStorage.setItem('lot-zawody',JSON.stringify({...z,ile:ILE,uklad}))}catch{}};
  const los=sd=>()=>(sd=(sd*16807)%2147483647)/2147483647;
  // wyniki rywala: birdie, par, bogey losowane z jego formy; zawsze te same dla danego startu
  function rywal(b,i){const T=TUR[b.t],r=los((b.sd+i*7919)%2147483646+1);for(let k=0;k<4;k++)r();const f=Math.min(1,Math.max(0,T.s+OFF[i]+(r()-.5)*.24)),n=[];for(let k=0;k<T.r*ILE;k++){const u=r(),p=par[k%ILE],as=asy[k%ILE]?.012+.03*f:0,bd=.09+.36*f,pb=.06*(1-f),bg=.30-.22*f;n.push(u<as?1:u<as+bd?p-1:u>1-pb?p+2:u>1-pb-bg?p+1:p)}return n}
