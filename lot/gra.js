@@ -197,6 +197,18 @@ const cA=new T.Vector3(),cB=new T.Vector3(),cT=new T.Vector3(),cX=new T.Vector3(
 function chain(t0){const zyje=t0>=0,e=zyje?Math.exp(-t0/.75)*Math.min(1,t0*9+.25):0;let dx=0,dy=-9,dz=0,sil=0;if(zyje){dx=disc.position.x-B.position.x;dy=disc.position.y-B.position.y;dz=disc.position.z-B.position.z;sil=1}
  let i=0;for(const S0 of PASMA){const c=Math.cos(S0.a),s=-Math.sin(S0.a),pt=(w,o)=>{const[r,y,t]=w;let x=c*r,z=s*r,Y=y;if(e>.002){const am=Math.sin(Math.PI*Math.min(1,t*1.08))*e,n=t0*13+S0.f*.12;x+=am*(.050*Math.sin(n*1.13+S0.f)+.015*Math.sin(n*2.7+t*7));z+=am*(-.085*Math.cos(n*.83)*(s>0?1:.75)+.030*Math.sin(n*1.31+S0.f)+.012*Math.sin(n*3.1+t*9));Y+=am*.022*Math.abs(Math.sin(n*1.2))}
    // krazek rozpycha pasma, ktorych dotyka
+   if(sil&&!calm){
+    // Impuls biegnie od miejsca kontaktu do końców pasma.
+    const dyst=Math.abs(Y-(st.c0?.[1]??1));
+    const czas=t0-dyst*.085;
+    if(czas>0){
+     const blisko=Math.exp(-18*(c*r-(st.c0?.[0]??0))**2);
+     const fala=Math.sin(Math.PI*t)*Math.sin(23*czas)*Math.exp(-6*czas)*blisko;
+     z-=.129*fala*(s>0?1:.54);
+     x+=.047*c*fala;
+     Y+=.034*Math.abs(fala);
+    }
+   }
    if(sil){const h=Y-dy,q=Math.exp(-h*h/.0065),ax=x-dx,az=z-dz,d=Math.hypot(ax,az)+1e-5,R=.118;if(q>.02&&d<R){const k=(R-d)*q;x+=ax/d*k;z+=az/d*k}}return o.set(x,Y,z)};
   pt(S0.W[0],cA);for(let k=0;k<S0.sk.length;k++,i++){pt(S0.W[k+1],cB);cT.subVectors(cB,cA);const l=cT.length();cT.multiplyScalar(1/l);cX.set(-s,0,c).addScaledVector(cT,-(-s*cT.x+c*cT.z)).normalize();cZ.crossVectors(cX,cT);const f=(k%2?1.5708:0)+S0.sk[k],cf=Math.cos(f),sf=Math.sin(f);cP.copy(cX).multiplyScalar(cf).addScaledVector(cZ,sf);cZ.crossVectors(cP,cT);cM.makeBasis(cP,cT.multiplyScalar(l/SKOK),cZ);cM.setPosition((cA.x+cB.x)/2,(cA.y+cB.y)/2,(cA.z+cB.z)/2);chains.setMatrixAt(i,cM);cA.copy(cB)}}chains.instanceMatrix.needsUpdate=true}
 function reset(){st.odk=0;zw?.odNowa();st.rzuty=0;st.naj=0;st.res=null;styl.dolek();st.lezy=0;st.lox=0;ustaw()}
