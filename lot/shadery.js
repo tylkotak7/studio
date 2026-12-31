@@ -155,7 +155,9 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
  float leaves=smoothstep(.33,.69,patchy+.24*(1.-trail)+.22*jes);
  float moss=smoothstep(.18,.93,k+.88*(patchy-.5));
  vec3 dust=(earth*.76+fine*.24)*(.72+.47*trail+.21*patchy);
- vec3 t=mix(dust,a,leaves*.86);
+ // Na ścieżce liście dominują, gleba prześwituje w małych lukach.
+ float litter=mix(leaves*.86,.74+.26*smoothstep(.22,.51,patchy),trail);
+ vec3 t=mix(dust,a,litter);
  t=mix(t,b*vec3(1.42,1.13,.97),moss*.87);
  t*=.78+min(.48,damp*1.14);
  t=mix(t,t*vec3(1.3,.88,.52),jes*.5);
