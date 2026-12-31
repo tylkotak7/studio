@@ -6,6 +6,7 @@
 @keyframes kartka{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,130% 0,100% 100%,0 100%)}}
 .pauza #menu::before{background:#14201cb8!important}
 .ekr{color:var(--dtx);text-shadow:none}
+#rs{color:var(--krem);text-shadow:0 1px 5px var(--tusz)}
 /* tytul: litera jak z okladki */
 .ekr .gora,#m-mecz h2,#m-karta h2,#m-pauza h2{background:none;border-image:none;box-shadow:none;min-height:64px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:4px}
 .ekr .gora::after,#m-mecz h2::after,#m-karta h2::after,#m-pauza h2::after{display:none}
