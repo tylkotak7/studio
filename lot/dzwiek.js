@@ -33,6 +33,8 @@ let nast=0;
 export function speed(v){if(!A||A.state!=='running')return;if(v<3){nast=0;return}const t=A.currentTime;if(!nast)nast=t+.45;if(t<nast)return;const b=B.lot_1||B.lot_3;if(!b){nast=t+.3;return}const s=A.createBufferSource(),g=A.createGain(),k=Math.min(1.2,v/17);s.buffer=Math.random()<.5&&B.lot_3?B.lot_3:b;s.playbackRate.value=.62+.38*k;const d=s.buffer.duration/s.playbackRate.value,G=.42*k*k+.05;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(G,t+d*.45);g.gain.linearRampToValueAtTime(0,t+d*.98);s.connect(g).connect(master);s.start(t);nast=t+d*.42}
 export const thud=(g=1,p=0)=>graj('pien',Math.min(1,.25+.8*g),{p});
 export const rustle=()=>graj('liscie',1);
+// podmuch, ktory spycha dysk w czasie puttu; k < 0 z prawej strony
+export const podmuch=k=>graj('lot',.9,{r:.75,p:k>0?-.6:.6});
 export const szelest=()=>graj('liscie',.4);
 export const trawa=(g=1)=>graj('trawa',Math.min(1,g));
 export const splash=(g=1)=>graj('woda',g);
