@@ -1,3 +1,4 @@
+import {mech} from './mech.js';
 import nasady from './korzenie.js';
 import * as T from './three/three.module.min.js';
 import * as S from './shadery.js';
@@ -197,6 +198,7 @@ function korzenie(w){
   mesh.frustumCulled=true;
   mesh.userData.moja=true;
   mesh.userData.korzen=od;
+  (m.mech3D??=mech(T,S,mat))(g,swiat,gz);
  }
 }
 async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad=i===3||i===7;for(const k in ile)delete ile[k];nr=i;const pn=i===2?1:i===5?2:i===6?3:i===7?4:0;if(swiat)suma=i===5&&!G.rek.brama?5e6:2.6e6;
@@ -505,7 +507,7 @@ function odbicie(){const c=camera;c.updateMatrixWorld();gv.setFromMatrixPosition
  const uk=[...lawn,pcK,pcD,pcW,zi.pyl,spad.M,motes,tafla,trail,kropki,hand,motyle],byl=uk.map(x=>x.visible);uk.forEach(x=>x.visible=false);U.cam.value.copy(kam2.position);R.setRenderTarget(rtO);R.setClearColor(0,1);R.clear();R.render(scene,kam2);U.cam.value.copy(camera.position);uk.forEach((x,i)=>x.visible=byl[i])}
 // mina zawodnika zalezy od wyniku i chwili
 let mCz=0;function mina(){const P=ctx.postac;if(!P?.mim||!P.obj.visible)return;const t=U.time.value,dt=clamp(t-mCz,.001,.1);mCz=t;let c={};if(rep)c={zmar:rep.t<.25?.14:0};else if(st.mode==='catch'||st.mode==='end'){const d=st.rzuty-PAR[nr];c=d<0?{brwi:.22}:d>0?{zmar:.16}:{}}MI.klatka(P.mim,c,dt,t)}
-function draw(){mina();{const d=camera.position.z+L,k=clamp((d-9)/8,0,1);chains.visible=d<17;m.pek.visible=d>9&&d<70;m.pek.material.uniforms.il.value=k}noc?.klatka(camera,U.time.value);{const y=-camera.position.z,ty=camera.getWorldDirection(kier).z>.25;U.pat.value=ty?-1:1;for(const x of swiat.children)if(x.userData.korzen!==undefined)x.visible=Math.abs(x.userData.korzen+8-y)<34;else if(x.userData.od!==undefined)x.visible=ty?x.userData.od<y+6&&x.userData.od+ODC>y-75:x.userData.od+ODC>y-(st.sc||st.res||rep?14:5)&&x.userData.od<y+(x.userData.bl?46:jez||ASY.includes(nr)?135:98)}B.visible=camera.position.z<-L+(jez||ASY.includes(nr)?130:75);if(jez&&(!zim||camera.position.z>-128||camera.getWorldDirection(kier).z>0))odbicie();R.setRenderTarget(rt);R.setClearColor(0,1);R.clear();R.render(scene,camera);R.__tri=R.info.render.triangles;const D=rt.depthTexture;
+function draw(){mina();{const d=camera.position.z+L,k=clamp((d-9)/8,0,1);chains.visible=d<17;m.pek.visible=d>9&&d<70;m.pek.material.uniforms.il.value=k}noc?.klatka(camera,U.time.value);{const y=-camera.position.z,ty=camera.getWorldDirection(kier).z>.25;U.pat.value=ty?-1:1;for(const x of swiat.children)if(x.userData.mech!==undefined)x.visible=Math.abs(x.userData.mech-y)<11;else if(x.userData.korzen!==undefined)x.visible=Math.abs(x.userData.korzen+8-y)<34;else if(x.userData.od!==undefined)x.visible=ty?x.userData.od<y+6&&x.userData.od+ODC>y-75:x.userData.od+ODC>y-(st.sc||st.res||rep?14:5)&&x.userData.od<y+(x.userData.bl?46:jez||ASY.includes(nr)?135:98)}B.visible=camera.position.z<-L+(jez||ASY.includes(nr)?130:75);if(jez&&(!zim||camera.position.z>-128||camera.getWorldDirection(kier).z>0))odbicie();R.setRenderTarget(rt);R.setClearColor(0,1);R.clear();R.render(scene,camera);R.__tri=R.info.render.triangles;const D=rt.depthTexture;
  pp.bright.uniforms.t.value=rt.texture;pass(pp.bright,b1);sp.copy(sun).multiplyScalar(80).add(camera.position).project(camera);const sx=sp.x*.5+.5,sy=sp.y*.5+.5,r=pp.rays.uniforms;r.t.value=rt.texture;r.tD.value=D;r.sp.value.set(sx,sy);r.len.value=.8;pass(pp.rays,b3);rozmyj(b3,b2,1.2);rozmyj(b1,b2,1.6);
  const v=pp.prom.uniforms;v.tD.value=D;ipv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).invert();v.ipv.value.copy(ipv);v.klatka.value=(kl=(kl+1)%8);v.kroki.value=gfx>.75?16:gfx>.55?11:7;pass(pp.prom,bv);rozmyj(bv,b2,1.);
  const dof=gfx>.5;if(dof){pp.down.uniforms.t.value=rt.texture;pass(pp.down,bs);rozmyj(bs,b2,1.);rozmyj(bs,b2,2.);}
