@@ -102,16 +102,26 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
  gG=1.;gl_FragColor=vec4(fogged(c,wp),1.);}`};
 const PATCH=`vec2 c=vec2(cam.x,cam.z-patchS.y*.42*pat);vec2 p=c+mod(seed.xy*patchS-c+patchS*.5,patchS)-patchS*.5;float o=abs(p.x-cxf(-p.y));float n=sin(p.x*1.7+sin(p.y*.9))*sin(p.y*1.3)*.5;float path=smoothstep(.7,2.2,o+n*.6);float d=distance(p,cam.xz);float edge=smoothstep(patchS.y*.9,patchS.y*.6,d)*smoothstep(patchS.x*.5,patchS.x*.40,abs(p.x-c.x));float gy=gz(p),dol=g0(p)-gy;
  vec2 q=p-disc.xz;float za=q.y;float slad=exp(-max(za,0.)*.42)*smoothstep(-.25,.15,za)*exp(-q.x*q.x*1.5)*smoothstep(1.7,.25,disc.y-gy)*ped;`;
-export const grass={vert:COMMON+`attribute vec4 seed;uniform vec2 patchS;uniform vec3 blade;uniform float ped;varying vec3 col,wp;void main(){${PATCH}
+export const grass={vert:COMMON+`attribute vec4 seed;uniform vec2 patchS;uniform vec3 blade;uniform float ped;varying vec3 col,wp;varying float brzeg;void main(){${PATCH}
  float clump=.62+.62*sin(p.x*.9+sin(p.y*.7)*1.5)*sin(p.y*.8+p.x*.3);float H=blade.y*mix(.22,1.,path)*(.5+.8*seed.z)*edge*clump*(path<.25&&seed.w<.6?0.:1.)*(1.-smoothstep(.05,.2,dol))*(1.-.45*jes);if(seed.z>.965)H*=1.5;H*=smoothstep(.35,1.25,d);H*=1.-.72*exp(-dot(q,q)*2.2)*smoothstep(.45,.08,disc.y-gy);
- float t=position.y,a=fract(seed.w*7.7)*6.283;vec2 dir=vec2(cos(a),sin(a)),side=vec2(-dir.y,dir.x);float bend=(.22+.62*seed.z)*H;float g=podmuch(p);float dr=sin(time*(4.+3.*seed.z)+seed.w*40.);
- vec2 wd=vec2(.8+.0*g,.35);vec2 off=dir*bend*t*t+side*position.x*blade.x*(1.-pow(t,2.2))*(1.+d*.05);off+=wd*(g*.30+.05*dr*(.4+g))*H*t*t;
+ // Wspólny kierunek wzrostu w kępie i indywidualny skręt liści.
+ float blisko=1.-smoothstep(2.,6.,d);
+ vec2 kepa=fract(p*3.6)-.5;
+ float wilg=sin(p.x*3.2+p.y)*sin(p.y*4.3);
+ H*=1.+blisko*(.21*wilg+.15-.52*length(kepa));
+ float t=position.y,a=fract(seed.w*7.7)*6.283;vec2 dir=vec2(cos(a),sin(a)),side=vec2(-dir.y,dir.x);dir=normalize(dir+blisko*kepa*1.14);
+ float skret=(seed.z-.5)*t*2.7*blisko;
+ side=vec2(-dir.y,dir.x)*cos(skret)+dir*sin(skret);
+ brzeg=position.x*blisko;
+ float bend=(.16+.63*fract(seed.z*8.27))*H;float g=podmuch(p);float dr=sin(time*(4.+3.*seed.z)+seed.w*40.);
+ vec2 wd=vec2(.8+.0*g,.35);vec2 off=dir*bend*t*t+side*position.x*blade.x*(.72+.43*fract(seed.w*19.))*(1.-pow(t,1.42))*(1.+d*.05);off+=wd*(g*.30+.05*dr*(.4+g))*H*t*t;
  float r=exp(-dot(q,q)*3.)*smoothstep(1.1,.12,disc.y-gy);vec2 od=normalize(q+vec2(.001,.002));off+=od*r*.24*t+vec2(sign(q.x)*slad*.13+slad*.05*sin(time*19.+seed.z*9.),slad*.12)*t*t;
  float len2=dot(off,off);vec3 w=vec3(p.x,gy,p.y);w.xz+=off;w.y+=sqrt(max(H*H*t*t-len2*.75,.0004*t));wp=w;
  float sv=sunVis(vec3(p.x,gy+H*t,p.y));vec3 v=normalize(w-cam);float s=max(dot(v,sun),0.);float su=fract(seed.w*13.1);
- vec3 tip=mix(vec3(.17,.25,.030),vec3(.33,.36,.055),seed.z);tip=mix(tip,vec3(.50,.42,.16),step(.87-.45*jes,su)*.75);vec3 k=mix(vec3(.045,.060,.012),tip,pow(t,.7));float ao=.42+.58*t;
+ vec3 tip=mix(vec3(.17,.25,.030),vec3(.33,.36,.055),seed.z);tip=mix(tip,vec3(.50,.42,.16),step(.87-.45*jes,su)*.75);tip=mix(tip,vec3(.12,.275,.045),blisko*(.23+.18*wilg));
+ vec3 k=mix(vec3(.045,.060,.012),tip,pow(t,.7));float ao=.42+.58*t;
  vec3 sn=normalize(vec3(dir.x*.8,.9,dir.y*.8));col=k*(.30+.15*g*t)*ao+k*kolSun*sv*ao*(1.35*max(dot(sn,sun),0.)+.35)+mix(tip,vec3(.86,.80,.13),.60)*kolSun*sv*t*t*(.10+.85*pow(s,2.5));col+=vec3(.05,.055,.025)*g*t*t*(.25+sv);
- gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,frag:COMMON+`varying vec3 col,wp;void main(){gG=1.;gl_FragColor=vec4(fogged(col,wp),1.);}`};
+ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,frag:COMMON+`varying vec3 col,wp;varying float brzeg;void main(){gG=1.;gl_FragColor=vec4(fogged(col*(1.+.21*brzeg+.13*exp(-abs(brzeg)*13.)*smoothstep(.15,.55,abs(dFdx(brzeg)))),wp),1.);}`};
 // pojedyncze liscie na sciezce: podrywa je ped dysku
 export const litter={vert:COMMON+`attribute vec4 seed;uniform vec2 patchS;uniform float ped;varying vec3 wp,kol;varying vec2 vuv;void main(){${PATCH}
  float on=step(seed.w*1.05,1.12-path*.85+jes*.4)*edge*(1.-smoothstep(.02,.12,dol));float S=(.055+.045*seed.z)*on;float a=seed.w*40.;vec3 l=vec3(position.x*.72,position.z,position.y-.5);l.y+=(abs(l.x)*.55+l.z*l.z*(.5*seed.z))*.9;float lot=slad*.22*step(.72,seed.z);float b=(seed.z-.5)*.9+lot*(5.+9.*seed.w)+sin(time*3.+a)*.10*podmuch(p);
