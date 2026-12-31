@@ -88,16 +88,81 @@ frag:COMMON+BUMP+V+`uniform sampler2D tLeaf;uniform float shade,siz;void main(){
  a=(a-.42)/max(fwidth(a),.001)+.5;if(a<.05)discard;float s=max(dot(v,sun),0.),h=wp.y-gz(wp.xz);vec3 b=lisc(t.rgb,rnd);vec3 n=normalize(wn);float sv=sunVis(wp);float nl=dot(n,sun);
  vec3 c=b*shade*(.20+.26*clamp(h*.1,0.,1.)+.10*n.y);c+=b*kolSun*sv*(1.05*max(nl,0.)+.55+3.3*pow(s,3.));c*=.55+.45*smoothstep(0.,.5,h);
  gl_FragColor=vec4(fogged(c,wp),clamp(a,0.,1.));}`};
+// Jedna bezszwowa tekstura gruntu na całą grę. Lokalny generator nie zmienia map.
+export function gleba(T){
+ const N=1024,canvas=document.createElement('canvas');
+ canvas.width=canvas.height=N;
+ const ctx=canvas.getContext('2d',{alpha:false}),img=ctx.createImageData(N,N);
+ let state=82917;
+ const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+ const field=new Float32Array(N*N);
+ for(let step=128;step>=2;step>>=1){
+  const n=N/step,grid=Float32Array.from({length:n*n},()=>rand()-.5);
+  for(let y=0;y<N;y++){
+   const j=(y/step|0)*n,k=(j+n)%(n*n),v=y%step/step;
+   for(let x=0;x<N;x++){
+    const i=x/step|0,l=(i+1)%n,u=x%step/step;
+    field[y*N+x]+=((grid[j+i]*(1-u)+grid[j+l]*u)*(1-v)+(grid[k+i]*(1-u)+grid[k+l]*u)*v)*(step>8?22:34);
+   }
+  }
+ }
+ for(let i=0;i<field.length;i++){
+  const h=field[i]+(rand()-.5)*53,o=i*4;
+  img.data[o]=120+h;img.data[o+1]=88+h*.84;img.data[o+2]=60+h*.64;img.data[o+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+ // Ziarna, obtoczone kamyki i suche igły. Powtórz tylko elementy przecinające szew.
+ for(let i=0;i<14500;i++){
+  const x=rand()*N,y=rand()*N,needle=i>14000;
+  const r=needle?5+rand()*19:.4+Math.pow(rand(),6)*(i<13200?2.3:8);
+  const a=rand()*6.283,b=r*(.43+.51*rand()),l=62+rand()*106;
+  const shade='rgb('+l+','+(l*.88)+','+(l*.74)+')';
+  for(let u=x+r+2>N?-N:0;u<=(x<r+2?N:0);u+=N)
+  for(let v=y+r+2>N?-N:0;v<=(y<r+2?N:0);v+=N){
+   const X=x+u,Y=y+v;
+   if(needle){
+    const dx=Math.cos(a)*r,dy=Math.sin(a)*r;
+    ctx.beginPath();ctx.moveTo(X-dx,Y-dy);ctx.quadraticCurveTo(X+dy*.21,Y-dx*.21,X+dx,Y+dy);
+    ctx.strokeStyle='rgba(45,28,12,.55)';ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle=i%3?'#ac7940':'#6a4328';ctx.lineWidth=1;ctx.stroke();
+   }else{
+    ctx.beginPath();ctx.ellipse(X,Y+r*.23,r*1.14,b*1.12,a,0,Math.PI*2);
+    ctx.fillStyle='rgba(41,25,15,.53)';ctx.fill();
+    ctx.beginPath();ctx.ellipse(X,Y,r,b,a,0,Math.PI*2);
+    ctx.fillStyle=shade;ctx.fill();
+   }
+  }
+ }
+ const tex=new T.CanvasTexture(canvas);
+ tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;
+ return tex;
+}
 export const ground={vert:COMMON+V+`void main(){vec3 p=position;p.z=p.z*pat+floor(cam.z/2.)*2.;p.x+=floor(cam.x/2.)*2.;p.y=gz(p.xz);wp=p;vec2 e=vec2(.15,0.);wn=normalize(vec3(gz(p.xz-e.xy)-gz(p.xz+e.xy),.3,gz(p.xz-e.yx)-gz(p.xz+e.yx)));vuv=p.xz;rnd=0.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-frag:COMMON+BUMP+V+`uniform sampler2D tSoil,tMoss;uniform vec2 kosz;
+frag:COMMON+BUMP+V+`uniform sampler2D tSoil,tMoss,tEarth;uniform vec2 kosz;
 float slady(vec2 p){float y=-p.y,x=p.x-cxf(y),s=0.;for(int k=0;k<2;k++){float yy=y/.78+float(k)*.5,id=floor(yy);vec2 q=vec2(x-(k==0?.15:-.13)-(zh(vec2(id,float(k)))-.5)*.10,(fract(yy)-.5)*.78);q.x+=q.y*.12;s=max(s,smoothstep(1.,.55,length(q*vec2(8.2,3.6)+vec2(.25*sin(q.y*9.),0.))));}return s*smoothstep(3.,6.,y)*smoothstep(9.,7.,y)+s*smoothstep(110.,114.,y);}
 float rowek(vec2 p){vec2 d=bruz.zw-bruz.xy;float t=clamp(dot(p-bruz.xy,d)/max(dot(d,d),1e-4),0.,1.);float r=length(p-bruz.xy-d*t)+(zn(p*14.)-.5)*.05;float w=brs.x*(.75+.55*t);return brs.y*(smoothstep(w,w*.35,r)-.45*smoothstep(w*.55,0.,abs(r-w*1.25)));}
 float hsn(vec2 p){return zf(p*.55)*.16+zf(p*vec2(1.6,2.9)+11.)*.045+zn(p*11.)*.007-.050*slady(p)-.10*rowek(p);}
 void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoothstep(1.,16.,d)),k=smoothstep(60.,12.,d);float h0=hsn(p),hx=hsn(p+vec2(e,0.)),hy=hsn(p+vec2(0.,e));vec3 n=normalize(normalize(wn)-vec3(hx-h0,0.,hy-h0)/e*k*.85);float sv=sunVis(wp),ro=max(rowek(p),slady(p)*.6);vec3 l=light(p);
   vec3 c=snieg(n,wp,sv,(.62+.75*dot(l,vec3(.33)))*(1.-.42*clamp(ro,0.,1.)));c=mix(c,c*vec3(.62,.80,1.10),clamp(ro,0.,1.)*.55);vec2 bk=p-kosz;float bd=dot(bk,bk);c*=1.-.45*exp(-bd/.02)-.22*exp(-bd/.2);vec2 q=p-disc.xz;float h=disc.y-wp.y;c*=1.-.34*exp(-dot(q,q)/(.02+.03*h*h))/(1.+max(h,0.));gG=1.;gl_FragColor=vec4(fogged(c,wp),1.);return;}float o=abs(p.x-cxf(-p.y));float nn=sin(p.x*1.7+sin(p.y*.9))*sin(p.y*1.3)*.5;float k=smoothstep(.75,2.1,o+nn*.55)*(1.-.55*jes);float d=length(wp-cam);
- vec3 a=texture2D(tSoil,p/3.1).rgb,b=texture2D(tMoss,p/3.3+.3).rgb;vec3 t=mix(a,b*vec3(1.75,1.35,1.25),k);t=mix(t,t*vec3(1.3,.88,.52),jes*.5);t*=.72+.7*texture2D(tMoss,p/23.).g*2.;
- float mokro=smoothstep(-.02,-.22,gz(p)-g0(p));t*=1.-.55*mokro;
- float hh=dot(mix(texture2D(tSoil,p/3.1,1.2).rgb,texture2D(tMoss,p/3.3+.3,1.2).rgb,k),vec3(.5,.4,.1));vec3 n=bump(normalize(wn),wp,hh*.085*smoothstep(14.,2.5,d));float sv=sunVis(wp);vec3 l=light(p);float nl=max(dot(n,sun),0.);
+ // Wydeptany środek przechodzi w ściółkę i mech na poboczu.
+ vec3 a=texture2D(tSoil,p/3.1).rgb,b=texture2D(tMoss,p/3.3+.3).rgb;
+ vec2 rot=mat2(.8,.6,-.6,.8)*p;
+ vec3 earth=texture2D(tEarth,p/1.82).rgb;
+ vec3 fine=texture2D(tEarth,rot/.73+.32).rgb;
+ float damp=texture2D(tMoss,rot/10.).g;
+ float patchy=zn(p*1.62)*.58+zn(p*5.1)*.27+zn(p*17.)*.15;
+ float trail=1.-smoothstep(.26,1.43,o+nn*.46+(patchy-.5)*.8);
+ float leaves=smoothstep(.33,.69,patchy+.24*(1.-trail)+.22*jes);
+ float moss=smoothstep(.18,.93,k+.88*(patchy-.5));
+ vec3 dust=(earth*.76+fine*.24)*(.72+.47*trail+.21*patchy);
+ vec3 t=mix(dust,a,leaves*.86);
+ t=mix(t,b*vec3(1.42,1.13,.97),moss*.87);
+ t*=.78+min(.48,damp*1.14);
+ t=mix(t,t*vec3(1.3,.88,.52),jes*.5);
+ float mokro=1.-smoothstep(-.22,-.02,gz(p)-g0(p));t*=1.-.55*mokro;
+ float relief=dot(t,vec3(.45,.44,.11))+.13*patchy;
+ vec3 n=bump(normalize(wn),wp,relief*.013*(1.-smoothstep(2.,11.,d)));
+ float sv=sunVis(wp);vec3 l=light(p);float nl=max(dot(n,sun),0.);
  vec3 c=t*(vec3(.18,.20,.16)+l*.40)+t*kolSun*sv*(nl*5.2+.35);vec2 bk=p-kosz;float bd=dot(bk,bk);c*=1.-.55*exp(-bd/.012)-.30*exp(-bd/.16);vec2 q=p-disc.xz;float h=disc.y-wp.y;c*=1.-.38*exp(-dot(q,q)/(.02+.03*h*h))/(1.+h);
  gG=1.;gl_FragColor=vec4(fogged(c,wp),1.);}`};
 const PATCH=`vec2 c=vec2(cam.x,cam.z-patchS.y*.42*pat);vec2 p=c+mod(seed.xy*patchS-c+patchS*.5,patchS)-patchS*.5;float o=abs(p.x-cxf(-p.y));float n=sin(p.x*1.7+sin(p.y*.9))*sin(p.y*1.3)*.5;float path=smoothstep(.7,2.2,o+n*.6);float d=distance(p,cam.xz);float edge=smoothstep(patchS.y*.9,patchS.y*.6,d)*smoothstep(patchS.x*.5,patchS.x*.40,abs(p.x-c.x));float gy=gz(p),dol=g0(p)-gy;
