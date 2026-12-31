@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Proba bazy</title><pre id="o">start</pre><script type="module">
+import*as S from'./siec.js';const o=document.getElementById('o'),p=t=>o.textContent+='\n'+t,cz=ms=>new Promise(r=>setTimeout(r,ms));const g={n:'Test',k:{k:'#ff4a12',r:'#ff4a12',s:'#f4ead2',g:0}};let ev={};
+try{const s=S.stworz({zmiana:(c,e)=>{ev[c]=(ev[c]||0)+1;if(e)p('zdarzenie '+c+' '+(e.code||e.message))},ileD:8});await s.wlacz();p('sdk ok');const k=await s.zaloz(g,false);p('pokoj '+k);await cz(2500);p('gracze '+s.gracze.length+' host '+s.jestHost()+' zdarzenia '+JSON.stringify(ev));await s.pokojUst({st:'gra',run:1,dolki:[4,3,7]});s.wyslij({run:1,r:1,m:20,z:{nr:1,h:0,run:1,d:'0,0,1,2,3,4',kosz:false}},true);await cz(2000);p('stan '+s.pokoj.st);
+const D=window.firebase.app('povlf').firestore();for(const[n,r]of[['pokoje',D.collection('pokoje').doc('pv-'+k)],['kariera',D.collection('kariera').doc('pk-pv-'+k)]])try{const x=await r.get();p(n+' '+x.exists)}catch(e){p(n+' '+e.code)}
+await s.rekord('test',{n:'Test',p:100,r:3});const L=await s.top('test');p('rekordy '+L.length+' '+JSON.stringify(L[0]));
+for(const n of['pokoje','kariera'])try{const q=await D.collection(n).where('rek','==','povlf-test').get();for(const d of q.docs)await d.ref.delete();p(n+' usuniete '+q.docs.length)}catch(e){p(n+' usuwanie '+e.code)}
+await s.wyjdz();try{p('po wyjsciu '+(await D.collection('pokoje').doc('pv-'+k).get()).exists)}catch(e){p(e.code)}p('KONIEC')}catch(e){p('BLAD '+(e.code||'')+' '+e.message)}
+</script>
