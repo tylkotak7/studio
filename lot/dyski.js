@@ -24,7 +24,7 @@ const PROF=[
 export const RANT0=[.0785,.0862,.0880];                      // gdzie zaczyna sie rant (drugi kolor)
 export const NAPR=[.0800,.0712,.0725];                       // wewnetrzny promien napisu
 export const LOT=[['11','5','-1','2'],['5','5','0','1'],['2','3','0','1']]; // cyfry lotu: predkosc, niesienie, skret, koniec
-export function bryla(T,i){const P=PROF[i],s=new T.CatmullRomCurve3(P.map(([r,y])=>new T.Vector3(r,y,0)),false,'centripetal'),n=(P.length-1)*5,q=[];for(let k=n;k>=0;k--){const v=s.getPoint(k/n);q.push(new T.Vector2(k===0||k===n?0:Math.max(0,v.x),v.y))}return new T.LatheGeometry(q,112)}
+export function bryla(T,i){const P=PROF[i],s=new T.CatmullRomCurve3(P.map(([r,y])=>new T.Vector3(r,y,0)),false,'centripetal'),n=(P.length-1)*2,q=[];for(let k=n;k>=0;k--){const v=s.getPoint(k/n);q.push(new T.Vector2(k===0||k===n?0:Math.max(0,v.x),v.y))}return new T.LatheGeometry(q,384)}
 // ksztalt grafiki jako sciezka SVG (pole 100 x 100), do logo w menu
 export function sciezka(i){let d='';const f=v=>Math.round(v*10)/10,o=(c,...a)=>{d+=c+a.map(f).join(' ')},el=(x,y,a,b)=>{d+=`M${f(x+a)} ${f(y)}A${f(a)} ${f(b)} 0 1 1 ${f(x-a)} ${f(y)}A${f(a)} ${f(b)} 0 1 1 ${f(x+a)} ${f(y)}Z`};GRAF[i][1]({moveTo:(...a)=>o('M',...a),lineTo:(...a)=>o('L',...a),quadraticCurveTo:(...a)=>o('Q',...a),bezierCurveTo:(...a)=>o('C',...a),closePath(){d+='Z'},rect(x,y,w,h){d+=`M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`},arc:(x,y,r)=>el(x,y,r,r),ellipse:(x,y,a,b)=>el(x,y,a,b)});return d}
 export const NAPIS='DISC POVLF',MAXN=16;
