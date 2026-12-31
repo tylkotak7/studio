@@ -39,7 +39,17 @@ const V=`varying vec3 wp,wn;varying vec2 vuv;varying float rnd;`,INS=`mat4 M=mod
 const vs=`void main(){${INS} vec4 w=M*vec4(position,1.);wp=w.xyz;wn=normalize(mat3(M)*normal);vuv=uv;rnd=fract(M[3][0]*7.31+M[3][2]*3.17);gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const bark={vert:COMMON+V+vs,frag:COMMON+BUMP+V+`uniform sampler2D tBark;uniform vec3 tint;uniform float bezS;void main(){vec3 t=texture2D(tBark,vuv).rgb;vec3 kw=vec3(.4,.4,.2);vec2 ux=dFdx(vuv),uy=dFdy(vuv);float hh=dot(texture2D(tBark,vuv).rgb,kw),hx=dot(texture2D(tBark,vuv+ux).rgb,kw),hy=dot(texture2D(tBark,vuv+uy).rgb,kw);vec3 v=normalize(wp-cam);float d=length(wp-cam);float bs=.032*smoothstep(20.,3.,d);vec3 n=bump2(normalize(wn),wp,hh*bs,hx*bs,hy*bs);t*=tint*(.85+.4*rnd);
  float sz=0.;if(zima>.5&&bezS<.5){vec3 wm=normalize(wn);float q=zn(wp.xz*3.+wp.y*2.)*.5+zn(wp.xy*7.+wp.z*5.)*.3+hh*.5;sz=clamp(smoothstep(.30,.52,wm.y+q*.45-.12)+smoothstep(.62,.80,dot(wm,normalize(vec3(.55,.15,.80)))*.6+q*.62)*.9*step(wm.y,.5),0.,1.);t*=vec3(.82,.86,.95);}
- float h=wp.y-gz(wp.xz);float up=n.y*.5+.5;vec3 amb=pano(normalize(vec3(n.x,max(n.y,-.1)+.15,n.z<0.?n.z:-abs(n.z)*.4-.2)),6.)*.26+vec3(.07,.085,.03)*(1.-up)+vec3(.08,.095,.09)*up;amb*=.42+.58*smoothstep(-.05,1.2,h);if(noc>.5)amb=vec3(.40,.45,.43)*(.62+.38*up);
+ float h=wp.y-gz(wp.xz);
+#ifdef MECH
+ if(zima<.5 && h<1.6 && d<24.){
+  float wilg=zn(wp.xz*1.8+wp.y*.65)*.55+zn(wp.xy*5.+wp.z*3.)*.25;
+  float strona=.16*dot(normalize(wn),vec3(-.6,.6,.5));
+  float mech=smoothstep(.22,.56,wilg+strona+.24-h*.68+hh*.18);
+  mech*=1.-smoothstep(14.,24.,d);
+  t=mix(t,t*vec3(.62,1.35,.49)+vec3(.018,.034,.006),mech*.86);
+ }
+#endif
+ float up=n.y*.5+.5;vec3 amb=pano(normalize(vec3(n.x,max(n.y,-.1)+.15,n.z<0.?n.z:-abs(n.z)*.4-.2)),6.)*.26+vec3(.07,.085,.03)*(1.-up)+vec3(.08,.095,.09)*up;amb*=.42+.58*smoothstep(-.05,1.2,h);if(noc>.5)amb=vec3(.40,.45,.43)*(.62+.38*up);
  float nl=max(dot(n,sun),0.),sv=sunVis(wp+normalize(wn)*vec3(.34,.0,.34));float gr=pow(max(1.-abs(dot(n,v)),0.),3.)*smoothstep(-.45,.4,dot(n,sun));
  gN=n;vec3 c=t*amb*1.15+t*kolSun*(nl*6.0+pow(max(dot(n,sun)*.5+.5,0.),3.)*.8)*sv+kolSun*gr*.42*sv+t*light(wp.xz)*kolSun*.7*exp(-max(h,0.)*1.6);
  if(sz>0.)c=mix(c,snieg(normalize(mix(normalize(wn),n,.35)),wp,sv,.55+.45*up),sz);
