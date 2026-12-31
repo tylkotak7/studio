@@ -74,7 +74,7 @@ async function start(){
  const[lm,tl1,km,kt1,mo,le,li1,ba,so,ms,zwm,ln1,ln2,dlo,dlt,dlh]=await Promise.all([js('las.json'),tex('las.jpg',{an}),js('kosz.json'),tex('kosz.jpg',{an}),js('modele.json'),tex('liscie.webp',{an:4}),tex('lisc.webp'),tex('kora.jpg',{rep:1,an}),tex('sciolka.jpg',{rep:1,an}),tex('mech.jpg',{rep:1,an}),js('zwierzeta.json'),tex('liscn.webp',{an}),tex('liscnh.webp',{an}),js('dlon.json'),tex('dlon.webp',{an}),tex('dlonh.webp',{an})]);
  const v4=()=>({value:new T.Vector4()});U={tPano:{value:null},tLight:{value:null},cam:{value:new T.Vector3()},sun:{value:sun},kolSun:{value:new T.Vector3(1,.76,.42)},disc:{value:new T.Vector3()},time:{value:0},ln:{value:184},jes:{value:0},wiatr:{value:0},tor:v4(),ter:v4(),jez:v4(),lsz:{value:20},mgla:{value:68},pat:{value:1},noc:{value:0},zima:{value:0},gor:v4(),bruz:v4(),brs:{value:new T.Vector2(.1,0)},ogn:{value:Array.from({length:6},()=>new T.Vector4(0,-99,0,0))},tOgn:{value:null}};
  scene=new T.Scene();camera=new T.PerspectiveCamera(60,1,.04,260);
- const dv={side:T.DoubleSide,alphaToCoverage:true};m={bark:mat(S.bark,{tBark:{value:ba},tint:{value:new T.Vector3(1,1,1)}}),lina:mat(S.bark,{tBark:{value:ba},tint:{value:new T.Vector3(2.2,1.9,1.3)}}),kam:mat(S.bark,{tBark:{value:so},tint:{value:new T.Vector3(.95,1.02,.98)}}),card:mat(S.card,{tLeaf:{value:le},shade:{value:1},siz:{value:2048}},dv),low:mat(S.card,{tLeaf:{value:le},shade:{value:.8},siz:{value:2048}},dv),lis:mat(S.list,{tL:{value:ln1},tLH:{value:ln2}},dv)};ln2.colorSpace=dlh.colorSpace=T.NoColorSpace;G.dlon={d:dlo,g:(()=>{const g=geo(dlo),a=(n,b)=>g.setAttribute(n,b);a('pos2',new T.BufferAttribute(bin(dlo.pos2,Float32Array),3));a('nrm2',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(bin(dlo.nrm2,Int8Array),4),3,0,true));a('ao',new T.BufferAttribute(bin(dlo.ao,Uint8Array),1,true));return g})(),m:mat(S.dlon,{tnY:{value:-1e3},tC:{value:dlt},tH:{value:dlh},ton:{value:new T.Vector3(1,1,1)},otw:{value:0}},{side:T.DoubleSide})};
+ const dv={side:T.DoubleSide,alphaToCoverage:true};m={bark:mat(S.bark,{tBark:{value:ba},tint:{value:new T.Vector3(1,1,1)}},{defines:{MECH:1}}),lina:mat(S.bark,{tBark:{value:ba},tint:{value:new T.Vector3(2.2,1.9,1.3)}}),kam:mat(S.bark,{tBark:{value:so},tint:{value:new T.Vector3(.95,1.02,.98)}}),card:mat(S.card,{tLeaf:{value:le},shade:{value:1},siz:{value:2048}},dv),low:mat(S.card,{tLeaf:{value:le},shade:{value:.8},siz:{value:2048}},dv),lis:mat(S.list,{tL:{value:ln1},tLH:{value:ln2}},dv)};ln2.colorSpace=dlh.colorSpace=T.NoColorSpace;G.dlon={d:dlo,g:(()=>{const g=geo(dlo),a=(n,b)=>g.setAttribute(n,b);a('pos2',new T.BufferAttribute(bin(dlo.pos2,Float32Array),3));a('nrm2',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(bin(dlo.nrm2,Int8Array),4),3,0,true));a('ao',new T.BufferAttribute(bin(dlo.ao,Uint8Array),1,true));return g})(),m:mat(S.dlon,{tnY:{value:-1e3},tC:{value:dlt},tH:{value:dlh},ton:{value:new T.Vector3(1,1,1)},otw:{value:0}},{side:T.DoubleSide})};
  m.rek=mat(S.rekw,{tBark:{value:tl1},tint:{value:new T.Vector3(1,1,1)}});G.rek={};const dodajM=(o,mt)=>{for(const k in o)G.rek[k]=[geo(o[k]),mt]};dodajM(lm,m.rek);m.kupala=async()=>{const[o,t]=await Promise.all([js('kupala.json'),tex('kupala.jpg',{an})]);dodajM(o,mat(S.rekw,{tBark:{value:t},tint:{value:new T.Vector3(1,1,1)}},{side:T.DoubleSide}))};m.ruiny=async()=>{const[o,t]=await Promise.all([js('ruiny.json'),tex('ruiny.jpg',{an})]);dodajM(o,mat(S.rekw,{tBark:{value:t},tint:{value:new T.Vector3(1,1,1)}}))};
  for(const k of['krzak','paproc','kloda','liny','kamien'])G[k]=geo(mo[k]);G.drz=mo.drzewa.map(d=>({b:geo(d.bliskie),lb:geo(d.lb),d:geo(d.dalekie),ld:geo(d.ld)}));
  li1.wrapS=T.RepeatWrapping;li1.needsUpdate=true;
@@ -165,12 +165,45 @@ const gwiazdy=(n,k=3)=>Array.from({length:k},(_,i)=>`<svg class="gw${i<n?' t':''
 const pie=o=>`<span class="pie ${o}">${o}</span>`;
 function karty(){$('dolki').innerHTML=KOL.map((i,k)=>`<button data-k="${k}" data-i="${i}"><img src="dolek${i}.jpg" alt="" draggable="false"><b>${k+1}. ${NAZWY[i]}</b><small>${zap.s[i]?`${pie(SY.ocena(zap.s[i],PROGI[i]))}<strong>${SY.liczba(zap.s[i])}</strong>`:`Par ${PAR[i]}, ${DLUG[i]} m`}</small></button>`).join('')}
 $('dolki').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&ready){runda=null;sl.czysc();graj(+b.dataset.i)}});
+// Korzenie tylko przy torze lotu. Jeden wspólny bufor bez nowych kolizji.
+function korzenie(w){
+ const pos=[],uv=[],idx=[];
+ for(const [x,,z,,,,r,typ] of w.kol){
+  if(typ!=='pien'||r<.12||Math.abs(x-cx(-z))>8||jez&&ej(x,-z)<1)continue;
+  const seed=Math.sin(x*13+z*37)*17;
+  for(let j=0;j<5;j++){
+   const a=seed+j*1.257+.22*Math.sin(seed+j*5),c=Math.cos(a),s=Math.sin(a);
+   const len=r*(3.7+1.2*Math.sin(seed+j)),bend=.7*r*Math.cos(seed+j*9);
+   for(let k=0;k<=5;k++){
+    const t=k/5,d=r*.52+t*len,b=bend*Math.sin(t*4)*t;
+    const X=x+d*c-b*s,Z=z+d*s+b*c;
+    const width=r*(.55*(1-t)**2+.07),height=r*(1.9*(1-t)**4+.38*(1-t));
+    for(let i=0;i<=4;i++){
+     const angle=i*Math.PI/4,u=-width*Math.cos(angle),px=X-u*s,pz=Z+u*c;
+     const h=gz(px,-pz)+height*Math.sin(angle)-.035;
+     const n=pos.length/3;
+     pos.push(px,h,pz);
+     uv.push(i*.075,d*.85);
+     if(i&&k)idx.push(n-6,n-5,n,n-6,n,n-1);
+    }
+   }
+  }
+ }
+ if(!idx.length)return;
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ geo.setIndex(idx);
+ geo.computeVertexNormals();
+ add(geo,m.bark,swiat).userData.moja=true;
+}
 async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad=i===3||i===7;for(const k in ile)delete ile[k];nr=i;const pn=i===2?1:i===5?2:i===6?3:i===7?4:0;if(swiat)suma=i===5&&!G.rek.brama?5e6:2.6e6;
  const[w,li,pa,,og]=await Promise.all([cache['d'+i]||=js(`dolek${i}.json`),cache['l'+i]||=tex(`swiatlo${i}.jpg`),cache['p'+pn]||=tex(`tlo${pn}.jpg`),i===5&&!G.rek.brama?m.ruiny():i===6&&!G.rek.obrecz?m.kupala():i===7&&!G.sw?m.zimowe():0,i===6?cache.og6||=tex('ogien6.jpg'):null]).catch(e=>{for(const k of['d'+i,'l'+i,'p'+pn,'og6'])delete cache[k];throw e});
  W=w;L=w.L;tor=w.tor;ter=w.ter;jez=w.jez||null;gor=w.gor||null;zim=i===7;U.zima.value=zim?1:0;U.gor.value.set(...(gor||[0,0,1,0]));U.brs.value.set(.1,0);tafla.material=zim?m.lod:m.woda3;U.jez.value.set(...(jez||[0,0,1,0]));U.lsz.value=w.lsz||20;U.mgla.value=zim?215:jez?128:ASY.includes(i)?125:i===6?92:68;ziemia.geometry=jez?G.zieJ:G.zie;tafla.visible=!!jez;U.noc.value=i===6?1:0;U.tOgn.value=og||li;U.tLight.value=li;U.tPano.value=pa;U.ln.value=L+34;U.jes.value=w.jesien;U.tor.value.set(...tor);U.ter.value.set(...ter);U.kolSun.value.set(...(w.jesien?[1.05,.66,.32]:i===1?[1,.80,.50]:i===3?[1.05,.74,.42]:i===4?[1.08,.77,.44]:i===5?[1.16,.64,.36]:i===6?[.62,.70,.86]:zim?[1.18,.80,.55]:[1,.78,.46]));
  if(swiat){scene.remove(swiat);swiat.traverse(x=>{if(x.isInstancedMesh)x.dispose();if(x.userData.moja)x.geometry.dispose()})}swiat=new T.Group();scene.add(swiat);sd=77+i;
  for(const x of lawn)x.visible=!zim;spad.M.visible=!zim;if(jez&&!zim)przyWodzie();G.drz.forEach((d,k)=>{const a=w.las.filter(t=>t[5]===k&&t[6]),b=w.las.filter(t=>t[5]===k&&!t[6]);many(d.b,m.bark,a,0,swiat);if(!zim)many(d.lb,m.card,a,0,swiat);many(d.d,m.bark,b,0,swiat);if(!zim)many(d.ld,m.card,b,0,swiat)});
  if(zim)G.sw.forEach((d,k)=>{const A=w.swierki.filter(t=>t[5]===k),bl=t=>Math.abs(t[0]-cx(-t[2]))<13.5&&-t[2]<L+16;many(d.p,m.swP,A.filter(bl),0,swiat);many(d.g,m.swG,A.filter(bl),0,swiat);many(d.d,m.swD,A.filter(t=>!bl(t)),0,swiat)});
+ if(!zim)korzenie(w);
  if(!zim)many(G.krzak,m.low,w.krzaki,-.05,swiat);const pa2=[];while(!zim&&pa2.length<560){const y=rnd()*(L+28)-3,o=(rnd()+rnd()+rnd()-1.5)*13;if(Math.abs(o)<1.75||(Math.abs(y-L)<3.5&&Math.abs(o)<3)||Math.abs(y-ter[2])<2.2)continue;const x=cx(y)+o*(jez?1.7:1);if(jez&&ej(x,y)<1.2)continue;pa2.push([x,gz(x,y)-.03,-y,.5+rnd()*.6,rnd()*6.28])}if(!zim)many(G.paproc,m.low,pa2,0,swiat);
  const kam=[];for(let k=0;k<46;k++){if(jez){for(let q=0;q<60;q++){const x=(rnd()-.5)*66,y=rnd()*82-4,e=ej(x,y);if(e>-1.6&&e<.9&&Math.abs(x)>1.9){kam.push([x,gz(x,y)+.04,-y,.12+rnd()*rnd()*.55,rnd()*6]);break}}continue}const r=ter[3]>0&&k<34,y=r?ter[2]+(rnd()<.5?-1:1)*(1.3+rnd()*.9):rnd()*L,o=r?(rnd()-.5)*16:(rnd()<.5?-1:1)*(1.7+rnd()*5),x=cx(y)+o;kam.push([x,gz(x,y)+.02,-y,.08+rnd()*rnd()*.34,rnd()*6])}if(!zim)many(G.kamien,m.kam,kam,0,swiat);
  rekwizyty(w);noc||=NO.stworz({T,S,U,mat,scene});if(i===6)noc.buduj(w.rek,G.rek.wianek,{y:ter[2],wys:(x,y)=>g0(x,y)-.20},motes.material.uniforms.ph);else noc.schowaj();bramy=w.znaki.filter(z=>z[1]!=='WAHADŁO').map(z=>z[1]==='POD PNIEM'?[z[0],0,3,'Pod pniem',2.0]:[z[0],z[2],1.05,'Przez rozwidlenie',3.2]);if(i===6)bramy=[...w.znaki.map(z=>[z[0],z[2],1.12,'Przez ognisty krąg',2.6,400,.42]),[77,2.15,.8,'Kwiat paproci',1.6,600]];if(zim)bramy=[[64,.2,2.3,'Pod lodowym łukiem',3.9,700],[90,-.5,1.8,'Pod lodowym łukiem',3.0,700]];if(i===5)bramy=[[29,1.30,1.7,'Przez bramę',3.4],[55,-1.35,1.7,'Pod łukiem',3.4],[79,1.15,1.7,'Przez bramę',3.4]];
