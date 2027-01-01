@@ -218,10 +218,20 @@ async function start(){
   const css=document.createElement('style');css.textContent='#next,#domenu,#b-menu{display:none!important}';document.head.append(css);
   await graj(0);
   const forestDemo=new URLSearchParams(location.search).has('las');
-  if(forestDemo||new URLSearchParams(location.search).has('korona')){
+  const playerDemo=new URLSearchParams(location.search).has('zawodnik');
+  if(playerDemo||forestDemo||new URLSearchParams(location.search).has('korona')){
    koniecWstepu();
    const back=document.createElement('a'),url=new URL(location.href);
    const macro=url.searchParams.has('liscie');
+   let model;
+   if(playerDemo){
+    await postac(0);
+    model=ctx.postac=postacie.mezczyzna;
+    model.obj.position.set(1,1,-10);
+    model.obj.visible=true;
+    model.obj.updateMatrixWorld(true);
+   }
+   url.searchParams.delete('zawodnik');
    url.searchParams.delete('las');url.searchParams.delete('korona');url.searchParams.delete('liscie');
    back.href=url.href;back.textContent='Wróć do gry';back.id='back18';
    back.style.cssText='position:fixed;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10001;padding:10px 16px;color:white;background:#122919db;border-radius:20px;font:bold 14px system-ui;text-decoration:none';
@@ -239,7 +249,10 @@ async function start(){
     const dt=Math.max(0,(now-previous)/1000);previous=now;
     miernik?.(dt,false);t+=Math.min(.08,dt);U.time.value=t;
     const k=.5-.5*Math.cos(t*.32);
-    if(forestDemo){
+    if(playerDemo){
+     const angle=.22+1.1*Math.sin(t*.38);
+     GRA.rysuj(1+Math.sin(angle),2.79,-9.96+Math.cos(angle),1,2.69,-9.96,camera.aspect<1?42:30);
+    }else if(forestDemo){
      const delta=Math.min(.08,dt);
      camera.position.set(1.7,1.15,-11.8);
      butterflies(t);
@@ -259,7 +272,8 @@ let sl=null,zw=null,rep=null,zi=null;const pw=PW.stworz({T,Z});
 const ctx={T,G,S,DYSKI,gz:(x,y)=>pow(x,y),cx:y=>cx(y),get L(){return L},get jezioro(){return !!jez&&!zim},get tm(){return U.time.value},postac:null,kosz:()=>B.position},WY={dp:new T.Vector3(),dq:new T.Quaternion(),kp:new T.Vector3(),kl:new T.Vector3(),fov:60,roll:0,reka:false,koniec:false,zd:[],mrug:0};
 let scP=null,scK=null,wK=false,mrO=0;const postacie={},poz=()=>({dp:new T.Vector3(),dq:new T.Quaternion(),kp:new T.Vector3(),kl:new T.Vector3(),fov:60}),AR0={cel:poz(),rel:new T.Vector3(),dp:new T.Vector3(),dq:new T.Quaternion(),as:false,krotko:false,dy:0,skala:null,port:true};
 async function postac(kto){const n=kto?'kobieta':'mezczyzna';if(!postacie[n]){const mim=MI.uniformy(T,n);const{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');const g=await new GLTFLoader().loadAsync(`modele/postac-${n}.glb`),o=g.scene,k={},po={},A={},ter0=new T.Vector2(9,0),mix=new T.AnimationMixer(o);
-  o.traverse(x=>{if(x.isBone)k[x.name]=x;if(!x.isMesh)return;x.frustumCulled=false;const b=x.material,t=b.map;const RO={skora:0,tkanina:1,wlosy:2,oczy:3,sportowe:4}[b.name];if(RO!==undefined){const g=x.geometry;g.setAttribute('ao',g.attributes.color);g.deleteAttribute('color');if(t)t.anisotropy=8;x.material=mat(S.czlek,{...mim,tC:{value:t},tN:{value:b.normalMap||null},maN:{value:b.normalMap?1:0},rodz:{value:RO},ton:{value:new T.Vector3(1,1,1)},ter0:{value:ter0}},{side:T.DoubleSide,alphaToCoverage:RO===2});return}x.material=mat(S.postac,{tC:{value:t||null},color:{value:b.color.clone()},maT:{value:t?1:0}},{side:T.DoubleSide,vertexColors:!!x.geometry.attributes.color});if(x.name==='Dysk')x.visible=false});
+  const face=kto?null:await import('./zawodnik20.js').then(m=>m.twarz(T)).catch(e=>{console.warn('Używam oryginalnej twarzy',e);return null});
+  o.traverse(x=>{if(x.isBone)k[x.name]=x;if(!x.isMesh)return;x.frustumCulled=false;const b=x.material,t=face&&b.name==='skora'?face:b.map;const RO={skora:0,tkanina:1,wlosy:2,oczy:3,sportowe:4}[b.name];if(RO!==undefined){const g=x.geometry;g.setAttribute('ao',g.attributes.color);g.deleteAttribute('color');if(t)t.anisotropy=8;x.material=mat(S.czlek,{...mim,tC:{value:t},tN:{value:b.normalMap||null},maN:{value:b.normalMap?1:0},rodz:{value:RO},ton:{value:new T.Vector3(1,1,1)},ter0:{value:ter0}},{side:T.DoubleSide,alphaToCoverage:RO===2});return}x.material=mat(S.postac,{tC:{value:t||null},color:{value:b.color.clone()},maT:{value:t?1:0}},{side:T.DoubleSide,vertexColors:!!x.geometry.attributes.color});if(x.name==='Dysk')x.visible=false});
   o.updateMatrixWorld(true);ter0.set(k.Neck.getWorldPosition(tmp).y-.005,k.RightHand.getWorldPosition(tmp).y-.012);
   for(const c of g.animations){const a=A[c.name]=mix.clipAction(c);a.play();a.setEffectiveWeight(0)}
   o.visible=false;scene.add(o);postacie[n]={obj:o,k,mim,czasy:Object.fromEntries(g.animations.map(c=>[c.name,c.duration])),
