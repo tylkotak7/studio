@@ -40,7 +40,7 @@ function pomiar(){
 }
 const miernik=testPolany?pomiar():null;
 
-import {rozwin,cienie,relief} from './korony.js';
+import {rozwin,cienie,relief,pnie} from './korony.js';
 import {paprocie} from './paprocie.js';
 import {mech} from './mech.js';
 import * as T from './three/three.module.min.js';
@@ -277,8 +277,8 @@ async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad
  const[w,li,pa,,og]=await Promise.all([cache['d'+i]||=js(`dolek${i}.json`),cache['l'+i]||=tex(`swiatlo${i}.jpg`),cache['p'+pn]||=tex(`tlo${pn}.jpg`),i===5&&!G.rek.brama?m.ruiny():i===6&&!G.rek.obrecz?m.kupala():i===7&&!G.sw?m.zimowe():0,i===6?cache.og6||=tex('ogien6.jpg'):null]).catch(e=>{for(const k of['d'+i,'l'+i,'p'+pn,'og6'])delete cache[k];throw e});
  W=w;L=w.L;tor=w.tor;ter=w.ter;jez=w.jez||null;gor=w.gor||null;zim=i===7;U.zima.value=zim?1:0;U.gor.value.set(...(gor||[0,0,1,0]));U.brs.value.set(.1,0);tafla.material=zim?m.lod:m.woda3;U.jez.value.set(...(jez||[0,0,1,0]));U.lsz.value=w.lsz||20;U.mgla.value=zim?215:jez?128:ASY.includes(i)?125:i===6?92:68;ziemia.geometry=jez?G.zieJ:G.zie;tafla.visible=!!jez;U.noc.value=i===6?1:0;U.tOgn.value=og||li;U.tLight.value=li;U.tPano.value=pa;U.ln.value=L+34;U.jes.value=w.jesien;U.tor.value.set(...tor);U.ter.value.set(...ter);U.kolSun.value.set(...(i===0?[1.19,.815,.385]:w.jesien?[1.05,.66,.32]:i===1?[1,.80,.50]:i===3?[1.05,.74,.42]:i===4?[1.08,.77,.44]:i===5?[1.16,.64,.36]:i===6?[.62,.70,.86]:zim?[1.18,.80,.55]:[1,.78,.46]));
  gaj?.dispose();gaj=null;eye.value=1;polanaLight=i===0?samplePolana(li.image):null;if(swiat){scene.remove(swiat);swiat.traverse(x=>{if(x.isInstancedMesh)x.dispose();if(x.userData.moja)x.geometry.dispose()})}swiat=new T.Group();scene.add(swiat);sd=77+i;
- for(const x of lawn)x.visible=!zim;spad.M.visible=!zim;if(jez&&!zim)przyWodzie();G.drz.forEach((d,k)=>{const a=w.las.filter(t=>t[5]===k&&t[6]),b=w.las.filter(t=>t[5]===k&&!t[6]);many(d.b,m.bark,a,0,swiat);if(!zim)many(d.lb,m.card,a,0,swiat);many(d.d,m.bark,b,0,swiat);if(!zim)many(d.ld,m.card,b,0,swiat)});
- cienie(T,R,swiat,m,U);if(i===0)gaj=polana(T,S,U,swiat,w.las,cx,gz,G.drz,G.bladeMap,L);
+ for(const x of lawn)x.visible=!zim;spad.M.visible=!zim;if(jez&&!zim)przyWodzie();const trees=i===0?(G.polanaTrees??=pnie(T,G.drz,w)):G.drz;trees.forEach((d,k)=>{const a=w.las.filter(t=>t[5]===k&&t[6]),b=w.las.filter(t=>t[5]===k&&!t[6]);many(d.b,m.bark,a,0,swiat);if(!zim)many(d.lb,m.card,a,0,swiat);many(d.d,m.bark,b,0,swiat);if(!zim)many(d.ld,m.card,b,0,swiat)});
+ cienie(T,R,swiat,m,U);if(i===0)gaj=polana(T,S,U,swiat,w.las,cx,gz,trees,G.bladeMap,L);
  if(zim)G.sw.forEach((d,k)=>{const A=w.swierki.filter(t=>t[5]===k),bl=t=>Math.abs(t[0]-cx(-t[2]))<13.5&&-t[2]<L+16;many(d.p,m.swP,A.filter(bl),0,swiat);many(d.g,m.swG,A.filter(bl),0,swiat);many(d.d,m.swD,A.filter(t=>!bl(t)),0,swiat)});
  if(!zim){
   runo(w);
