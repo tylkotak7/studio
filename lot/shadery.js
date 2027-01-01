@@ -92,6 +92,24 @@ export const bark={vert:COMMON+V+vs,frag:COMMON+BUMP+V+`uniform sampler2D tBark;
    vec3 ivory=vec3(.73,.68,.55)*(.48+.42*grain+.26*flake);
    t=mix(t,ivory*(1.-.88*scar),white*nearB);
   }
+  // Short, elliptical scars. Stagger the angles and heights per trunk.
+  float row=floor(h*.79+rnd);
+  vec2 scarUV=vec2(fract(vuv.x*2.+row*.382+rnd*.37)-.5,fract(h*.79+rnd)-.5);
+  vec2 knot=scarUV*vec2(12.,8.);
+  knot.x+=knot.y*.21;
+  float ring=length(knot)+.13*(grain-.5)+.095*(warp-.5);
+  float mask=(1.-smoothstep(1.1,1.52,ring))*smoothstep(.22,.76,h)*(1.-smoothstep(4.6,6.,h));
+  float core=1.-smoothstep(.43,.58,ring);
+  float lip=1.-smoothstep(.05,.35,abs(ring-.79));
+  vec3 scarColor=t*(.53+.66*lip+.13*sin(33.*ring));
+  t=mix(t,mix(scarColor,vec3(.039,.017,.007)*(.6+grain),core),mask*nearB);
+  vec2 scale=vec2(vuv.x*11.,wp.y*7.5);
+  float crust=zn(scale+warp)*.68+zn(scale*3.1)*.32;
+  float pale=smoothstep(.67,.78,crust+.17*(grain-.5))*(1.-mask);
+  float peel=smoothstep(.67,.86,grain)*smoothstep(.32,.54,ridges);
+  t=mix(t,vec3(.265,.257,.177)*(.65+.7*grain),pale*.68*nearB);
+  t*=1.+nearB*(.32*peel-.13*(1.-ridges));
+  n=bump(n,wp,nearB*(mask*(.009*lip-.009*core)+.002*peel+.0013*pale));
   t+=.11*gaj*nearB*pow(max(0.,dot(n,normalize(sun-v))),mix(60.,5.,rough))*(1.-rough);
  }
 #endif
