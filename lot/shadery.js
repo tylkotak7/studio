@@ -2,7 +2,7 @@ import{VERT as MVERT,FRAG as MFRAG}from'./mimika.js';
 import{GLSL as SLADY}from'./slady.js';
 // Wspolny kod: teren, slonce policzone promieniami w Blenderze, tlo lasu i mgla
 export const COMMON=`
-uniform sampler2D tPano,tLight; uniform vec3 cam,sun,disc,kolSun; uniform float time,ln,jes,wiatr; uniform vec4 tor,ter,jez; uniform float lsz,mgla,pat,noc,zima; uniform vec4 gor,bruz; uniform vec2 brs;
+uniform sampler2D tPano,tLight,tKor; uniform vec3 cam,sun,disc,kolSun; uniform float time,ln,jes,wiatr; uniform vec4 tor,ter,jez; uniform float lsz,mgla,pat,noc,zima; uniform vec4 gor,bruz; uniform vec2 brs;
 float cxf(float y){return (tor.x*sin(y/tor.y)+tor.z*sin(y/tor.w))*clamp(y/25.,0.,1.);}
 float ej(vec2 p){float x=p.x,y=-p.y;vec2 h=jez.zw,k=vec2(x-jez.x,y-jez.y)/h;float r=length(k)+1e-4;return (r-1.)*r/(length(k/h)+1e-5)+1.3*sin(x*.21+y*.13)+.5*sin(x*.55-y*.4);}
 float gb(vec2 p){float x=p.x,y=-p.y;return .22*sin(x*.31+y*.17)+.12*sin(y*.43-x*.5)+.05*clamp(abs(x-cxf(y))-3.,0.,22.)+ter.x*sin(y/ter.y)+(gor.x>0.?gor.x*(1.-smoothstep(gor.y,gor.z,y))+gor.w*smoothstep(13.,38.,abs(x-cxf(y))):0.);}
@@ -10,7 +10,20 @@ float g0(vec2 p){float b=gb(p);return jez.w>0.?b*smoothstep(2.,12.,ej(p)):b;}
 float gz(vec2 p){if(jez.w>0.){float e=ej(p),t=clamp((1.5-e)/6.5,0.,1.);return gb(p)*smoothstep(2.,12.,e)-1.3*t*t*(3.-2.*t);}float q=(-p.y-ter.z+.35*sin(p.x*.7))/1.75;q*=q;return g0(p)-ter.w*exp(-min(q*q,40.));}
 vec3 light(vec2 p){vec2 u=vec2((p.x+lsz)/(2.*lsz),(-p.y+12.)/ln);vec3 l=textureLod(tLight,clamp(u,vec2(.004),vec2(.996)),0.).rgb;float e=smoothstep(.0,.06,u.x)*smoothstep(1.,.94,u.x)*smoothstep(1.,.96,u.y)*smoothstep(0.,.03,u.y);return mix(vec3(.24,.25,.19),l,e);}
 // czy slonce dochodzi do punktu: idziemy wzdluz promienia az do ziemi i czytamy policzony tam cien
+float crown(vec2 uv,float y){
+ vec2 sampleTree=texture2D(tKor,uv).rg;
+ return sampleTree.g*smoothstep(.22,.86,sampleTree.r*64.-12.-y);
+}
 float sunVis(vec3 w){float h=max(w.y-g0(w.xz),0.);vec2 q=w.xz-sun.xz*(h/sun.y);h+=g0(w.xz)-g0(q);q=w.xz-sun.xz*(max(h,0.)/sun.y);float v=smoothstep(.185,.315,dot(light(q),vec3(.4,.45,.15)));
+ if(zima<.5&&noc<.5){
+  vec2 ground=w.xz-sun.xz*w.y/sun.y;
+  vec2 uv=vec2(.5+.5*ground.x/lsz,(12.-ground.y)/ln);
+  if(all(lessThan(abs(uv-.5),vec2(.499)))){
+   vec2 px=vec2(.46/1024.,.46/2048.);
+   float shade=.25*(crown(uv+px,w.y)+crown(uv-px,w.y)+crown(uv+vec2(px.x,-px.y),w.y)+crown(uv+vec2(-px.x,px.y),w.y));
+   v=mix(v,.98,.12)*(1.-.72*shade);
+  }
+ }
  float t=(disc.y-w.y)/sun.y;if(t>0.)v*=1.-.9*smoothstep(.135+t*.012,.09-min(t*.01,.05),length(w.xz+sun.xz*t-disc.xz));return v;}
 vec3 pano(vec3 d,float lod){float lon=atan(d.x,abs(d.z)),lat=asin(clamp(d.y,-1.,1.));vec2 u=clamp(vec2(lon/3.490659+.5,(lat+.314159)/1.22173),vec2(.002),vec2(.998));vec3 c=textureLod(tPano,u,lod).rgb;float s=max(dot(d,sun),0.);if(zima>.5){float w=smoothstep(.02,.50,d.y);return c*mix(vec3(.94,.95,1.),vec3(.52,.74,1.06),w)+kolSun*(pow(s,8.)*.10+pow(s,50.)*.34);}if(noc>.5)return c*.62+vec3(.10,.15,.24)*pow(s,6.)*.5;return c*1.12+kolSun*(pow(s,8.)*.08+pow(s,50.)*.30);}
 uniform vec4 ogn[6];uniform sampler2D tOgn;vec3 gN=vec3(0.);float gG=0.;
@@ -37,7 +50,7 @@ const V=`varying vec3 wp,wn;varying vec2 vuv;varying float rnd;`,INS=`mat4 M=mod
 #endif
 `;
 const vs=`void main(){${INS} vec4 w=M*vec4(position,1.);wp=w.xyz;wn=normalize(mat3(M)*normal);vuv=uv;rnd=fract(M[3][0]*7.31+M[3][2]*3.17);gl_Position=projectionMatrix*viewMatrix*w;}`;
-export const bark={vert:COMMON+V+vs,frag:COMMON+BUMP+V+`uniform sampler2D tBark;uniform vec3 tint;uniform float bezS;void main(){vec3 t=texture2D(tBark,vuv).rgb;vec3 kw=vec3(.4,.4,.2);vec2 ux=dFdx(vuv),uy=dFdy(vuv);float hh=dot(texture2D(tBark,vuv).rgb,kw),hx=dot(texture2D(tBark,vuv+ux).rgb,kw),hy=dot(texture2D(tBark,vuv+uy).rgb,kw);vec3 v=normalize(wp-cam);float d=length(wp-cam);float bs=.032*smoothstep(20.,3.,d);vec3 n=bump2(normalize(wn),wp,hh*bs,hx*bs,hy*bs);t*=tint*(.85+.4*rnd);
+export const bark={vert:COMMON+V+vs,frag:COMMON+BUMP+V+`uniform sampler2D tBark;uniform vec3 tint;uniform sampler2D tRelief;uniform float bezS;void main(){vec3 t=texture2D(tBark,vuv).rgb;vec3 kw=vec3(.4,.4,.2);vec2 ux=dFdx(vuv),uy=dFdy(vuv);float hh=dot(texture2D(tBark,vuv).rgb,kw),hx=dot(texture2D(tBark,vuv+ux).rgb,kw),hy=dot(texture2D(tBark,vuv+uy).rgb,kw);vec3 v=normalize(wp-cam);float d=length(wp-cam);float bs=.032*smoothstep(20.,3.,d);vec3 n=bump2(normalize(wn),wp,hh*bs,hx*bs,hy*bs);t*=tint*(.85+.4*rnd);
  float sz=0.;if(zima>.5&&bezS<.5){vec3 wm=normalize(wn);float q=zn(wp.xz*3.+wp.y*2.)*.5+zn(wp.xy*7.+wp.z*5.)*.3+hh*.5;sz=clamp(smoothstep(.30,.52,wm.y+q*.45-.12)+smoothstep(.62,.80,dot(wm,normalize(vec3(.55,.15,.80)))*.6+q*.62)*.9*step(wm.y,.5),0.,1.);t*=vec3(.82,.86,.95);}
  float h=wp.y-gz(wp.xz);
 #ifdef KORA
@@ -45,12 +58,12 @@ export const bark={vert:COMMON+V+vs,frag:COMMON+BUMP+V+`uniform sampler2D tBark;
  vec2 bark=vec2(vuv.x*38.,wp.y*2.5);
  float warp=zn(bark*.52)+.23*zn(bark*1.9);
  float split=abs(zn(bark+vec2(warp*1.17,0.))-.5);
- float grain=zn(vec2(vuv.x*177.,wp.y*24.)+warp);
+ float grain=texture2D(tRelief,vuv*vec2(1.5,1.)).r;
  float ridges=smoothstep(.02,.16,split+grain*.061);
  float nearB=1.-smoothstep(3.,16.,d);
- vec3 barkN=bump(normalize(wn),wp,(ridges*.0024+grain*.0011)*nearB);
+ vec3 barkN=bump(normalize(wn),wp,(ridges*.0024+grain*.008)*nearB);
  n=normalize(n+(barkN-normalize(wn))*.67);
- t*=mix(vec3(1.),vec3(1.17,1.04,.98)*(.57+.54*ridges+.27*grain),nearB);
+ t*=mix(vec3(1.),vec3(1.17,1.04,.98)*(.57+.35*ridges+.48*grain),nearB);
  t*=.75+.25*smoothstep(.0,.43,h);
 #endif
  float up=n.y*.5+.5;vec3 amb=pano(normalize(vec3(n.x,max(n.y,-.1)+.15,n.z<0.?n.z:-abs(n.z)*.4-.2)),6.)*.26+vec3(.07,.085,.03)*(1.-up)+vec3(.08,.095,.09)*up;amb*=.42+.58*smoothstep(-.05,1.2,h);if(noc>.5)amb=vec3(.40,.45,.43)*(.62+.38*up);
