@@ -497,6 +497,13 @@ void main(){vec2 d=u-ctr;float r=length(d*vec2(asp,1.));float z=texture2D(tD,u).
  float outdoor=smoothstep(.22,1.,D);
  float shadow=1.-smoothstep(.035,.67,dot(c,vec3(.24,.67,.09)));
  c*=mix(vec3(1.),mix(vec3(.98,1.,1.09),vec3(.79,1.04,1.44),shadow),outdoor);
+ // Polana: honey in the sun, preserve cooler occluded areas and the POV disc.
+ if(gaj>.5){
+  float sunshine=outdoor*(1.-shadow);
+  float green=smoothstep(.0,.24,c.g-c.r);
+  c.r+=sunshine*(.14+.09*green)*c.g;
+  c.gb*=mix(vec2(1.),vec2(1.045,.76),sunshine);
+ }
  c=agx(max(c,0.)*(1.19*eye));c=clamp(c,0.,1.);
  if(zas.x>.001){vec2 q0=u-.5,q=q0*vec2(asp,1.);float n1=vn2(q*7.+3.),n2=vn2(q*19.),n3=.5*vn2(mat2(.8,.6,-.6,.8)*q*47.)+.5*vn2(mat2(.6,-.8,.8,.6)*q*83.+9.),n=n1*.55+n2*.3+n3*.15;float cl=0.,gr=0.;for(int k=0;k<4;k++){float pr=clamp(zas.y-float(k),0.,1.);if(pr<=0.)continue;vec2 a=sm4[k].xy,b=sm4[k].zw,dq=b-a;vec2 A=vec2(asp,1.);float t=clamp(dot((u-a)*A,dq*A)/dot(dq*A,dq*A),0.,1.);vec2 m=a+dq*t+vec2(0.,.07*sin(t*3.1416));float r=length((u-m)*A)+(n-.5)*.09,w=.165*smoothstep(pr+.02,pr-.10,t);w*=step(.001,w);cl=max(cl,smoothstep(w,w*.70,r)*step(.01,w));gr=max(gr,smoothstep(.035,.0,abs(r-w*1.04))*step(.01,w));}
   float ks=smoothstep(3.2,4.,zas.y);cl=max(cl,ks*smoothstep(.98,.62,length(q0*vec2(1.55,1.))*1.45+(n-.5)*.35));float po=zas.x*(1.-cl);float ka=vn2(mat2(.6,.8,-.8,.6)*q*150.)-.5,sw=.20+.15*n1+.07*n2+.17*smoothstep(-.5,.6,q0.y)+.04*sin(zas.z*1.3)+.09*ka;sw+=.35*smoothstep(.90,.99,vn2(q*115.+31.));/* sylwetka przeswieca przez snieg */sw*=.80+.30*smoothstep(.15,.7,dot(texture2D(tS,u).rgb,vec3(.33)));sw+=.16*gr*(1.-cl);sw*=.90+.20*n3;
