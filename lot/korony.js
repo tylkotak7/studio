@@ -106,8 +106,9 @@ export function cienie(T,R,world,m,U){
    }`
  });
  const bark=mk(false),cards=mk(true),single=mk(true);
- single.uniforms.atlas=m.lis.uniforms.tL;
+
  for(const x of world.children){
+  if(x.userData.crown18==="leaf")single.uniforms.atlas=x.material.uniforms.atlas;
   if(!x.userData.crown18&&x.material!==m.card&&x.material!==m.bark)continue;
   const mesh=new T.InstancedMesh(x.geometry,x.userData.crown18==="leaf"?single:x.material===m.card?cards:bark,x.count);
   mesh.instanceMatrix=x.instanceMatrix;mesh.frustumCulled=false;scene.add(mesh);
