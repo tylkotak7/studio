@@ -229,7 +229,14 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
  t=mix(t,t*vec3(1.3,.88,.52),jes*.5);
  float mokro=1.-smoothstep(-.22,-.02,gz(p)-g0(p));t*=1.-.55*mokro;
  float relief=dot(t,vec3(.45,.44,.11))+.13*patchy;
- vec3 n=bump(normalize(wn),wp,relief*.013*(1.-smoothstep(2.,11.,d)));
+ float rut=0.;
+ if(gaj>.5){
+  float track=abs(p.x-cxf(-p.y)+.14*sin(p.y*.82)+.08*(patchy-.5));
+  rut=(1.-smoothstep(.025,.19,abs(track-.46)))*smoothstep(.23,.68,damp+.29*patchy);
+  rut+=.65*smoothstep(.55,.78,patchy)*trail;
+  t*=mix(vec3(1.),vec3(.54,.49,.43),rut*.78);
+ }
+ vec3 n=bump(normalize(wn),wp,(relief*.013-.026*rut)*(1.-smoothstep(2.,11.,d)));
  float sv=sunVis(wp);vec3 l=light(p);float nl=max(dot(n,sun),0.);
  vec3 c=t*(vec3(.18,.20,.16)+l*.40)+t*kolSun*sv*(nl*5.2+.35);vec2 bk=p-kosz;float bd=dot(bk,bk);c*=1.-.55*exp(-bd/.012)-.30*exp(-bd/.16);vec2 q=p-disc.xz;float h=disc.y-wp.y;c*=1.-.38*exp(-dot(q,q)/(.02+.03*h*h))/(1.+h);
  if(gaj>.5){
