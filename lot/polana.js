@@ -18,7 +18,7 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap){
  }
  function stick(a,b,r){
   const v=b.clone().sub(a);
-  o.position.lerpVectors(a,b,.5);o.scale.set(r,v.length+.35*r,r);
+  o.position.lerpVectors(a,b,.5);o.scale.set(r,v.length()+.35*r,r);
   o.quaternion.setFromUnitVectors(up,v.normalize());
   put(wood,[.16+rand()*.07,.094,.051]);
  }
