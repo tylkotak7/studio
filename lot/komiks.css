@@ -102,3 +102,5 @@
 .rl li:nth-child(1) b,.rl li:nth-child(1) em{font-size:38px}.rl b.dl{font-size:23px}.rl li:nth-child(1) b.dl{font-size:27px}
 @media(max-width:350px){.rl li,.rl li:nth-child(1){grid-template-columns:32px minmax(0,1fr) auto}.rl em{font-size:27px}.rl li:nth-child(1) em{font-size:32px}.rl b.dl{font-size:20px}.rl li:nth-child(1) b.dl{font-size:22px}}
 #rmoj{left:58px;right:58px}
+
+.kwd td small{display:block;font:700 14px/1 var(--fnt);margin-top:1px;letter-spacing:-.01em}.kwd td:has(small){padding:5px 0 6px}#ryw div{max-width:190px}

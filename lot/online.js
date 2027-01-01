@@ -1,6 +1,6 @@
 // Tryb online: ekran pokoju, przebieg meczu, panel rywali i tabela miedzy dolkami. Polaczenie trzyma siec.js.
 import*as SI from'./siec.js';import{karta,wzgl}from'./wyniki.js';import{liczba}from'./styl.js';import{dysk}from'./komiks.js';
-const ADRES='https://tylkotak7.github.io/studio/lot/',LIMIT=10;
+const ADRES='https://tylkotak.pl/studio/lot/',LIMIT=10;
 export const HTML='<div id="ryw" aria-live="off"></div>';
 export const CSS=`#ryw{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(158px + env(safe-area-inset-top));display:none;flex-direction:column;align-items:flex-end;gap:5px;font:700 18px/1.05 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;pointer-events:none}
 .mecz #ryw{display:flex}.menu #ryw,.powt #ryw,.scena #ryw{display:none}
@@ -20,12 +20,12 @@ export function stworz(x){ // x: {KOL,NAZWY,PAR,DLUG,wyglad,Z,graj,ekran,st,ek,p
  const si=SI.stworz({zmiana,ileD:x.PAR.length});
  const ja=()=>({n:imie,k:x.wyglad()}),sw=g=>`style="--k:${g.k.k};--r:${g.k.r}"`,par=()=>mecz.dolki.map(i=>x.PAR[i]);
  // uczestnicy meczu; kto nie zdazyl jeszcze wczytac dolka, ma pusta karte
- const ucz=()=>si.gracze.filter(g=>mecz.kto.has(g.id)||g.run===mecz.run).map(g=>g.run===mecz.run?g:{...g,w:[],p:0,r:0,h:0,z:null});
+ const ucz=()=>si.gracze.filter(g=>mecz.kto.has(g.id)||g.run===mecz.run).map(g=>g.run===mecz.run?g:{...g,w:[],p:0,pd:[],kb:[],b:0,ko:1,r:0,h:0,z:null}),suma=g=>g.p+g.b,kombo=k=>k>1?`, kombo ×${k}`:'';
  const roz=g=>g.w.reduce((a,b,i)=>a+b-(par()[i]||0),0);
- const kolej=()=>ucz().sort((a,b)=>b.p-a.p||roz(a)-roz(b)||a.od-b.od);
+ const kolej=()=>ucz().sort((a,b)=>suma(b)-suma(a)||roz(a)-roz(b)||a.od-b.od);
  const gotowi=()=>ucz().every(g=>g.w.length>mecz.i);
  const komunikat=e=>{const m=String(e?.message||'');console.warn('online:',e?.code||m);if(m==='brak')return'Nie ma takiego pokoju. Sprawdź kod.';if(m==='pelny')return'Ten pokój jest pełny, grają w nim już 4 osoby.';if(m==='zlykod')return'Kod to 4 litery.';if(/permission/i.test((e?.code||'')+m))return'Baza odrzuciła zapis. Daj znać autorowi gry.';
-  return location.hostname.endsWith('github.io')||location.hostname==='localhost'||location.hostname==='127.0.0.1'?'Brak połączenia z serwerem. Sprawdź internet i spróbuj jeszcze raz.':`Tutaj online nie działa. Zagraj na <a href="${ADRES}" target="_blank" rel="noopener">tylkotak7.github.io/studio/lot</a>`};
+  return /(^|\.)tylkotak\.pl$|github\.io$/.test(location.hostname)||location.hostname==='localhost'||location.hostname==='127.0.0.1'?'Brak połączenia z serwerem. Sprawdź internet i spróbuj jeszcze raz.':`Tutaj online nie działa. Zagraj na <a href="${ADRES}" target="_blank" rel="noopener">tylkotak.pl/studio/lot</a>`};
  async function rob(t,f){if(praca)return;const n=$('onick');if(n)ustNick(n.value);if(!imie){blad='Najpierw wpisz swój nick.';html();$('onick')?.focus();return}praca=t;blad='';html();try{await f();runWej=si.pokoj?.run||0}catch(e){blad=komunikat(e)}praca='';odliczK=0;widz='';html()}
  function ustNick(v){imie=SI.nick(v);try{localStorage.setItem('lot-nick',imie)}catch{}}
  async function link(){const k=si.kod,u=ADRES+'?pokoj='+k,t=`Zagraj ze mną w Disc POVlf! Kod pokoju: ${k}`;try{if(navigator.share){await navigator.share({title:'Disc POVlf',text:t,url:u});return}await navigator.clipboard.writeText(`${t}\n${u}`);info('Link skopiowany')}catch(e){if(e?.name!=='AbortError')info(`Podaj kod: ${k}`)}}
@@ -46,7 +46,7 @@ export function stworz(x){ // x: {KOL,NAZWY,PAR,DLUG,wyglad,Z,graj,ekran,st,ek,p
  // --- mecz
  let zaczyna=0;function zacznij(){if(!si.jestHost()||!si.pokoj||Date.now()-zaczyna<3000)return;zaczyna=Date.now();let D=[...x.KOL];if(si.pokoj.ile!==8){while(D.length>3)D.splice(Math.random()*D.length|0,1)}si.pokojUst({st:'gra',run:si.pokoj.run+1,dolki:D}).catch(e=>{blad=komunikat(e);html()});rusz()}
  function rusz(){const P=si.pokoj;if(!P||P.st!=='gra'||P.run<=runWej||mecz&&mecz.run>=P.run||!P.dolki.length)return;if(!x.gotowe())return;runWej=P.run;mecz={run:P.run,dolki:P.dolki,i:0,kto:new Set(si.gracze.map(g=>g.id)),od:0,skon:0,kon:false};nice={};x.duchy.czysc();x.start();document.body.classList.add('mecz');idz()}
- function idz(){mecz.od=0;mecz.skon=0;mecz.tab=false;si.wyslij({run:mecz.run,h:mecz.i,r:0,w:mecz.w||=[],p:mecz.p||0,m:x.DLUG[mecz.dolki[mecz.i]]},true);x.duchy.czysc();rywale();x.graj(mecz.dolki[mecz.i]).then(()=>mecz&&duchy())}
+ function idz(){mecz.od=0;mecz.skon=0;mecz.tab=false;si.wyslij({run:mecz.run,h:mecz.i,r:0,w:mecz.w||=[],p:mecz.p||0,pd:mecz.pd||=[],kb:mecz.kb||=[],b:0,ko:1,m:x.DLUG[mecz.dolki[mecz.i]]},true);x.duchy.czysc();rywale();x.graj(mecz.dolki[mecz.i]).then(()=>mecz&&duchy())}
  function nastepny(){if(!mecz||!x.gotowe()||mecz.i>=mecz.dolki.length-1)return;mecz.i++;idz()}
  const duchy=()=>{if(mecz&&!mecz.tab)x.duchy.lista(ucz().filter(g=>g.id!==si.id),mecz.i,mecz.run)};
  function zmiana(co,e){if(co==='zamkniety'){blad='Pokój został zamknięty.';zwin();return}if(co==='blad'){blad=komunikat(e);html();return}
@@ -57,15 +57,15 @@ export function stworz(x){ // x: {KOL,NAZWY,PAR,DLUG,wyglad,Z,graj,ekran,st,ek,p
  function koniec(){mecz=null;document.body.classList.remove('mecz');x.duchy.czysc();$('ryw').textContent=''}
  const wyjdz=()=>{koniec();odliczK=0;blad='';widz='';oslW='';return si.wyjdz()};
  // --- panel rywali w trakcie gry
- let rywS='';const bylo={};function rywale(){if(!mecz)return;const L=ucz().filter(g=>g.id!==si.id).slice(0,3);const op=g=>g.w.length>mecz.i?`w koszu za ${g.w[mecz.i]}`:g.h>mecz.i||g.run!==mecz.run&&0?'dalej':g.r?`${g.r}. rzut, ${g.m} m`:'przed rzutem';
-  const h=L.map(g=>{const k=g.id+mecz.run+'/'+mecz.i,w=g.w.length>mecz.i,b=w&&bylo[k]===false;bylo[k]=w;return`<div ${sw(g)} class="${b?'blysk':''}"><b>${g.n}</b><em>${liczba(g.p)}</em><span>${op(g)}</span></div>`}).join('')+(L.length?`<button data-nice ${Date.now()-niceT<5000?'disabled':''}>Nice!</button>`:'');if(h!==rywS){rywS=h;$('ryw').innerHTML=h}}
+ let rywS='';const bylo={};function rywale(){if(!mecz)return;const L=ucz().filter(g=>g.id!==si.id).slice(0,3);const op=g=>g.w.length>mecz.i?`w koszu za ${g.w[mecz.i]}${kombo(g.kb[mecz.i])}`:g.h>mecz.i||g.run!==mecz.run&&0?'dalej':g.r?`${g.r}. rzut, ${g.m} m${kombo(g.ko)}`:'przed rzutem';
+  const h=L.map(g=>{const k=g.id+mecz.run+'/'+mecz.i,w=g.w.length>mecz.i,b=w&&bylo[k]===false;bylo[k]=w;return`<div ${sw(g)} class="${b?'blysk':''}"><b>${g.n}</b><em>${liczba(suma(g))}</em><span>${op(g)}</span></div>`}).join('')+(L.length?`<button data-nice ${Date.now()-niceT<5000?'disabled':''}>Nice!</button>`:'');if(h!==rywS){rywS=h;$('ryw').innerHTML=h}}
  $('ryw').addEventListener('click',e=>{if(!e.target.closest('[data-nice]')||Date.now()-niceT<5000||!si.ja)return;niceT=Date.now();si.wyslij({e:(si.ja.e||0)+1});rywale()});
  // --- tabela po dolku
  function tabela(){if(!mecz)return;mecz.tab=true;const L=kolej(),G=gotowi(),ost=mecz.i>=mecz.dolki.length-1,n=mecz.dolki[mecz.i],T=mecz.dolki.length;if(x.ek()!=='mecz')x.ekran('mecz');mecz.od||=Date.now();if(G&&!mecz.skon)mecz.skon=Date.now();
-  const miejsce=g=>1+L.filter(y=>y.p>g.p||y.p===g.p&&roz(y)<roz(g)).length,kon=ost&&G,moje=L.find(g=>g.id===si.id);
+  const miejsce=g=>1+L.filter(y=>suma(y)>suma(g)||suma(y)===suma(g)&&roz(y)<roz(g)).length,kon=ost&&G,moje=L.find(g=>g.id===si.id);
   $('mty').textContent=kon?(L.length<2?'Koniec meczu':miejsce(moje)===1?'Wygrywasz!':`Wygrywa ${L[0].n}`):`${mecz.i+1}. ${x.NAZWY[n]}`;
-  {const mx=Math.max(1,...L.map(g=>g.p));$('mkl').innerHTML=L.map((g,i)=>{const w=g.w[mecz.i];return`<li class="${g.id===si.id?'ja ':''}${i?'':'n1'}" style="--k:${g.k.k};--w:${Math.round(62+38*g.p/mx)}">${dysk(g.k)}<span><b>${g.n}</b><small>${kon?`wynik ${wzgl(roz(g))}`:w?`${w} ${w===1?'rzut':w<5?'rzuty':'rzutów'}`:g.r?`${g.r}. rzut, ${g.m} m`:'przed rzutem'}</small></span><em>${liczba(g.p)}</em></li>`}).join('')}
-  $('mka').innerHTML=T>1?karta(par(),L.map(g=>[g.n,g.w,g.id===si.id?'moja':''])):'';
+  {const mx=Math.max(1,...L.map(suma));$('mkl').innerHTML=L.map((g,i)=>{const w=g.w[mecz.i];return`<li class="${g.id===si.id?'ja ':''}${i?'':'n1'}" style="--k:${g.k.k};--w:${Math.round(62+38*suma(g)/mx)}">${dysk(g.k)}<span><b>${g.n}</b><small>${kon?`wynik ${wzgl(roz(g))}${kombo(Math.max(1,...g.kb))}`:w?`+${liczba(g.pd[mecz.i]||0)} pkt, ${w} ${w===1?'rzut':w<5?'rzuty':'rzutów'}${kombo(g.kb[mecz.i])}`:g.r?`${g.r}. rzut, ${g.m} m${kombo(g.ko)}`:'przed rzutem'}</small></span><em>${liczba(suma(g))}</em></li>`}).join('')}
+  $('mka').innerHTML=T>1?karta(par(),L.map(g=>[g.n,g.w,g.id===si.id?'moja':'',g.pd])):'';
   const cz=L.filter(g=>g.w.length<=mecz.i).map(g=>g.n),dl=Date.now()-mecz.od,odl=Math.max(0,Math.ceil((mecz.skon+7000-Date.now())/1000)),H=si.jestHost();
   $('mst').textContent=kon?(L.length<2?'Reszta wyszła z meczu.':H?'Możesz zacząć rewanż na nowych dołkach.':'Gospodarz może zacząć rewanż.'):!G?`Jeszcze gra: ${cz.join(', ')}`:`Dołek ${mecz.i+2} z ${T}, ${x.NAZWY[mecz.dolki[mecz.i+1]]}, za ${odl} s`;
   const d=$('b-mdal');d.hidden=kon?!H||L.length<2:ost?true:!G&&dl<45e3;d.textContent=kon?'Rewanż':G?'Następny dołek':'Idź dalej bez czekania';
@@ -77,7 +77,7 @@ export function stworz(x){ // x: {KOL,NAZWY,PAR,DLUG,wyglad,Z,graj,ekran,st,ek,p
  setInterval(()=>{if(!si.kod)return;rusz();if(mecz){if(mecz.tab&&x.ek()==='mecz')tabela();else rywale();return}
   const P=si.pokoj;if(P?.otw&&P.st==='czeka'){if(si.gracze.length>1){odliczK||=Date.now()+8000;if(Date.now()>odliczK&&si.jestHost())zacznij()}else odliczK=0}html()},500);
  return{html,si,wyjdz,komunikat,get nick(){return imie},set nick(v){ustNick(v);widz=''},tabela,get trwa(){return!!mecz},get wPokoju(){return!!si.kod},get mecz(){return mecz},LIMIT,
-  poRzucie(N,kosz,m){if(!mecz||mecz.kon)return;const s=x.st();si.wyslij({r:s.rzuty,m:Math.round(m),z:{nr:++nrR,h:mecz.i,run:mecz.run,d:SI.pakuj(N),kosz}})},
-  poDolku(n,p){if(!mecz||(mecz.w||=[]).length>mecz.i)return;/* pominiete dolki nie zdarzaja sie, ale karta musi trzymac kolejnosc */while(mecz.w.length<mecz.i)mecz.w.push(LIMIT);mecz.w.push(Math.min(20,n));mecz.p=(mecz.p||0)+Math.round(p);si.wyslij({w:[...mecz.w],p:mecz.p},true)},
+  poRzucie(N,kosz,m){if(!mecz||mecz.kon)return;const s=x.st(),y=x.styl();si.wyslij({r:s.rzuty,b:Math.round(y.p||0),ko:y.naj||1,m:Math.round(m),z:{nr:++nrR,h:mecz.i,run:mecz.run,d:SI.pakuj(N),kosz}})},
+  poDolku(n,p,naj=1){if(!mecz||(mecz.w||=[]).length>mecz.i)return;/* pominiete dolki nie zdarzaja sie, ale karta musi trzymac kolejnosc */while(mecz.w.length<mecz.i){mecz.w.push(LIMIT);mecz.pd.push(0);mecz.kb.push(1)}mecz.w.push(Math.min(20,n));mecz.pd.push(Math.round(p));mecz.kb.push(naj);mecz.p=(mecz.p||0)+Math.round(p);si.wyslij({w:[...mecz.w],pd:[...mecz.pd],kb:[...mecz.kb],p:mecz.p,b:0,ko:1},true)},
   // wejscie z linku ?pokoj=KOD
   zLinku(){const k=SI.kodOk(new URLSearchParams(location.search).get('pokoj'));if(!k)return;history.replaceState(null,'',location.pathname);x.ekran('online');html();$('okod').value=k;if(imie)rob('Dołączam…',()=>si.dolacz(ja(),k));else{blad='Wpisz nick i dotknij „Dołącz”.';html()}}}}
