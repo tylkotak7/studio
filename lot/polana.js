@@ -174,9 +174,10 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
  }
  const flowers=zawilce(T,S,U,world,cx,gz,length,rand);
  const pines=iglaki(T,S,U,world,cx,gz,length,rand);
+ const bells=naparstnice(T,S,U,world,cx,gz,length,rand);
  return {
   update(R,z,quality){
-   flowers.update(z);pines.update(z);
+   flowers.update(z);pines.update(z);bells.update(z);
    U.gaj.value=1;
    const now=U.time.value,low=quality<.65;
    const center=Math.round((z-9)/4)*4;
@@ -195,7 +196,7 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
    finally{R.setRenderTarget(old);R.setClearColor(c,a)}
   },
   dispose(){
-   flowers.dispose();pines.dispose();U.gaj.value=0;U.tGaj.value=null;
+   flowers.dispose();pines.dispose();bells.dispose();U.gaj.value=0;U.tGaj.value=null;
    shadow.children.forEach(x=>x.dispose());materials.forEach(x=>x.dispose());rt.dispose();
   }
  };
@@ -307,4 +308,62 @@ function iglaki(T,S,U,world,cx,gz,length,rand){
   mesh.userData.moja=!groups.length;groups.push({mesh,start});world.add(mesh);
  }
  return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.start+12+z)<61},dispose(){mat.dispose()}};
+}
+
+// Foxglove spires. Closed buds at the tip, downward facing bells further down.
+function naparstnice(T,S,U,world,cx,gz,length,rand){
+ const xyz=[],rgb=[],idx=[];
+ function vertex(x,y,z,c){xyz.push(x,y,z);rgb.push(...c);return xyz.length/3-1}
+ const green=[.085,.186,.028];
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2,b=a+Math.PI/2;
+  const stem=(t,h)=>vertex(.005*Math.cos(t)+h*.05,h,.005*Math.sin(t),green);
+  const k=stem(a,0);stem(b,0);stem(a,1);stem(b,1);idx.push(k,k+1,k+2,k+2,k+1,k+3);
+ }
+ for(let i=0;i<10;i++){
+  const a=i*2.4,c=Math.cos(a),s=Math.sin(a),h=.08+i*.041,l=.25-.016*i;
+  const k=vertex(h*.05,h,0,green);
+  for(const sign of [-1,1])vertex(c*l*.62-s*.045*sign,h+.105,s*l*.62+c*.045*sign,[.055,.14,.026]);
+  vertex(c*l,h+.09,s*l,[.16,.27,.055]);idx.push(k,k+1,k+3,k,k+3,k+2);
+ }
+ for(let i=0;i<19;i++){
+  const a=i*2.4,h=.46+i*.029,r=.029*(1-i*.035),c=Math.cos(a),s=Math.sin(a);
+  const base=xyz.length/3;
+  for(let j=0;j<3;j++)for(let k=0;k<6;k++){
+   const theta=k*Math.PI/3,w=r*[.19,.86,1][j],d=r*j*1.27;
+   const shade=j===0?[.21,.048,.097]:j===1?[.63,.081,.29]:[.97,.41,.61];
+   vertex(h*.05+c*d-s*w*Math.sin(theta),h+w*Math.cos(theta)-d*d*10,s*d+c*w*Math.sin(theta),shade);
+   if(j){const n=base+j*6+k,m=base+j*6+(k+1)%6;idx.push(n-6,m-6,n,n,m-6,m)}
+  }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const mat=new T.ShaderMaterial({vertexColors:true,uniforms:U,side:T.DoubleSide,
+ vertexShader:S.COMMON+`varying vec3 petals;
+ void main(){
+  vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
+  float t=position.y;
+  vec3 q=p-disc;
+  float gust=max(0.,1.-dot(q,q));
+  p.xz+=t*t*(vec2(.034,.012)*sin(time*2.2+p.z+p.x)+q.xz*gust*.31);
+  vec3 n=normalize(mat3(instanceMatrix)*normal);
+  petals=color*(.30+.24*t+kolSun*sunVis(p)*(.48+1.35*abs(dot(n,sun))))*instanceColor;
+  p=mix(p,instanceMatrix[3].xyz,smoothstep(14.,21.,distance(cam,p)));
+  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+ }`,fragmentShader:'varying vec3 petals;void main(){gl_FragColor=vec4(petals,1.);}'});
+ const groups=[],o=new T.Object3D();
+ for(let b=0;b<length;b+=25){
+  const mesh=new T.InstancedMesh(geo,mat,18);
+  for(let k=0;k<18;k++){
+   const i=Math.floor(k/6),side=(i===1?-1:1)*(b%50===0?1:-1);
+   const y=b+[6,19,17.4][i]+(rand()-.5)*1.65;
+   const x=cx(y)+side*(1.68+rand()*1.08);
+   o.position.set(x,gz(x,y)-.025,-y);o.rotation.set(.16*rand(),rand()*6.28,rand()*.32-.16);
+   o.scale.setScalar(.52+rand()*.45);o.updateMatrix();mesh.setMatrixAt(k,o.matrix);
+   mesh.setColorAt(k,new T.Color(.76+.3*rand(),.8+.35*rand(),.82+.44*rand()));
+  }
+  mesh.userData.moja=!groups.length;groups.push({mesh,b});world.add(mesh);
+ }
+ return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.b+12+z)<34},dispose(){mat.dispose()}};
 }
