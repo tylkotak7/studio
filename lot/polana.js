@@ -1,3 +1,4 @@
+import {skany} from './skany.js';
 // CC0, ambientCG Bark004, Lennart Demes. NormalGL and roughness.
 export function maps(T){
  const load=s=>{
@@ -175,10 +176,11 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
  const flowers=zawilce(T,S,U,world,cx,gz,length,rand);
  const pines=iglaki(T,S,U,world,cx,gz,length,rand);
  const bells=naparstnice(T,S,U,world,cx,gz,length,rand);
+ const scans=skany(T,S,U,world,cx,gz,length,pines,shadow);
  const litter=sciolka(T,S,U,world,cx,gz,length,rand);
  return {
   update(R,z,quality){
-   litter.update(z,quality);flowers.update(z);pines.update(z);bells.update(z);
+   scans.update(z,quality);litter.update(z,quality);flowers.update(z);pines.update(z);bells.update(z);
    U.gaj.value=1;
    const now=U.time.value,low=quality<.65;
    const center=Math.round((z-9)/4)*4;
@@ -197,8 +199,8 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
    finally{R.setRenderTarget(old);R.setClearColor(c,a)}
   },
   dispose(){
-   litter.dispose();flowers.dispose();pines.dispose();bells.dispose();U.gaj.value=0;U.tGaj.value=null;
-   shadow.children.forEach(x=>x.dispose());materials.forEach(x=>x.dispose());rt.dispose();
+   scans.dispose();litter.dispose();flowers.dispose();pines.dispose();bells.dispose();U.gaj.value=0;U.tGaj.value=null;
+   shadow.children.forEach(x=>x.dispose?.());materials.forEach(x=>x.dispose());rt.dispose();
   }
  };
 }
@@ -383,7 +385,7 @@ function iglaki(T,S,U,world,cx,gz,length,rand){
   }
   mesh.userData.moja=!groups.length;groups.push({mesh,start});world.add(mesh);
  }
- return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.start+12+z)<61},dispose(){atlas.dispose();mat.dispose()}};
+ return {geo,mat,update(z){for(const x of groups)x.mesh.visible=Math.abs(x.start+12+z)<61},dispose(){atlas.dispose();mat.dispose()}};
 }
 
 // Foxglove spires. Closed buds at the tip, downward facing bells further down.
