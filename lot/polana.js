@@ -254,48 +254,123 @@ function zawilce(T,S,U,world,cx,gz,length,rand){
  return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.y+z)<26},dispose(){mat.dispose()}};
 }
 
-// Young conifers outside the throwing line. One shared mesh with tiered, split sprays.
-function iglaki(T,S,U,world,cx,gz,length,rand){
- const p=[],colors=[],indices=[];
- const vert=(x,y,z,c)=>{colors.push(...c);p.push(x,y,z);return p.length/3-1};
- for(let i=0;i<7;i++){
-  const a=i*6.283/7,b=(i+1)*6.283/7,c=[.18,.094,.041];
-  indices.push(vert(.033*Math.cos(a),-.08,.033*Math.sin(a),c),
-   vert(.033*Math.cos(b),-.08,.033*Math.sin(b),c),vert(0,2.4,0,c));
+// A twig atlas is drawn once and mipmapped. Each spray has its own woody axis.
+function needles(T,rng){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
+ const ctx=canvas.getContext('2d');
+ function line(x,y,a,b,w,col){
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();
  }
- for(let layer=0;layer<13;layer++)for(let j=0;j<7;j++){
-  const angle=layer*2.39+j*.897+rand()*.28,c=Math.cos(angle),s=Math.sin(angle);
-  const height=.34+layer*.17+rand()*.13,radius=(1-layer*.071)*(.58+rand()*.37);
-  const point=(t,w,lift,tone)=>{
-   const y=height+(.21*layer/12-.29)*t+.24*t*t+lift;
-   const shade=(.27+.73*t)*(.59+.41*layer/12)*tone;
-   return vert(c*t*radius-s*w,y,s*t*radius+c*w,[.075*shade,.147*shade,.036*shade]);
-  };
-  let root=point(0,0,0,.7);
-  for(let k=1;k<=6;k++){
-   const t=k/6,tip=point(t,0,0,1.12);
-   for(const side of [-1,1]){
-    const w=side*(.37-.21*t)*radius*(.64+.53*rand());
-    const edge=point(t+.13,w,.16*rand()-.15,.85+rand()*.35);
-    const fork=point(t+.02,w*.74,.105,.72);
-    indices.push(root,tip,edge,root,tip,fork);
-   }
-   root=tip;
+ function twig(x,y,u,v,size){
+  const n=Math.hypot(u,v),dx=u/n,dy=v/n;
+  line(x,y,x+u,y+v,4*size,'#7c542e');
+  for(let k=0;k<n*.54;k++){
+   const t=k/(n*.54),side=k%2?-1:1;
+   const len=size*(11+rng()*17)*(1-.55*t),offset=side*len*(.35+.68*rng());
+   const xx=x+u*t,yy=y+v*t,lum=.43+.42*rng()+.13*t;
+   line(xx,yy,xx+dx*len-dy*offset,yy+dy*len+dx*offset,1.05+rng()*1.45,
+     'rgb('+Math.floor(lum*(87+35*t))+','+Math.floor(lum*151)+','+Math.floor(lum*67)+')');
   }
  }
+ for(let i=0;i<2;i++){
+  const cx=256+i*512;
+  line(cx,510,cx,48,7,'#78522e');
+  for(let j=0;j<20;j++){
+   const h=460-j*20,side=j%2?1:-1;
+   const w=(.44+.56*h/460)*(132+65*rng());
+   twig(cx,h,side*w,-Math.min(h*.58,55+rng()*83),.86+rng()*.33);
+   if(j%3===0)twig(cx,h,side*w*.44,-Math.min(140,h*.63),.92);
+  }
+  twig(cx,460,0,-411,1.22);
+ }
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
+ return tex;
+}
+function iglaki(T,S,U,world,cx,gz,length,rand){
+ // Preserve the #11 placement sequence independently of the shape generator.
+ for(let k=0;k<13*7*(3+2*3*6);k++)rand();
+ let seed=84613;
+ const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const atlas=needles(T,rng),V=T.Vector3;
+ const p=[],uv=[],colors=[],indices=[];
+ function vert(v,u,t,col){
+  p.push(v.x,v.y,v.z);uv.push(u,t);colors.push(...col);return p.length/3-1;
+ }
+ function stem(a,b,r,s,n=3){
+  const dir=b.clone().sub(a).normalize();
+  const x=new V(1,0,0).cross(dir).normalize(),y=dir.clone().cross(x);
+  for(let j=0;j<=n;j++){
+   const ang=j*6.283185/n,off=x.clone().multiplyScalar(Math.cos(ang)).addScaledVector(y,Math.sin(ang));
+   const shade=.52+.43*rng(),c=[shade*.17,shade*.091,shade*.046];
+   const k=vert(a.clone().addScaledVector(off,r),-1,0,c);
+   vert(b.clone().addScaledVector(off,s),-1,0,c);
+   if(j)indices.push(k-2,k-1,k,k,k-1,k+1);
+  }
+ }
+ function spray(a,b,width,roll,light){
+  const dir=b.clone().sub(a).normalize(),cross=dir.clone().cross(new V(0,1,0)).normalize().applyAxisAngle(dir,roll);
+  const tile=rng()<.5?0:.5;
+  for(let i=0;i<=2;i++){
+   const t=i*.5,v=a.clone().lerp(b,t);v.y-=i===1?.036:0;
+   const shade=light*(.52+.58*t),c=[shade,shade,shade];
+   const k=vert(v.clone().addScaledVector(cross,-width),tile+.001,t,c);
+   vert(v.clone().addScaledVector(cross,width),tile+.499,t,c);
+   if(i)indices.push(k-2,k-1,k,k,k-1,k+1);
+  }
+ }
+ const spine=y=>new V(.037*Math.sin(y*2.7),y,.029*Math.sin(y*4));
+ for(let k=0;k<10;k++)stem(spine(k*.25-.08),spine((k+1)*.25-.08),.043-.0039*k,.040-.0039*k,6);
+ for(let i=0;i<53;i++){
+  const f=i/53,h=.24+f*2.08+rng()*.095,angle=i*2.4+rng()*.67;
+  const dir=new V(Math.cos(angle),0,Math.sin(angle)),side=new V(-dir.z,0,dir.x);
+  const origin=spine(h),len=(.64+.37*rng())*(1-.83*f),bend=(rng()-.5)*.24;
+  const point=t=>{
+   const v=origin.clone().addScaledVector(dir,len*t).addScaledVector(side,bend*t*t);
+   v.y+=len*t*(-.57+.89*f+.43*t);return v;
+  };
+  const middle=point(.49),tip=point(1);
+  stem(origin,middle,len*.019,len*.009);stem(middle,tip,len*.009,.002);
+  if(i<5&&i%2===0)continue;
+  const tone=(.63+.46*f)*(.81+.37*rng());
+  for(let j=0;j<7;j++){
+   const t=.14+j*.11,a=point(t),sign=j%2?1:-1;
+   const size=(.32+.18*rng())*(len+.32)*(1-.46*t);
+   const b=a.clone().addScaledVector(dir,size*.72).addScaledVector(side,sign*size*.82);
+   b.y+=size*(-.67+.78*f+.42*rng());
+   spray(a,b,size*.43,sign*(.39+rng()*.94),tone);
+  }
+  const end=tip.clone().addScaledVector(dir,.12);end.y+=.10;
+  spray(middle,end,.13*len+.046,.17,tone*1.12);
+  spray(middle,end,.10*len+.038,1.36,tone);
+ }
+ for(let i=0;i<5;i++)spray(spine(2.12),new V(.10*Math.cos(i*2.4),2.52,.10*Math.sin(i*2.4)),.074,i*.73,1.08);
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);
- const mat=new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexColors:true,
- vertexShader:S.COMMON+`varying vec3 tint,pointW;
+ const mat=new T.ShaderMaterial({uniforms:{...U,needlesMap:{value:atlas}},side:T.DoubleSide,vertexColors:true,
+ vertexShader:S.COMMON+`varying vec3 tint,pointW;varying vec2 needleUV;
  void main(){
   vec3 w=(instanceMatrix*vec4(position,1.)).xyz;
-  w.x+=sin(time*1.6+w.z*.7+w.y)*.013*position.y;
-  pointW=w;
-  tint=color*(vec3(.34,.38,.37)+kolSun*sunVis(w)*1.75);
+  float sway=sin(time*1.65+w.z*.78+w.y*.72);
+  w.x+=sway*.009*position.y;
+  if(uv.x>=0.)w.y+=.012*uv.y*sin(time*2.1+w.x*3.+w.y);
+  pointW=w;needleUV=uv;
+  float light=sunVis(w);
+  float back=pow(max(0.,dot(normalize(w-cam),sun)),5.);
+  tint=color*(vec3(.30,.39,.39)+kolSun*light*(1.15+.67*back));
   gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
- }`,fragmentShader:S.COMMON+`varying vec3 tint,pointW;
- void main(){gl_FragColor=vec4(fogged(tint,pointW),1.);}`});
+ }`,fragmentShader:S.COMMON+`varying vec3 tint,pointW;varying vec2 needleUV;uniform sampler2D needlesMap;
+ void main(){
+  vec3 c=tint;
+  if(needleUV.x>=0.){
+   vec4 t=texture2D(needlesMap,needleUV);
+   float cutoff=mix(.44,.16,smoothstep(1.,8.,distance(cam,pointW)));
+   if(t.a<cutoff)discard;
+   c*=t.rgb/max(t.a,.28)*vec3(.93,.86,1.07);
+  }
+  gl_FragColor=vec4(fogged(c,pointW),1.);
+ }`});
  const groups=[],o=new T.Object3D();
  for(let start=0;start<length;start+=25){
   const mesh=new T.InstancedMesh(geo,mat,7);
@@ -307,7 +382,7 @@ function iglaki(T,S,U,world,cx,gz,length,rand){
   }
   mesh.userData.moja=!groups.length;groups.push({mesh,start});world.add(mesh);
  }
- return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.start+12+z)<61},dispose(){mat.dispose()}};
+ return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.start+12+z)<61},dispose(){atlas.dispose();mat.dispose()}};
 }
 
 // Foxglove spires. Closed buds at the tip, downward facing bells further down.
