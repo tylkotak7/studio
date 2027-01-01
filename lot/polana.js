@@ -173,9 +173,10 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
   }
  }
  const flowers=zawilce(T,S,U,world,cx,gz,length,rand);
+ const pines=iglaki(T,S,U,world,cx,gz,length,rand);
  return {
   update(R,z,quality){
-   flowers.update(z);
+   flowers.update(z);pines.update(z);
    U.gaj.value=1;
    const now=U.time.value,low=quality<.65;
    const center=Math.round((z-9)/4)*4;
@@ -194,7 +195,7 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
    finally{R.setRenderTarget(old);R.setClearColor(c,a)}
   },
   dispose(){
-   flowers.dispose();U.gaj.value=0;U.tGaj.value=null;
+   flowers.dispose();pines.dispose();U.gaj.value=0;U.tGaj.value=null;
    shadow.children.forEach(x=>x.dispose());materials.forEach(x=>x.dispose());rt.dispose();
   }
  };
@@ -250,4 +251,60 @@ function zawilce(T,S,U,world,cx,gz,length,rand){
   groups.push({mesh,y:y+5});world.add(mesh);
  }
  return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.y+z)<26},dispose(){mat.dispose()}};
+}
+
+// Young conifers outside the throwing line. One shared mesh with tiered, split sprays.
+function iglaki(T,S,U,world,cx,gz,length,rand){
+ const p=[],colors=[],indices=[];
+ const vert=(x,y,z,c)=>{colors.push(...c);p.push(x,y,z);return p.length/3-1};
+ for(let i=0;i<7;i++){
+  const a=i*6.283/7,b=(i+1)*6.283/7,c=[.18,.094,.041];
+  indices.push(vert(.033*Math.cos(a),-.08,.033*Math.sin(a),c),
+   vert(.033*Math.cos(b),-.08,.033*Math.sin(b),c),vert(0,2.4,0,c));
+ }
+ for(let layer=0;layer<13;layer++)for(let j=0;j<7;j++){
+  const angle=layer*2.39+j*.897+rand()*.28,c=Math.cos(angle),s=Math.sin(angle);
+  const height=.34+layer*.17+rand()*.13,radius=(1-layer*.071)*(.58+rand()*.37);
+  const point=(t,w,lift,tone)=>{
+   const y=height+(.21*layer/12-.29)*t+.24*t*t+lift;
+   const shade=(.27+.73*t)*(.59+.41*layer/12)*tone;
+   return vert(c*t*radius-s*w,y,s*t*radius+c*w,[.075*shade,.147*shade,.036*shade]);
+  };
+  let root=point(0,0,0,.7);
+  for(let k=1;k<=6;k++){
+   const t=k/6,tip=point(t,0,0,1.12);
+   for(const side of [-1,1]){
+    const w=side*(.37-.21*t)*radius*(.64+.53*rand());
+    const edge=point(t+.13,w,.16*rand()-.15,.85+rand()*.35);
+    const fork=point(t+.02,w*.74,.105,.72);
+    indices.push(root,tip,edge,root,tip,fork);
+   }
+   root=tip;
+  }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);
+ const mat=new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexColors:true,
+ vertexShader:S.COMMON+`varying vec3 tint,pointW;
+ void main(){
+  vec3 w=(instanceMatrix*vec4(position,1.)).xyz;
+  w.x+=sin(time*1.6+w.z*.7+w.y)*.013*position.y;
+  pointW=w;
+  tint=color*(vec3(.34,.38,.37)+kolSun*sunVis(w)*1.75);
+  gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
+ }`,fragmentShader:S.COMMON+`varying vec3 tint,pointW;
+ void main(){gl_FragColor=vec4(fogged(tint,pointW),1.);}`});
+ const groups=[],o=new T.Object3D();
+ for(let start=0;start<length;start+=25){
+  const mesh=new T.InstancedMesh(geo,mat,7);
+  for(let i=0;i<7;i++){
+   const y=start+[3,5,12,17,19,21,24][i]+rand()*1.5;
+   const x=cx(y)+(i<3?-1:1)*(3.45+rand()*2.9);
+   o.position.set(x,gz(x,y),-y);o.rotation.set(0,rand()*6.28,rand()*.12-.06);
+   o.scale.setScalar(.43+rand()*.74);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);
+  }
+  mesh.userData.moja=!groups.length;groups.push({mesh,start});world.add(mesh);
+ }
+ return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.start+12+z)<61},dispose(){mat.dispose()}};
 }
