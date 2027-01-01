@@ -3,7 +3,15 @@ const unpack=s=>new Uint16Array(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buff
 const positions=s=>Float32Array.from(unpack(s),n=>n/3000-8);
 
 // The first Polana tree. Coordinates are local to variant 3, not world space.
-export function korona18(T,S,U,atlas,old){
+export async function listki18(T){
+ const {color,surface}=await import('./nerwy18.js');
+ const load=s=>new T.TextureLoader().loadAsync('data:image/webp;base64,'+s);
+ const [base,detail]=await Promise.all([load(color),load(surface)]);
+ base.colorSpace=T.SRGBColorSpace;
+ base.anisotropy=detail.anisotropy=2;
+ return {atlas:{value:base},veins:{value:detail}};
+}
+export function korona18(T,S,U,{atlas,veins},old){
  const V=T.Vector3;
  const wood=new T.BufferGeometry();
  wood.setAttribute('position',new T.BufferAttribute(positions(packed[0]),3));
@@ -23,12 +31,14 @@ export function korona18(T,S,U,atlas,old){
    const side=new V(-Math.sin(angle),0,Math.cos(angle)).applyAxisAngle(along,rnd()*1.7-.85);
    const up=side.clone().cross(along).normalize();
    const len=.116+rnd()*.103,width=len*(.36+rnd()*.12),index=xyz.length/3,phase=rnd();
-   const tile=rnd()<.64?0:.5;
+   const chance=rnd(),tile=chance<.44?0:chance<.85?1:chance<.978?2:3;
+   const cellX=(tile%2)*.5,cellY=tile<2?.5:0;
+   const petiole=[.081,-.048,.053,-.035][tile];
    // Fold along the midrib, then curl the tip away from the stem.
    for(const v of [0,.49,1])for(const u of [-1,0,1]){
-    const p=base.clone().addScaledVector(along,len*v).addScaledVector(side,u*width)
+    const p=base.clone().addScaledVector(along,len*v).addScaledVector(side,(u-2*petiole*(1-v))*width)
      .addScaledVector(up,len*(Math.abs(u)*.10*v-.19*v*v));
-    xyz.push(p.x,p.y,p.z);uv.push(tile+.25+.245*u,.505+.49*v);
+    xyz.push(p.x,p.y,p.z);uv.push(cellX+.25+.248*u,cellY+.009+.486*v);
     flex.push(v,phase);
    }
    for(const n of [0,1,3,4]){
@@ -51,7 +61,7 @@ export function korona18(T,S,U,atlas,old){
  upper.setIndex(keep);
  function material(leaf){
   return new T.ShaderMaterial({side:T.DoubleSide,alphaToCoverage:leaf,
-   uniforms:{...U,atlas},defines:leaf?{SPRING_LEAF:1}:{},
+   uniforms:{...U,atlas,veins},defines:leaf?{SPRING_LEAF:1}:{},
    vertexShader:S.COMMON+`
     varying vec3 pointW,N;varying vec2 st;varying float shade,tone;
     #ifdef SPRING_LEAF
@@ -76,19 +86,33 @@ export function korona18(T,S,U,atlas,old){
      gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
     }`,
    fragmentShader:S.COMMON+`
-    uniform sampler2D atlas;varying vec3 pointW,N;varying vec2 st;varying float shade,tone;
+    uniform sampler2D atlas,veins;varying vec3 pointW,N;varying vec2 st;varying float shade,tone;
     void main(){
      vec3 n=normalize(N);
      #ifdef SPRING_LEAF
       vec4 tex=texture2D(atlas,st);
-      float alpha=clamp((tex.a-.29)/max(fwidth(tex.a),.045)+.5,0.,1.);
+      vec3 detail=texture2D(veins,st).rgb;
+      vec3 dx=dFdx(pointW),dy=dFdy(pointW);
+      vec2 ux=dFdx(st),uy=dFdy(st);
+      float alpha=clamp((tex.a-.35)/max(fwidth(tex.a),.045)+.5,0.,1.);
       if(alpha<.04)discard;
-      vec3 viewDir=normalize(pointW-cam);
-      float back=pow(max(0.,dot(viewDir,sun)),4.);
-      float through=abs(dot(n,sun));
-      vec3 base=tex.rgb*mix(vec3(.69,.78,.52),vec3(1.24,1.05,.72),tone);
-      vec3 c=base*(vec3(.31,.43,.31)+kolSun*shade*(.48+through*1.52+back*3.3));
-      c+=base*back*vec3(.59,.53,.12);
+      // Surface normal and roughness from the same leaf as the color mask.
+      vec3 T=dy*ux.y-dx*uy.y,B=dx*uy.x-dy*ux.x;
+      float parity=sign(ux.y*uy.x-ux.x*uy.y);
+      vec2 slope=detail.rg*2.-1.;
+      vec3 relief=(T*slope.x+B*slope.y)*parity;
+      n=normalize(n+relief*(.86*inversesqrt(max(1.e-18,max(dot(T,T),dot(B,B))))));
+      vec3 V=normalize(cam-pointW);
+      if(dot(n,V)<0.)n=-n;
+      float facing=dot(n,sun),back=pow(max(0.,dot(-V,sun)),3.);
+      float thin=clamp(.85+.5*(tex.g-tex.r)-.42*length(slope),.36,1.);
+      vec3 base=tex.rgb*mix(vec3(.54,.65,.59),vec3(1.02,1.08,.82),tone);
+      vec3 c=base*(vec3(.29,.40,.34)+kolSun*shade*(.31+max(facing,0.)*1.65));
+      // Diffuse transmission on the underside and a narrow waxy highlight.
+      float tr=(.23+max(-facing,0.)+1.65*back)*(1.-smoothstep(-.05,.48,facing));
+      c+=pow(base,vec3(.76))*vec3(1.03,1.08,.42)*thin*tr*(.13+.92*shade);
+      float glint=pow(max(0.,dot(reflect(-sun,n),V)),mix(55.,14.,detail.b));
+      c+=kolSun*shade*glint*(.16-.11*detail.b)*max(0.,facing);
      #else
       float alpha=1.;
       vec3 c=vec3(.106,.052,.022)*(.36+kolSun*shade*(.42+2.55*max(0.,dot(n,sun))));
