@@ -238,7 +238,16 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
  }
  vec3 n=bump(normalize(wn),wp,(relief*.013-.026*rut)*(1.-smoothstep(2.,11.,d)));
  float sv=sunVis(wp);vec3 l=light(p);float nl=max(dot(n,sun),0.);
- vec3 c=t*(vec3(.18,.20,.16)+l*.40)+t*kolSun*sv*(nl*5.2+.35);vec2 bk=p-kosz;float bd=dot(bk,bk);c*=1.-.55*exp(-bd/.012)-.30*exp(-bd/.16);vec2 q=p-disc.xz;float h=disc.y-wp.y;c*=1.-.38*exp(-dot(q,q)/(.02+.03*h*h))/(1.+h);
+ vec3 c=t*(vec3(.18,.20,.16)+l*.40)+t*kolSun*sv*(nl*5.2+.35);vec2 bk=p-kosz;float bd=dot(bk,bk);c*=1.-.55*exp(-bd/.012)-.30*exp(-bd/.16);vec2 q=p-disc.xz;float h=disc.y-wp.y;if(gaj>.5){
+  // Project along the sun. Keep a softer occlusion lobe under the disc.
+  float ht=max(h,0.);
+  vec2 projectedDisc=q+sun.xz*ht/max(sun.y,.22);
+  float pen=.016+ht*.023;
+  float contact=exp(-dot(q,q)/(.013+.052*ht*ht))/(1.+ht*4.);
+  float direct=exp(-dot(projectedDisc,projectedDisc)/pen)*sv*(1.-smoothstep(.15,2.4,ht));
+  c*=1.-(.49*contact+.42*direct)*smoothstep(-.08,.0,h);
+  c+=t*vec3(.11,.092,.043)*(1.-sv)*(.4+.6*moss);
+ }else c*=1.-.38*exp(-dot(q,q)/(.02+.03*h*h))/(1.+max(h,0.));
  if(gaj>.5){
   float sheen=pow(max(0.,dot(reflect(-sun,n),normalize(cam-wp))),15.);
   c+=kolSun*sv*sheen*(.016+.09*moss)*smoothstep(.03,.24,damp);
@@ -390,24 +399,57 @@ const Q=`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 export const bright={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0);for(int i=0;i<2;i++)for(int j=0;j<2;j++)c+=min(texture2D(t,u+(vec2(i,j)-.5)*px*2.).rgb,vec3(5.));c*=.25;if(zle(c))c=vec3(0.);gl_FragColor=vec4(c*smoothstep(.75,1.5,dot(c,vec3(.3,.5,.2))),1.);}`};
 export const down={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0);for(int i=0;i<2;i++)for(int j=0;j<2;j++)c+=min(texture2D(t,u+(vec2(i,j)-.5)*px*2.).rgb,vec3(4.));if(zle(c))c=vec3(0.);gl_FragColor=vec4(c*.25,1.);}`};
 // promienie w powietrzu: marsz od oka w glab sceny, w kazdym punkcie pytanie, czy dochodzi slonce
-export const promienie={vert:Q,frag:COMMON+`varying vec2 u;uniform sampler2D tD;uniform mat4 ipv;uniform float kroki,klatka;void main(){float z=texture2D(tD,u).r;vec4 h=ipv*vec4(u*2.-1.,z*2.-1.,1.);vec3 p=h.xyz/h.w;vec3 v=p-cam;float d=length(v);v/=d;float m=min(d,42.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+klatka*5.588,vec2(.06711056,.00583715))));float s=max(dot(v,sun),0.);float ph=.10+.55*pow(s,3.)+1.5*pow(s,14.);float a=0.;
+export const promienie={vert:Q,frag:COMMON+`varying vec2 u;uniform sampler2D tD;uniform mat4 ipv;uniform float kroki,klatka;void main(){float z=texture2D(tD,u).r;vec4 h=ipv*vec4(u*2.-1.,z*2.-1.,1.);vec3 p=h.xyz/h.w;vec3 v=p-cam;float d=length(v);v/=d;float m=min(d,42.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+klatka*5.588,vec2(.06711056,.00583715))));float s=max(dot(v,sun),0.);float ph=.10+.55*pow(s,3.)+1.5*pow(s,14.);float mist=0.;float a=0.;
  for(int i=0;i<20;i++){if(float(i)>=kroki)break;float t=(float(i)+j)/kroki;t*=t;float dt=2.*sqrt(max(t,.0001))/kroki*m;vec3 q=cam+v*t*m;float y=q.y-g0(q.xz);float beam=sunVis(q);
  if(gaj>.5){
   // Separate shafts of light from the cool air between them.
   float sunlit=smoothstep(.22,.94,beam);
-  beam*=.62+.96*sunlit;
+  // World-space pockets drift slowly across the trail.
+  float bank=.5+.25*sin(q.x*.62+q.z*.29+time*.09)+.25*sin(q.z*.55-q.x*.27-time*.057);
+  float low=smoothstep(.22,.91,bank)*(1.-smoothstep(.12,2.85,y));
+  mist+=low*dt*exp(-t*m*.052);
+  beam*=.34+sunlit*(1.68+1.52*low);
   beam+=.14*sunlit*(1.-smoothstep(.05,1.3,y));
  }
  a+=beam*dt*(.35+.65*exp(-max(y,0.)*.22))*exp(-t*m*.018);}
- gl_FragColor=vec4((noc>.5?vec3(.16,.26,.46)*.55:kolSun)*a*ph*(1.-.16*gaj)*(zima>.5?.0030:jez.w>0.?.0075:.014),1.);}`};
+ vec3 haze=vec3(.36,.50,.63)*(1.-exp(-mist*.038));
+ gl_FragColor=vec4(haze+(noc>.5?vec3(.16,.26,.46)*.55:kolSun*mix(vec3(1.),vec3(1.24,1.02,.77),gaj))*a*ph*(1.-.16*gaj)*(zima>.5?.0030:jez.w>0.?.0075:.014),1.);}`};
 export const rays={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t,tD;uniform vec2 sp;uniform float len;void main(){vec2 d=(sp-u)*len/12.;vec3 c=vec3(0);float w=1.,sw=0.;vec2 p=u;for(int i=0;i<12;i++){float sk=step(.99999,texture2D(tD,p).r);vec3 k=min(texture2D(t,p).rgb,vec3(3.));if(zle(k))k=vec3(0.);c+=k*sk*smoothstep(.45,1.2,dot(k,vec3(.4,.4,.2)))*w;sw+=w;w*=.92;p+=d;}gl_FragColor=vec4(c/sw,1.);}`};
 export const blur={vert:Q,frag:`varying vec2 u;uniform sampler2D t;uniform vec2 dir;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+dir*1.38).rgb+texture2D(t,u-dir*1.38).rgb)*.316;c+=(texture2D(t,u+dir*3.23).rgb+texture2D(t,u-dir*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}`};
-export const final={vert:Q,frag:`uniform float eye;bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t,tB,tR,tV,tS,tD;uniform vec2 ctr,nf;uniform float mb,time,asp,ray,foc,dof,jes,moc,spok;uniform vec2 px;uniform vec3 zas;uniform vec4 sm4[4];
+export const final={vert:Q,frag:`uniform float eye,gaj,quality;bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t,tB,tR,tV,tS,tD;uniform vec2 ctr,nf;uniform float mb,time,asp,ray,foc,dof,jes,moc,spok;uniform vec2 px;uniform vec3 zas;uniform vec4 sm4[4];
 float hh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn2(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(hh2(i),hh2(i+vec2(1.,0.)),q.x),mix(hh2(i+vec2(0.,1.)),hh2(i+1.),q.x),q.y);}
 vec3 agx(vec3 c){c=mat3(.842479062,.0423282423,.0423756549,.0784336,.878468636,.0784336,.0792237451,.0791661275,.879142974)*c;c=clamp((log2(max(c,1e-6))+12.47393)/16.5,0.,1.);vec3 x=c*c,y=x*x;c=15.5*y*x-40.14*y*c+31.96*y-6.868*x*c+.4298*x+.1191*c-.00232;return mat3(1.196879005,-.0528968518,-.0529716355,-.0980208811,1.15190313,-.0980434501,-.0990297441,-.0989611768,1.15107367)*c;}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+// Paired depth differences cancel the slope of a flat surface.
+// Reject distant silhouettes to avoid dark outlines on the sky.
+float horizon(vec2 offset,float depth,float radius){
+ float raw=texture2D(tD,u+offset).r;
+ float delta=depth-nf.x*nf.y/(nf.y-raw*(nf.y-nf.x));
+ float x=delta/radius;
+ return clamp(x,-1.,1.)*(1.-smoothstep(1.,3.,abs(x)));
+}
+float pairAO(vec2 offset,float depth,float radius){
+ return max(0.,horizon(offset,depth,radius)+horizon(-offset,depth,radius)-.075);
+}
 void main(){vec2 d=u-ctr;float r=length(d*vec2(asp,1.));float z=texture2D(tD,u).r;float D=nf.x*nf.y/(nf.y-z*(nf.y-nf.x));float k=mb*smoothstep(.19,.81,r)*smoothstep(.17,.5,D);vec3 c=vec3(0);float j=h(u*917.+fract(time));if(k<.0015){c=texture2D(t,u).rgb;vec3 o=texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb;c=max(c+clamp((c-o*.25)*.55,-.18,.18),0.);}else{for(int i=0;i<7;i++)c+=min(texture2D(t,u-d*k*(float(i)+j-.5)/7.).rgb,vec3(6.));c/=7.;}
  float co=max(smoothstep(foc*4.5,foc*20.,D)*.80*spok,(1.-smoothstep(foc*.14,foc*.62,D))*mix(.12,.95,smoothstep(.06,.32,spok)))*dof;c=mix(c,texture2D(tS,u).rgb,co);
+ if(gaj>.5&&D>.24&&D<22.){
+  float radius=clamp(.036*D,.048,.29);
+  vec2 scale=vec2(1./asp,1.)*min(.032,radius*.48/D);
+  float ao=pairAO(scale*vec2(.81,.23),D,radius)+pairAO(scale*vec2(-.23,.81),D,radius);
+  float gain=.32;
+  if(quality>.68){
+   ao+=pairAO(scale*vec2(.21,.39),D,radius*.5)+pairAO(scale*vec2(-.39,.21),D,radius*.5);
+   gain=.20;
+  }
+  float nearWeight=smoothstep(.24,.62,D)*(1.-smoothstep(9.,22.,D));
+  float occ=min(.54,gain*ao)*nearWeight;
+  // Screen-space indirect light from the blurred surroundings.
+  vec3 bleed=min(texture2D(tS,u).rgb,vec3(.9));
+  float shade=1.-smoothstep(.06,.68,dot(c,vec3(.24,.67,.09)));
+  c+=sqrt(max(c,vec3(0.)))*bleed*vec3(.39,.32,.18)*shade*nearWeight;
+  c*=1.-occ;
+ }
  c+=texture2D(tV,u).rgb+texture2D(tB,u).rgb*.16+texture2D(tR,u).rgb*vec3(1.,.78,.46)*ray;c+=vec3(1.,.55,.12)*moc*pow(r,3.)*.35;
  if(zle(c)){c=texture2D(tS,u).rgb;}
  // Miększe światła, chłodniejszy półcień, zachowanie czerwieni dysku.
