@@ -102,6 +102,10 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
   #ifdef LEAF
    float wave=sin(time*2.7+p.x*2.+p.z*1.8)+.36*sin(6.*time+p.y*14.);
    p.xy+=vec2(.036,.024)*wave*uv.y*smoothstep(.35,2.,p.y);
+   vec3 delta=p.xyz-disc;
+   float wake=max(0.,1.-dot(delta,delta)*1.32)*uv.y;
+   p.xz+=delta.xz*wake*.28;
+   p.y+=wake*(.052+wave*.018);
   #endif
   wp=p.xyz;st=uv;al=instanceColor;N=normalize(mat3(instanceMatrix)*normal);
   #ifdef DEPTH
@@ -129,6 +133,8 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
    float vein2=pow(max(0.,cos((st.y-abs(st.x)*.11)*49.)),16.);
    color+=al*kolSun*(.18+s*1.8)*abs(dot(n,sun))*(.5+pow(max(0.,dot(-v,sun)),4.));
    color*=clamp(bladeTex.g*4.,.23,1.56)*(.35+.62*st.y+vein*.19+vein2*.06);
+   float back=pow(max(0.,dot(-v,sun)),6.);
+   color+=al*vec3(1.6,1.12,.34)*s*back*bladeTex.g*(1.-vein*.78);
    color*=mix(.60,1.,smoothstep(.0,.32,wp.y-gz(wp.xz)));
   #else
    color*=.86+.22*fract(sin(dot(floor(wp*110.),vec3(3.1,8.7,1.2)))*245.7);
@@ -140,7 +146,7 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
  U.tGaj.value=rt.texture;
  for(const [g,list] of [[geo,leaves],[new T.CylinderGeometry(.56,1,1,6),wood],[new T.IcosahedronGeometry(1,1),stones]]){
   const make=depth=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(g===geo?{LEAF:1}:{}),...(depth?{DEPTH:1}:{})},
-   uniforms:{bladeMap:{value:bladeMap},...(depth?{time:U.time,sun:U.sun,gajZ:U.gajZ}:U)},vertexShader:(depth?'uniform float time,gajZ;uniform vec3 sun;':S.COMMON)+vtx,
+   uniforms:{bladeMap:{value:bladeMap},...(depth?{time:U.time,sun:U.sun,gajZ:U.gajZ,disc:U.disc}:U)},vertexShader:(depth?'uniform float time,gajZ;uniform vec3 sun,disc;':S.COMMON)+vtx,
    fragmentShader:depth?`varying vec2 st;
     ${cut}
     void main(){
@@ -166,8 +172,10 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
   sections.push({mesh,cast,center:-8*key-4,foliage:g===geo,count:items.length});
   }
  }
+ const flowers=zawilce(T,S,U,world,cx,gz,length,rand);
  return {
   update(R,z,quality){
+   flowers.update(z);
    U.gaj.value=1;
    const now=U.time.value,low=quality<.65;
    const center=Math.round((z-9)/4)*4;
@@ -186,8 +194,60 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
    finally{R.setRenderTarget(old);R.setClearColor(c,a)}
   },
   dispose(){
-   U.gaj.value=0;U.tGaj.value=null;
+   flowers.dispose();U.gaj.value=0;U.tGaj.value=null;
    shadow.children.forEach(x=>x.dispose());materials.forEach(x=>x.dispose());rt.dispose();
   }
  };
+}
+
+// One shared flower mesh. Its curved stem, petals and pollen move together.
+function zawilce(T,S,U,world,cx,gz,length,rand){
+ const p=[],col=[],idx=[];
+ function fan(points,color){
+  const n=p.length/3;
+  for(const point of points){p.push(...point);col.push(...color)}
+  for(let i=2;i<points.length;i++)idx.push(n,n+i-1,n+i);
+ }
+ for(let j=0;j<3;j++){
+  const t=j*2.0944,a=Math.cos(t)*.002,b=Math.sin(t)*.002;
+  fan([[-a,0,-b],[a,0,b],[.026+a,.255,b],[.026-a,.255,-b]],[.09,.21,.023]);
+  fan([[.015,.145,0],[.03+25*a,.185,25*b],[.016+36*a,.16,36*b],[.012+18*a,.15,18*b]],[.095,.26,.04]);
+ }
+ for(let j=0;j<6;j++){
+  const t=j*Math.PI/3,c=Math.cos(t),s=Math.sin(t);
+  const point=(r,w,h)=>[.026+r*c-w*s,.255+h+.28*r*c,r*s+w*c];
+  fan([point(0,0,0),point(.018,-.010,.003),point(.029,-.006,.010),point(.031,.005,.012),point(.018,.010,.004)],[.91,.86,.75]);
+  fan([point(0,0,.012),point(.007,-.004,.003),point(.007,.004,.003)],[1,.54,.026]);
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(idx);
+ const mat=new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexColors:true,
+ vertexShader:S.COMMON+`varying vec3 tint;
+ void main(){
+  vec3 w=(instanceMatrix*vec4(position,1.)).xyz;
+  float t=position.y*3.9;
+  float distanceFade=1.-smoothstep(10.,19.,distance(w,cam));
+  w=mix(instanceMatrix[3].xyz,w,distanceFade);
+  w.x+=t*t*.016*sin(time*2.7+w.z*2.+w.x);
+  float lit=sunVis(w);
+  tint=color*(vec3(.31,.38,.43)+kolSun*lit*1.6)*(.54+.46*t);
+  gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
+ }`,fragmentShader:'varying vec3 tint;void main(){gl_FragColor=vec4(tint,1.);}'});
+ const o=new T.Object3D(),groups=[];
+ for(let y=3;y<length-3;y+=12){
+  const matrices=[];
+  for(let i=0;i<5;i++){
+   const b=y+rand()*10,x=cx(b)+(rand()<.5?-1:1)*(1.55+rand()*2.2);
+   for(let j=0;j<13;j++){
+    const a=x+(rand()-.5)*.84,z=b+(rand()-.5)*1.25;
+    o.position.set(a,gz(a,z)-.009,-z);o.rotation.set(rand()*.45,rand()*6.28,rand()*.65-.32);
+    o.scale.setScalar(.78+rand()*.62);o.updateMatrix();matrices.push(o.matrix.clone());
+   }
+  }
+  const mesh=new T.InstancedMesh(geo,mat,matrices.length);
+  matrices.forEach((v,i)=>mesh.setMatrixAt(i,v));mesh.userData.moja=!groups.length;
+  groups.push({mesh,y:y+5});world.add(mesh);
+ }
+ return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.y+z)<26},dispose(){mat.dispose()}};
 }
