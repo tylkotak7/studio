@@ -404,15 +404,18 @@ export const promienie={vert:Q,frag:COMMON+`varying vec2 u;uniform sampler2D tD;
  if(gaj>.5){
   // Separate shafts of light from the cool air between them.
   float sunlit=smoothstep(.22,.94,beam);
-  // World-space pockets drift slowly across the trail.
+  // Keep haze off the fairway. Lower ground holds deeper pockets.
   float bank=.5+.25*sin(q.x*.62+q.z*.29+time*.09)+.25*sin(q.z*.55-q.x*.27-time*.057);
-  float low=smoothstep(.22,.91,bank)*(1.-smoothstep(.12,2.85,y));
+  float edge=smoothstep(1.45,3.8,abs(q.x-cxf(-q.z)));
+  float hollow=1.-smoothstep(-.28,.19,q.y-y);
+  float low=edge*smoothstep(.26,.86,bank)*(1.-smoothstep(.045,.42+.61*hollow,y));
+  low*=.28+.72*hollow;
   mist+=low*dt*exp(-t*m*.052);
-  beam*=.34+sunlit*(1.68+1.52*low);
-  beam+=.14*sunlit*(1.-smoothstep(.05,1.3,y));
+  beam*=.19+sunlit*sunlit*(2.18+.86*low);
+  beam+=.08*sunlit*(1.-smoothstep(.05,1.3,y));
  }
  a+=beam*dt*(.35+.65*exp(-max(y,0.)*.22))*exp(-t*m*.018);}
- vec3 haze=vec3(.36,.50,.63)*(1.-exp(-mist*.038));
+ vec3 haze=vec3(.44,.49,.46)*(1.-exp(-mist*.0133));
  gl_FragColor=vec4(haze+(noc>.5?vec3(.16,.26,.46)*.55:kolSun*mix(vec3(1.),vec3(1.24,1.02,.77),gaj))*a*ph*(1.-.16*gaj)*(zima>.5?.0030:jez.w>0.?.0075:.014),1.);}`};
 export const rays={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t,tD;uniform vec2 sp;uniform float len;void main(){vec2 d=(sp-u)*len/12.;vec3 c=vec3(0);float w=1.,sw=0.;vec2 p=u;for(int i=0;i<12;i++){float sk=step(.99999,texture2D(tD,p).r);vec3 k=min(texture2D(t,p).rgb,vec3(3.));if(zle(k))k=vec3(0.);c+=k*sk*smoothstep(.45,1.2,dot(k,vec3(.4,.4,.2)))*w;sw+=w;w*=.92;p+=d;}gl_FragColor=vec4(c/sw,1.);}`};
 export const blur={vert:Q,frag:`varying vec2 u;uniform sampler2D t;uniform vec2 dir;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+dir*1.38).rgb+texture2D(t,u-dir*1.38).rgb)*.316;c+=(texture2D(t,u+dir*3.23).rgb+texture2D(t,u-dir*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}`};
@@ -449,6 +452,7 @@ void main(){vec2 d=u-ctr;float r=length(d*vec2(asp,1.));float z=texture2D(tD,u).
   float shade=1.-smoothstep(.06,.68,dot(c,vec3(.24,.67,.09)));
   c+=sqrt(max(c,vec3(0.)))*bleed*vec3(.39,.32,.18)*shade*nearWeight;
   c*=1.-occ;
+  c*=mix(vec3(1.),vec3(.94,1.015,.91),nearWeight*shade);
  }
  c+=texture2D(tV,u).rgb+texture2D(tB,u).rgb*.16+texture2D(tR,u).rgb*vec3(1.,.78,.46)*ray;c+=vec3(1.,.55,.12)*moc*pow(r,3.)*.35;
  if(zle(c)){c=texture2D(tS,u).rgb;}
