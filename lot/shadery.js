@@ -202,7 +202,7 @@ export function gleba(T){
  return tex;
 }
 export const ground={vert:COMMON+V+`void main(){vec3 p=position;p.z=p.z*pat+floor(cam.z/2.)*2.;p.x+=floor(cam.x/2.)*2.;p.y=gz(p.xz);wp=p;vec2 e=vec2(.15,0.);wn=normalize(vec3(gz(p.xz-e.xy)-gz(p.xz+e.xy),.3,gz(p.xz-e.yx)-gz(p.xz+e.yx)));vuv=p.xz;rnd=0.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-frag:COMMON+BUMP+V+`uniform sampler2D tSoil,tMoss,tEarth;uniform vec2 kosz;
+frag:COMMON+BUMP+V+`uniform sampler2D tSoil,tMoss,tEarth,tOpad;uniform vec2 kosz;
 float slady(vec2 p){float y=-p.y,x=p.x-cxf(y),s=0.;for(int k=0;k<2;k++){float yy=y/.78+float(k)*.5,id=floor(yy);vec2 q=vec2(x-(k==0?.15:-.13)-(zh(vec2(id,float(k)))-.5)*.10,(fract(yy)-.5)*.78);q.x+=q.y*.12;s=max(s,smoothstep(1.,.55,length(q*vec2(8.2,3.6)+vec2(.25*sin(q.y*9.),0.))));}return s*smoothstep(3.,6.,y)*smoothstep(9.,7.,y)+s*smoothstep(110.,114.,y);}
 float rowek(vec2 p){vec2 d=bruz.zw-bruz.xy;float t=clamp(dot(p-bruz.xy,d)/max(dot(d,d),1e-4),0.,1.);float r=length(p-bruz.xy-d*t)+(zn(p*14.)-.5)*.05;float w=brs.x*(.75+.55*t);return brs.y*(smoothstep(w,w*.35,r)-.45*smoothstep(w*.55,0.,abs(r-w*1.25)));}
 float hsn(vec2 p){return zf(p*.55)*.16+zf(p*vec2(1.6,2.9)+11.)*.045+zn(p*11.)*.007-.050*slady(p)-.10*rowek(p);}
@@ -221,6 +221,11 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
  vec3 dust=(earth*.76+fine*.24)*(.72+.47*trail+.21*patchy);
  // Na ścieżce liście dominują, gleba prześwituje w małych lukach.
  float litter=mix(leaves*.86,.74+.26*smoothstep(.22,.51,patchy),trail);
+ if(gaj>.5){
+  vec3 autumn=texture2D(tOpad,rot/2.42).rgb;
+  vec3 leaf=pow(autumn,vec3(2.05))*vec3(1.09,1.13,1.08);
+  a=mix(a,leaf,.25+.56*smoothstep(.28,.65,patchy));
+ }
  vec3 t=mix(dust,a,litter);
  float grit=dot(fine,vec3(.35,.52,.13));
  t*=mix(1.,.79+1.86*grit,1.-smoothstep(1.8,6.,d));
