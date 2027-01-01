@@ -256,6 +256,10 @@ export const grass={vert:COMMON+`attribute vec4 seed;uniform vec2 patchS;uniform
  col+=kolSun*tip*rim*(ear?1.75:.69);
  if(gaj>.5){
   col*=mix(vec3(.62,.81,.84),vec3(1.13,1.04,.94),smoothstep(.0,.9,t));
+  // Dew glints only on nearby, sunlit tips.
+  float dew=fract(seed.z*51.7+seed.w*27.3);
+  float reflection=max(0.,dot(sn,normalize(sun-v+vec3(.0001))));
+  col+=vec3(2.4,2.1,1.6)*sv*pow(reflection,48.)*smoothstep(.72,1.,t)*smoothstep(.84,.99,dew)*(1.-smoothstep(2.,8.,d));
   col+=vec3(.48,.38,.13)*rim*t*t*(.24+.76*variety);
  }
  col*=mix(vec3(.68,.89,.95),vec3(1.,1.,.94),variety);
@@ -362,7 +366,14 @@ export const bright={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.
 export const down={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0);for(int i=0;i<2;i++)for(int j=0;j<2;j++)c+=min(texture2D(t,u+(vec2(i,j)-.5)*px*2.).rgb,vec3(4.));if(zle(c))c=vec3(0.);gl_FragColor=vec4(c*.25,1.);}`};
 // promienie w powietrzu: marsz od oka w glab sceny, w kazdym punkcie pytanie, czy dochodzi slonce
 export const promienie={vert:Q,frag:COMMON+`varying vec2 u;uniform sampler2D tD;uniform mat4 ipv;uniform float kroki,klatka;void main(){float z=texture2D(tD,u).r;vec4 h=ipv*vec4(u*2.-1.,z*2.-1.,1.);vec3 p=h.xyz/h.w;vec3 v=p-cam;float d=length(v);v/=d;float m=min(d,42.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+klatka*5.588,vec2(.06711056,.00583715))));float s=max(dot(v,sun),0.);float ph=.10+.55*pow(s,3.)+1.5*pow(s,14.);float a=0.;
- for(int i=0;i<20;i++){if(float(i)>=kroki)break;float t=(float(i)+j)/kroki;t*=t;float dt=2.*sqrt(max(t,.0001))/kroki*m;vec3 q=cam+v*t*m;float y=q.y-g0(q.xz);a+=sunVis(q)*dt*(.35+.65*exp(-max(y,0.)*.22))*exp(-t*m*.018);}
+ for(int i=0;i<20;i++){if(float(i)>=kroki)break;float t=(float(i)+j)/kroki;t*=t;float dt=2.*sqrt(max(t,.0001))/kroki*m;vec3 q=cam+v*t*m;float y=q.y-g0(q.xz);float beam=sunVis(q);
+ if(gaj>.5){
+  // Separate shafts of light from the cool air between them.
+  float sunlit=smoothstep(.22,.94,beam);
+  beam*=.62+.96*sunlit;
+  beam+=.14*sunlit*(1.-smoothstep(.05,1.3,y));
+ }
+ a+=beam*dt*(.35+.65*exp(-max(y,0.)*.22))*exp(-t*m*.018);}
  gl_FragColor=vec4((noc>.5?vec3(.16,.26,.46)*.55:kolSun)*a*ph*(1.-.16*gaj)*(zima>.5?.0030:jez.w>0.?.0075:.014),1.);}`};
 export const rays={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t,tD;uniform vec2 sp;uniform float len;void main(){vec2 d=(sp-u)*len/12.;vec3 c=vec3(0);float w=1.,sw=0.;vec2 p=u;for(int i=0;i<12;i++){float sk=step(.99999,texture2D(tD,p).r);vec3 k=min(texture2D(t,p).rgb,vec3(3.));if(zle(k))k=vec3(0.);c+=k*sk*smoothstep(.45,1.2,dot(k,vec3(.4,.4,.2)))*w;sw+=w;w*=.92;p+=d;}gl_FragColor=vec4(c/sw,1.);}`};
 export const blur={vert:Q,frag:`varying vec2 u;uniform sampler2D t;uniform vec2 dir;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+dir*1.38).rgb+texture2D(t,u-dir*1.38).rgb)*.316;c+=(texture2D(t,u+dir*3.23).rgb+texture2D(t,u-dir*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}`};
