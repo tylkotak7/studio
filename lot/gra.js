@@ -1,3 +1,4 @@
+import {opad} from './skany.js';
 import {maps,polana} from './polana.js';
 let gaj,polanaLight;
 const eye={value:1};
@@ -123,7 +124,7 @@ async function start(){
  m.rek=mat(S.rekw,{tBark:{value:tl1},tint:{value:new T.Vector3(1,1,1)}});G.rek={};const dodajM=(o,mt)=>{for(const k in o)G.rek[k]=[geo(o[k]),mt]};dodajM(lm,m.rek);m.kupala=async()=>{const[o,t]=await Promise.all([js('kupala.json'),tex('kupala.jpg',{an})]);dodajM(o,mat(S.rekw,{tBark:{value:t},tint:{value:new T.Vector3(1,1,1)}},{side:T.DoubleSide}))};m.ruiny=async()=>{const[o,t]=await Promise.all([js('ruiny.json'),tex('ruiny.jpg',{an})]);dodajM(o,mat(S.rekw,{tBark:{value:t},tint:{value:new T.Vector3(1,1,1)}}))};
  for(const k of['krzak','paproc','kloda','liny','kamien'])G[k]=geo(mo[k]);G.drz=mo.drzewa.map(d=>({b:geo(d.bliskie),lb:geo(d.lb),d:geo(d.dalekie),ld:geo(d.ld)}));G.drz.forEach((d,k)=>rozwin(T,d,k));
  G.bladeMap=li1;li1.wrapS=T.RepeatWrapping;li1.needsUpdate=true;
- const gg=new T.PlaneGeometry(76,170,76,340);gg.rotateX(-Math.PI/2);gg.translate(0,0,-60);const gj=new T.PlaneGeometry(130,190,110,320);gj.rotateX(-Math.PI/2);gj.translate(0,0,-70);G.zie=gg;G.zieJ=gj;m.kosz={value:new T.Vector2()};ziemia=add(gg,mat(S.ground,{tEarth:{value:S.gleba(T)},tSoil:{value:so},tMoss:{value:ms},kosz:m.kosz},{side:T.DoubleSide}));
+ const gg=new T.PlaneGeometry(76,170,76,340);gg.rotateX(-Math.PI/2);gg.translate(0,0,-60);const gj=new T.PlaneGeometry(130,190,110,320);gj.rotateX(-Math.PI/2);gj.translate(0,0,-70);G.zie=gg;G.zieJ=gj;m.kosz={value:new T.Vector2()};ziemia=add(gg,mat(S.ground,{tEarth:{value:S.gleba(T)},tOpad:{value:opad(T)},tSoil:{value:so},tMoss:{value:ms},kosz:m.kosz},{side:T.DoubleSide}));
  // trawa: gesta blisko, grubsza dalej
  const blade=(n,seg,sz,bl)=>{const g=new T.InstancedBufferGeometry(),p=[],id=[];for(let i=0;i<seg;i++)p.push(-1,i/seg,0,1,i/seg,0);p.push(0,1,0);for(let i=0;i<seg-1;i++){const a=i*2;id.push(a,a+1,a+3,a,a+3,a+2)}const e=(seg-1)*2;id.push(e,e+1,e+2);g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(id);return patch(g,S.grass,n,sz,{blade:{value:new T.Vector3(...bl,0)}})};
  // Rozety z trzech źdźbeł, z osobną wiechą dla rzadszych traw.
