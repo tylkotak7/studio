@@ -1,3 +1,4 @@
+import {korona18} from './korona18.js';
 import {wypiek} from './wypiek.js';
 import {opad} from './skany.js';
 import {maps,polana} from './polana.js';
@@ -22,7 +23,7 @@ function adapt(dt,s,fly){
 
 const testPolany=new URLSearchParams(location.search).has('testPolany');
 function pomiar(){
- const label=document.createElement('div');
+ const label=document.createElement('div');label.id='fps18';
  label.style.cssText='position:fixed;left:12px;bottom:calc(10px + env(safe-area-inset-bottom));background:#0b211ddb;color:#c5ff92;font:700 12px/1.5 system-ui;font-variant-numeric:tabular-nums;padding:5px 10px;border-radius:10px;z-index:9999;pointer-events:none';
  document.body.append(label);
  let frames=0,ms=0,flight=0,total=0,prev=false,avg='',fps='…';
@@ -195,6 +196,24 @@ async function start(){
  if(testPolany){
   const css=document.createElement('style');css.textContent='#next,#domenu,#b-menu{display:none!important}';document.head.append(css);
   await graj(0);
+  if(new URLSearchParams(location.search).has('korona')){
+   koniecWstepu();
+   const back=document.createElement('a'),url=new URL(location.href);
+   url.searchParams.delete('korona');
+   back.href=url.href;back.textContent='Wróć do gry';back.id='back18';
+   back.style.cssText='position:fixed;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10001;padding:10px 16px;color:white;background:#122919db;border-radius:20px;font:bold 14px system-ui;text-decoration:none';
+   document.body.append(back);
+   css.textContent+='body > :not(canvas):not(#back18):not(#fps18){display:none!important}';
+   let previous=performance.now(),t=0;
+   function view(now){
+    const dt=Math.max(0,(now-previous)/1000);previous=now;
+    miernik?.(dt,false);t+=Math.min(.08,dt);U.time.value=t;
+    const k=.5-.5*Math.cos(t*.32);
+    GRA.rysuj(1.75-.78*k,1.65+.75*k,-11.55-3.25*k,.6-.42*k,5.25+.25*k,-17-.5*k,76+2*k);
+    requestAnimationFrame(view);
+   }
+   requestAnimationFrame(view);return;
+  }
  }
  sceny().catch(e=>console.warn('sceny z postacia wylaczone',e));last=performance.now();requestAnimationFrame(loop)}
 // --- sceny z postacia: plecak przed rzutem, zamach, wyjmowanie z kosza
@@ -298,7 +317,18 @@ async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad
  const[w,li,pa,,og]=await Promise.all([cache['d'+i]||=js(`dolek${i}.json`),cache['l'+i]||=tex(`swiatlo${i}.jpg`),cache['p'+pn]||=tex(`tlo${pn}.jpg`),i===5&&!G.rek.brama?m.ruiny():i===6&&!G.rek.obrecz?m.kupala():i===7&&!G.sw?m.zimowe():0,i===6?cache.og6||=tex('ogien6.jpg'):null]).catch(e=>{for(const k of['d'+i,'l'+i,'p'+pn,'og6'])delete cache[k];throw e});
  W=w;L=w.L;tor=w.tor;ter=w.ter;jez=w.jez||null;gor=w.gor||null;zim=i===7;U.zima.value=zim?1:0;U.gor.value.set(...(gor||[0,0,1,0]));U.brs.value.set(.1,0);tafla.material=zim?m.lod:m.woda3;U.jez.value.set(...(jez||[0,0,1,0]));U.lsz.value=w.lsz||20;U.mgla.value=zim?215:jez?128:ASY.includes(i)?125:i===6?92:68;ziemia.geometry=jez?G.zieJ:G.zie;tafla.visible=!!jez;U.noc.value=i===6?1:0;U.tOgn.value=og||li;U.tLight.value=li;U.tPano.value=pa;U.ln.value=L+34;U.jes.value=w.jesien;U.tor.value.set(...tor);U.ter.value.set(...ter);U.kolSun.value.set(...(i===0?[1.19,.815,.385]:w.jesien?[1.05,.66,.32]:i===1?[1,.80,.50]:i===3?[1.05,.74,.42]:i===4?[1.08,.77,.44]:i===5?[1.16,.64,.36]:i===6?[.62,.70,.86]:zim?[1.18,.80,.55]:[1,.78,.46]));
  gaj?.dispose();gaj=null;eye.value=1;polanaLight=i===0?samplePolana(li.image):null;if(swiat){scene.remove(swiat);swiat.traverse(x=>{if(x.isInstancedMesh)x.dispose();if(x.userData.moja)x.geometry.dispose()})}swiat=new T.Group();scene.add(swiat);sd=77+i;
- for(const x of lawn)x.visible=!zim;spad.M.visible=!zim;if(jez&&!zim)przyWodzie();const trees=i===0?(G.polanaTrees??=pnie(T,G.drz,w)):G.drz;const distant=i===0?dalszyLas(L,trees.length):null;trees.forEach((d,k)=>{const a=w.las.filter(t=>t[5]===k&&t[6]),b=w.las.filter(t=>t[5]===k&&!t[6]);if(distant)b.push(...distant[k]);many(d.b,m.bark,a,0,swiat);if(!zim)many(d.lb,m.card,a,0,swiat);many(d.d,m.bark,b,0,swiat);if(!zim)many(d.ld,m.card,b,0,swiat)});
+ for(const x of lawn)x.visible=!zim;spad.M.visible=!zim;if(jez&&!zim)przyWodzie();const trees=i===0?(G.polanaTrees??=pnie(T,G.drz,w)):G.drz;const distant=i===0?dalszyLas(L,trees.length):null;trees.forEach((d,k)=>{const a=w.las.filter(t=>t[5]===k&&t[6]),b=w.las.filter(t=>t[5]===k&&!t[6]);if(distant)b.push(...distant[k]);many(d.b,m.bark,a,0,swiat);if(!zim){
+  const first=i===0&&k===3?a.find(t=>t[2]===-17):null;
+  if(first){
+   const crown=G.firstCrown??=korona18(T,S,U,m.lis.uniforms.tL,d.lb);
+   many(crown.upper,m.card,[first],0,swiat);
+   for(const [geo,material,key] of [[crown.wood,crown.woodMat,'wood'],[crown.leaves,crown.leafMat,'leaf']]){
+    const mesh=many1(geo,material,[first],0,swiat);
+    mesh.frustumCulled=true;mesh.userData.crown18=key;
+   }
+  }
+  many(d.lb,m.card,first?a.filter(t=>t!==first):a,0,swiat);
+ }many(d.d,m.bark,b,0,swiat);if(!zim)many(d.ld,m.card,b,0,swiat)});
  cienie(T,R,swiat,m,U);if(i===0)gaj=polana(T,S,U,swiat,w.las,cx,gz,trees,G.bladeMap,L);
  if(zim)G.sw.forEach((d,k)=>{const A=w.swierki.filter(t=>t[5]===k),bl=t=>Math.abs(t[0]-cx(-t[2]))<13.5&&-t[2]<L+16;many(d.p,m.swP,A.filter(bl),0,swiat);many(d.g,m.swG,A.filter(bl),0,swiat);many(d.d,m.swD,A.filter(t=>!bl(t)),0,swiat)});
  if(!zim){
