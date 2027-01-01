@@ -119,3 +119,79 @@ export function cienie(T,R,world,m,U){
   scene.children.forEach(x=>x.dispose());bark.dispose();cards.dispose();
  }
 }
+// Keep the scanned cross sections. On Polana, align the playable part of
+// each close trunk to the vertical cylinders already stored in dolek0.
+export function pnie(T,models,course){
+ const V=T.Vector3;
+ return models.map((model,k)=>{
+  const tree=course.las.find(t=>t[5]===k&&t[6]&&course.kol.some(c=>c[7]==='pien'&&c[0]===t[0]&&c[2]===t[2]));
+  if(!tree)return model;
+  const hit=course.kol.find(c=>c[7]==='pien'&&c[0]===tree[0]&&c[2]===tree[2]);
+  const radius=hit[6]/tree[3],g=model.b.clone(),leaves=model.lb.clone(),p=g.attributes.position;
+  const rings=Array.from({length:19},(_,i)=>{
+   const center=new V();
+   for(let j=0;j<18;j++)center.add(new V().fromBufferAttribute(p,i*19+j));
+   center.multiplyScalar(1/18);
+   const shift=center.clone().setY(0).multiplyScalar(1-T.MathUtils.smoothstep(center.y,2.65,5.25));
+   return {center,shift};
+  });
+  // Shift branch attachments and leaf clusters along with the stem.
+  for(const a of [p,leaves.attributes.position]){
+   for(let i=0;i<a.count;i++){
+    const v=new V().fromBufferAttribute(a,i);
+    if(v.y>5.5)continue;
+    const j=rings.findIndex(r=>r.center.y>=v.y);
+    if(j<0)continue;
+    const hi=rings[j],lo=rings[Math.max(0,j-1)];
+    const s=j?(v.y-lo.center.y)/(hi.center.y-lo.center.y):0;
+    v.sub(lo.shift.clone().lerp(hi.shift,s));
+    if(a===p&&i<19*14){
+     const layer=Math.floor(i/19),r=rings[layer];
+     const radial=new V().fromBufferAttribute(model.b.attributes.position,i).sub(r.center).setY(0);
+     const delta=T.MathUtils.clamp(radial.length()-radius,-.029,.029);
+     const target=radius+delta*.54+.18*Math.exp(-2.3*Math.max(0,v.y));
+     const w=1-T.MathUtils.smoothstep(v.y,2.65,4.2);
+     v.lerp(radial.setLength(target).setY(v.y),w);
+    }
+    a.setXYZ(i,v.x,v.y,v.z);
+   }
+  }
+  const pos=[],ns=[],uv=[],ids=[];
+  function limb(path,radii,phase){
+   const start=pos.length/3,steps=8;
+   for(let i=0;i<path.length;i++){
+    const axis=path[Math.min(i+1,path.length-1)].clone().sub(path[Math.max(0,i-1)]).normalize();
+    const u=new V(-axis.z,0,axis.x).normalize(),v=axis.clone().cross(u);
+    for(let j=0;j<=steps;j++){
+     const a=j*Math.PI/4,n=u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v,Math.sin(a));
+     const x=path[i].clone().addScaledVector(n,radii[i]*(1+.105*Math.cos(3*a+phase)));
+     if(i===path.length-1)x.addScaledVector(axis,radii[i]*.62*Math.sin(3*a+phase));
+     pos.push(...x.toArray());ns.push(...n.toArray());uv.push(j/steps*.39,i*.29);
+     const id=start+i*9+j;
+     if(i&&j)ids.push(id-10,id-9,id,id-10,id,id-1);
+    }
+   }
+   const end=pos.length/3-9;
+   for(let j=1;j<7;j++)ids.push(end,end+j,end+j+1);
+  }
+  // Old broken leaders and dead lateral shoots above the throwing line.
+  for(let i=0;i<3;i++){
+   const a=k*1.78+i*2.39,c=rings[12+i*2];
+   const root=c.center.clone().sub(c.shift),dir=new V(Math.cos(a),0,Math.sin(a));
+   const side=new V(-dir.z,0,dir.x),pt=(x,y,z)=>root.clone().addScaledVector(dir,x).addScaledVector(side,z).add(new V(0,y,0));
+   const fork=pt(.42,.54,.055),long=i===1||k%2===0&&i===0;
+   if(long){
+    limb([root,pt(.24,.18,0),fork,pt(.60,1.10,-.04),pt(.89,1.65,.08),pt(.94,2.07,.06)],[.135,.111,.084,.066,.044,.023],a);
+    limb([fork,pt(.69,.72,.24),pt(1.05,.81,.38),pt(1.27,1.12,.33)],[.054,.033,.019,.005],a+.9);
+   }else limb([root,pt(.22,.09,.02),pt(.36+.06*i,.16,-.02)],[.105,.075,.039],a);
+  }
+  const offset=p.count;
+  for(const [name,extra] of [['position',pos],['normal',ns],['uv',uv]]){
+   const attr=g.attributes[name],arr=new Float32Array(attr.array.length+extra.length);
+   arr.set(attr.array);arr.set(extra,attr.array.length);g.setAttribute(name,new T.BufferAttribute(arr,attr.itemSize));
+  }
+  g.setIndex([...g.index.array,...ids.map(i=>i+offset)]);
+  for(const mesh of [g,leaves]){mesh.computeBoundingSphere();mesh.computeBoundingBox()}
+  return {...model,b:g,lb:leaves};
+ });
+}
