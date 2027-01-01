@@ -59,7 +59,11 @@ export function skany(T,S,U,world,cx,gz,length,crown,shadow){
    const {p,idx}=scans[id],base=pos.length/3,cell=Math.min(id,3)+(id>=6?1:0);
    const c=Math.cos(angle)*scale,s=Math.sin(angle)*scale,h=gz(x,y)+offset;
    for(let j=0;j<p.length;j+=5){
-    pos.push(x+p[j]*c+p[j+2]*s,h+p[j+1]*scale,-y-p[j]*s+p[j+2]*c);
+    const X=x+p[j]*c+p[j+2]*s,Z=-y-p[j]*s+p[j+2]*c;
+    // Fit only the foot of the scan to the local slope.
+    const blend=id<3?1-T.MathUtils.smoothstep(p[j+1],.01,.26):0;
+    const foot=blend*(gz(X,-Z)+offset-h);
+    pos.push(X,h+p[j+1]*scale+foot,Z);
     uv.push((cell%3+.002+.996*p[j+3])/3,(Math.floor(cell/3)+.002+.996*p[j+4])/2);
    }
    for(const i of idx)ids.push(i+base);
@@ -76,7 +80,7 @@ export function skany(T,S,U,world,cx,gz,length,crown,shadow){
    const x=cx(y)+side*(1.72+r()*.68);
    const stump=k===0||k===1&&r()>.52;
    const scale=stump?.85+.45*r():.32+.19*r();
-   place(stump?1+(r()>.5?1:0):3+Math.floor(r()*3),x,y,scale,r()*6.28,stump?.018:-.088);
+   place(stump?1+(r()>.5?1:0):3+Math.floor(r()*3),x,y,scale,r()*6.28,stump?-.044:-.088);
    for(let j=0;j<3;j++){
     const u=x-side*(.41+.34*r()),v=y+r()-.5;
     place(3+Math.floor(3*r()),u,v,.06+.11*r(),r()*6.28,-.022);
