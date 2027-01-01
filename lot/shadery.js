@@ -2,7 +2,7 @@ import{VERT as MVERT,FRAG as MFRAG}from'./mimika.js';
 import{GLSL as SLADY}from'./slady.js';
 // Wspolny kod: teren, slonce policzone promieniami w Blenderze, tlo lasu i mgla
 export const COMMON=`
-uniform float gaj;uniform sampler2D tGaj;uniform sampler2D tPano,tLight,tKor; uniform vec3 cam,sun,disc,kolSun; uniform float time,ln,jes,wiatr; uniform vec4 tor,ter,jez; uniform float lsz,mgla,pat,noc,zima; uniform vec4 gor,bruz; uniform vec2 brs;
+uniform float gaj,gajZ;uniform sampler2D tGaj;uniform sampler2D tPano,tLight,tKor; uniform vec3 cam,sun,disc,kolSun; uniform float time,ln,jes,wiatr; uniform vec4 tor,ter,jez; uniform float lsz,mgla,pat,noc,zima; uniform vec4 gor,bruz; uniform vec2 brs;
 float cxf(float y){return (tor.x*sin(y/tor.y)+tor.z*sin(y/tor.w))*clamp(y/25.,0.,1.);}
 float ej(vec2 p){float x=p.x,y=-p.y;vec2 h=jez.zw,k=vec2(x-jez.x,y-jez.y)/h;float r=length(k)+1e-4;return (r-1.)*r/(length(k/h)+1e-5)+1.3*sin(x*.21+y*.13)+.5*sin(x*.55-y*.4);}
 float gb(vec2 p){float x=p.x,y=-p.y;return .22*sin(x*.31+y*.17)+.12*sin(y*.43-x*.5)+.05*clamp(abs(x-cxf(y))-3.,0.,22.)+ter.x*sin(y/ter.y)+(gor.x>0.?gor.x*(1.-smoothstep(gor.y,gor.z,y))+gor.w*smoothstep(13.,38.,abs(x-cxf(y))):0.);}
@@ -26,10 +26,10 @@ float sunVis(vec3 w){float h=max(w.y-g0(w.xz),0.);vec2 q=w.xz-sun.xz*(h/sun.y);h
  }
  if(gaj>0.){
    vec2 proj=w.xz-sun.xz*w.y/sun.y;
-   vec2 tc=(proj-vec2(2.,-12.))/vec2(22.,38.)+.5;
+   vec2 tc=(proj-vec2(2.,gajZ))/vec2(22.,38.)+.5;
    if(all(lessThan(abs(tc-.5),vec2(.499)))){
     float shade=smoothstep(.04,.18,texture2D(tGaj,tc).r*16.-4.-w.y);
-    v*=1.-.84*shade*gaj;
+    v*=1.-.84*shade*gaj*(1.-smoothstep(.38,.49,abs(tc.y-.5)));
    }
  }
  float t=(disc.y-w.y)/sun.y;if(t>0.)v*=1.-.9*smoothstep(.135+t*.012,.09-min(t*.01,.05),length(w.xz+sun.xz*t-disc.xz));return v;}
