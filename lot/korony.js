@@ -105,10 +105,11 @@ export function cienie(T,R,world,m,U){
     gl_FragColor=vec4(1.-gl_FragCoord.z,${leaves?'.62':'1.'},0.,1.);
    }`
  });
- const bark=mk(false),cards=mk(true);
+ const bark=mk(false),cards=mk(true),single=mk(true);
+ single.uniforms.atlas=m.lis.uniforms.tL;
  for(const x of world.children){
-  if(x.material!==m.card&&x.material!==m.bark)continue;
-  const mesh=new T.InstancedMesh(x.geometry,x.material===m.card?cards:bark,x.count);
+  if(!x.userData.crown18&&x.material!==m.card&&x.material!==m.bark)continue;
+  const mesh=new T.InstancedMesh(x.geometry,x.userData.crown18==="leaf"?single:x.material===m.card?cards:bark,x.count);
   mesh.instanceMatrix=x.instanceMatrix;mesh.frustumCulled=false;scene.add(mesh);
  }
  const old=R.getRenderTarget(),color=R.getClearColor(new T.Color()),alpha=R.getClearAlpha();
@@ -116,7 +117,7 @@ export function cienie(T,R,world,m,U){
   R.setRenderTarget(target);R.setClearColor(0,0);R.clear();R.render(scene,camera);
  }finally{
   R.setRenderTarget(old);R.setClearColor(color,alpha);
-  scene.children.forEach(x=>x.dispose());bark.dispose();cards.dispose();
+  scene.children.forEach(x=>x.dispose());bark.dispose();cards.dispose();single.dispose();
  }
 }
 // Keep the scanned cross sections. On Polana, align the playable part of
