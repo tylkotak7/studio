@@ -43,13 +43,21 @@ float sunVis(vec3 w){float h=max(w.y-g0(w.xz),0.);vec2 q=w.xz-sun.xz*(h/sun.y);h
    }
  }
  float t=(disc.y-w.y)/sun.y;if(t>0.)v*=1.-.9*smoothstep(.135+t*.012,.09-min(t*.01,.05),length(w.xz+sun.xz*t-disc.xz));return v;}
-vec3 pano(vec3 d,float lod){float lon=atan(d.x,abs(d.z)),lat=asin(clamp(d.y,-1.,1.));vec2 u=clamp(vec2(lon/3.490659+.5,(lat+.314159)/1.22173),vec2(.002),vec2(.998));vec3 c=textureLod(tPano,u,lod).rgb;float s=max(dot(d,sun),0.);if(zima>.5){float w=smoothstep(.02,.50,d.y);return c*mix(vec3(.94,.95,1.),vec3(.52,.74,1.06),w)+kolSun*(pow(s,8.)*.10+pow(s,50.)*.34);}if(noc>.5)return c*.62+vec3(.10,.15,.24)*pow(s,6.)*.5;return c*1.12+kolSun*(pow(s,8.)*.08+pow(s,50.)*.30);}
+vec3 pano(vec3 d,float lod){float lon=atan(d.x,abs(d.z)),lat=asin(clamp(d.y,-1.,1.));vec2 u=clamp(vec2(lon/3.490659+.5,(lat+.314159)/1.22173),vec2(.002),vec2(.998));vec3 c=textureLod(tPano,u,lod).rgb;float s=max(dot(d,sun),0.);if(zima>.5){float w=smoothstep(.02,.50,d.y);return c*mix(vec3(.94,.95,1.),vec3(.52,.74,1.06),w)+kolSun*(pow(s,8.)*.10+pow(s,50.)*.34);}if(noc>.5)return c*.62+vec3(.10,.15,.24)*pow(s,6.)*.5;if(gaj>.5){
+  // The shared panorama has a pale yellow veil baked into its horizon.
+  // Limit correction to sight lines below the crown tops.
+  float belt=(1.-smoothstep(.085,.38,d.y))*smoothstep(-.31,-.07,d.y);
+  vec3 clear=pow(max(c,vec3(0.)),vec3(1.48,1.39,1.32))*vec3(.56,.71,.64);
+  c=mix(c,clear,belt);
+  return c*1.12+kolSun*(pow(s,8.)*.08+pow(s,50.)*.30)*(1.-.86*belt);
+ }
+ return c*1.12+kolSun*(pow(s,8.)*.08+pow(s,50.)*.30);}
 uniform vec4 ogn[6];uniform sampler2D tOgn;vec3 gN=vec3(0.);float gG=0.;
 const vec3 OGK=vec3(1.75,.70,.17);
 vec3 ogien(vec3 p){if(gG>.5){vec2 u=vec2((p.x+lsz)/(2.*lsz),(-p.z+12.)/ln);float q=textureLod(tOgn,clamp(u,vec2(.004),vec2(.996)),0.).g;return OGK*q*2.6*(.90+.10*sin(time*9.+p.x*.7+p.z*.5)*sin(time*13.7+p.z*.3));}
  float a=0.;for(int i=0;i<6;i++){vec3 d=ogn[i].xyz-p;float r2=dot(d,d);if(r2>210.)continue;float k=ogn[i].w/(1.+r2*.62)*(1.-r2/210.);if(dot(gN,gN)>.5)k*=.22+1.25*max(dot(gN,d)/sqrt(r2+.01),0.);a+=k;}return OGK*a;}
 vec3 nocne(vec3 c,vec3 p){float l=dot(c,vec3(.3,.55,.15));vec3 z=min(c,vec3(1.6));return mix(vec3(l),c,.66)*vec3(.125,.185,.32)+z*ogien(p);}
-vec3 fogged(vec3 c,vec3 wp){if(noc>.5)c=nocne(c,wp);vec3 v=wp-cam;float d=length(v);float f=1.-exp(-pow(d/(mgla*(1.+gaj*.72)),1.75));return mix(c,pano(v/d,1.+2.*(1.-f)),f);}
+vec3 fogged(vec3 c,vec3 wp){if(noc>.5)c=nocne(c,wp);vec3 v=wp-cam;float d=length(v);float f=1.-exp(-pow(d/(mgla*(1.+gaj*1.45)),1.75));return mix(c,pano(v/d,1.+2.*(1.-f)),f);}
 float podmuch(vec2 p){return smoothstep(.35,1.,.5+.5*sin(p.x*.33+p.y*.21-time*1.5+1.6*sin(p.x*.17-p.y*.13+time*.4)));}
 float zh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float zn(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(zh(i),zh(i+vec2(1.,0.)),u.x),mix(zh(i+vec2(0.,1.)),zh(i+1.),u.x),u.y);}
@@ -439,11 +447,12 @@ export const promienie={vert:Q,frag:COMMON+`varying vec2 u;uniform sampler2D tD;
   float low=edge*smoothstep(.26,.86,bank)*(1.-smoothstep(.045,.42+.61*hollow,y));
   low*=.28+.72*hollow;
   mist+=low*dt*exp(-t*m*.052);
-  beam*=.19+sunlit*sunlit*(2.18+.86*low);
-  beam+=.08*sunlit*(1.-smoothstep(.05,1.3,y));
+  // Keep the sun shafts overhead, with less scattered light at eye level.
+  beam*= (.09+sunlit*sunlit*(2.18+.86*low))*mix(.19,1.,smoothstep(.018,.32,v.y));
+  beam+=.012*sunlit*(1.-smoothstep(.05,1.3,y));
  }
  a+=beam*dt*(.35+.65*exp(-max(y,0.)*.22))*exp(-t*m*.018);}
- vec3 haze=vec3(.44,.49,.46)*(1.-exp(-mist*.0133));
+ vec3 haze=vec3(.44,.49,.46)*(1.-exp(-mist*.003));
  gl_FragColor=vec4(haze+(noc>.5?vec3(.16,.26,.46)*.55:kolSun*mix(vec3(1.),vec3(1.24,1.02,.77),gaj))*a*ph*(1.-.16*gaj)*(zima>.5?.0030:jez.w>0.?.0075:.014),1.);}`};
 export const rays={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t,tD;uniform vec2 sp;uniform float len;void main(){vec2 d=(sp-u)*len/12.;vec3 c=vec3(0);float w=1.,sw=0.;vec2 p=u;for(int i=0;i<12;i++){float sk=step(.99999,texture2D(tD,p).r);vec3 k=min(texture2D(t,p).rgb,vec3(3.));if(zle(k))k=vec3(0.);c+=k*sk*smoothstep(.45,1.2,dot(k,vec3(.4,.4,.2)))*w;sw+=w;w*=.92;p+=d;}gl_FragColor=vec4(c/sw,1.);}`};
 export const blur={vert:Q,frag:`varying vec2 u;uniform sampler2D t;uniform vec2 dir;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+dir*1.38).rgb+texture2D(t,u-dir*1.38).rgb)*.316;c+=(texture2D(t,u+dir*3.23).rgb+texture2D(t,u-dir*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}`};
