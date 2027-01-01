@@ -41,6 +41,7 @@ export function skany(T,S,U,world,cx,gz,length,crown,shadow){
   vec3 albedo=pow(a.rgb,vec3(2.15));
   float lit=max(dot(N,sun),0.);
   vec3 ambient=vec3(.29,.34,.39)+light(w.xz)*.55;
+  if(ht<2.)ambient*=mix(max(vec3(.54),forestGI(w.xz).rgb),vec3(1.),smoothstep(.15,2.,ht));
   vec3 c=albedo*(ambient+kolSun*direct*(.46+lit*4.85));
   c*=.53+.47*smoothstep(.0,.21,ht);
   gl_FragColor=vec4(fogged(c,w),1.);
