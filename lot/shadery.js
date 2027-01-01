@@ -73,6 +73,9 @@ export const bark={vert:COMMON+V+vs,frag:COMMON+BUMP+V+`uniform sampler2D tBark;
  n=normalize(n+(barkN-normalize(wn))*.67);
  t*=mix(vec3(1.),vec3(1.17,1.04,.98)*(.57+.35*ridges+.48*grain),nearB);
  t*=.75+.25*smoothstep(.0,.43,h);
+ if(gaj>.5&&rnd>.625&&rnd<.835){
+  nearB=1.-smoothstep(14.,38.,d);
+ }
  if(gaj>0.&&nearB>0.){
   vec2 tex=vuv*vec2(1.5,1.);
   vec3 nm=texture2D(oakNormal,tex).xyz*2.-1.;
@@ -80,6 +83,15 @@ export const bark={vert:COMMON+V+vs,frag:COMMON+BUMP+V+`uniform sampler2D tBark;
   vec3 tangent=normalize(cross(vec3(.0001,1.,0.),n));
   n=normalize(n+gaj*nearB*(tangent*nm.x+cross(n,tangent)*nm.y)*1.3);
   t*=mix(vec3(1.),vec3(1.52,1.32,1.22)*(.65+.65*rough),nearB*gaj);
+  // Pale bark with transverse lenticels and dark, broken basal plates.
+  if(rnd>.625&&rnd<.835){
+   vec2 paper=vec2(vuv.x*13.,wp.y*46.+warp*1.7);
+   float scar=smoothstep(.71,.91,zn(paper));
+   float flake=zn(paper*vec2(.31,.075));
+   float white=smoothstep(.12,1.46,h+flake*.8-.48*split);
+   vec3 ivory=vec3(.73,.68,.55)*(.48+.42*grain+.26*flake);
+   t=mix(t,ivory*(1.-.88*scar),white*nearB);
+  }
   t+=.11*gaj*nearB*pow(max(0.,dot(n,normalize(sun-v))),mix(60.,5.,rough))*(1.-rough);
  }
 #endif
@@ -327,6 +339,11 @@ frag:COMMON+`varying float odprysk;varying vec3 lp,wp,wn;uniform float blurS,moc
   c+=gloss*edgeBand*(.12+.32*fres)*od*openSky;
   c+=b*kolSun*sv*edgeBand*.24*(1.-spod);
  }
+ if(gaj>.5){
+  float lip=smoothstep(rR-.004,rR+.001,r);
+  float through=pow(max(0.,dot(-v,sun)),4.);
+  c+=mix(b,vec3(1.,.51,.19),.20)*kolSun*lip*through*sv*gloss*.48;
+ }
  // Ciepłe światło w cienkiej krawędzi tworzywa.
  c+=b*kolSun*sv*smoothstep(.090,.100,r)*(.18+.64*tr)*(.38+fres);
  {/* stempel z folii: odbija otoczenie jak metal, przy ruchu lekko zmienia barwe */float fo=st*(1.-spod);if(fo>.01){float ph=dot(R,vec3(2.3,1.7,2.9))*3.+a;vec3 te=1.+.16*cos(ph+vec3(0.,2.1,4.2));vec3 me=kolS*te*(.40+.10*n.y+kolSun*sv*(.66*nl+.10)+pano(Rg,4.)*.40)+kolSun*sv*pow(max(dot(R,sun),0.),40.)*.9;c=mix(c,me,fo*.92*(1.-smoothstep(.03,.46,odprysk)));}}
@@ -349,7 +366,7 @@ export const promienie={vert:Q,frag:COMMON+`varying vec2 u;uniform sampler2D tD;
  gl_FragColor=vec4((noc>.5?vec3(.16,.26,.46)*.55:kolSun)*a*ph*(1.-.16*gaj)*(zima>.5?.0030:jez.w>0.?.0075:.014),1.);}`};
 export const rays={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t,tD;uniform vec2 sp;uniform float len;void main(){vec2 d=(sp-u)*len/12.;vec3 c=vec3(0);float w=1.,sw=0.;vec2 p=u;for(int i=0;i<12;i++){float sk=step(.99999,texture2D(tD,p).r);vec3 k=min(texture2D(t,p).rgb,vec3(3.));if(zle(k))k=vec3(0.);c+=k*sk*smoothstep(.45,1.2,dot(k,vec3(.4,.4,.2)))*w;sw+=w;w*=.92;p+=d;}gl_FragColor=vec4(c/sw,1.);}`};
 export const blur={vert:Q,frag:`varying vec2 u;uniform sampler2D t;uniform vec2 dir;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+dir*1.38).rgb+texture2D(t,u-dir*1.38).rgb)*.316;c+=(texture2D(t,u+dir*3.23).rgb+texture2D(t,u-dir*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}`};
-export const final={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t,tB,tR,tV,tS,tD;uniform vec2 ctr,nf;uniform float mb,time,asp,ray,foc,dof,jes,moc,spok;uniform vec2 px;uniform vec3 zas;uniform vec4 sm4[4];
+export const final={vert:Q,frag:`uniform float eye;bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t,tB,tR,tV,tS,tD;uniform vec2 ctr,nf;uniform float mb,time,asp,ray,foc,dof,jes,moc,spok;uniform vec2 px;uniform vec3 zas;uniform vec4 sm4[4];
 float hh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn2(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(hh2(i),hh2(i+vec2(1.,0.)),q.x),mix(hh2(i+vec2(0.,1.)),hh2(i+1.),q.x),q.y);}
 vec3 agx(vec3 c){c=mat3(.842479062,.0423282423,.0423756549,.0784336,.878468636,.0784336,.0792237451,.0791661275,.879142974)*c;c=clamp((log2(max(c,1e-6))+12.47393)/16.5,0.,1.);vec3 x=c*c,y=x*x;c=15.5*y*x-40.14*y*c+31.96*y-6.868*x*c+.4298*x+.1191*c-.00232;return mat3(1.196879005,-.0528968518,-.0529716355,-.0980208811,1.15190313,-.0980434501,-.0990297441,-.0989611768,1.15107367)*c;}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -361,7 +378,7 @@ void main(){vec2 d=u-ctr;float r=length(d*vec2(asp,1.));float z=texture2D(tD,u).
  float outdoor=smoothstep(.22,1.,D);
  float shadow=1.-smoothstep(.035,.67,dot(c,vec3(.24,.67,.09)));
  c*=mix(vec3(1.),mix(vec3(.98,1.,1.09),vec3(.79,1.04,1.44),shadow),outdoor);
- c=agx(max(c,0.)*1.19);c=clamp(c,0.,1.);
+ c=agx(max(c,0.)*(1.19*eye));c=clamp(c,0.,1.);
  if(zas.x>.001){vec2 q0=u-.5,q=q0*vec2(asp,1.);float n1=vn2(q*7.+3.),n2=vn2(q*19.),n3=.5*vn2(mat2(.8,.6,-.6,.8)*q*47.)+.5*vn2(mat2(.6,-.8,.8,.6)*q*83.+9.),n=n1*.55+n2*.3+n3*.15;float cl=0.,gr=0.;for(int k=0;k<4;k++){float pr=clamp(zas.y-float(k),0.,1.);if(pr<=0.)continue;vec2 a=sm4[k].xy,b=sm4[k].zw,dq=b-a;vec2 A=vec2(asp,1.);float t=clamp(dot((u-a)*A,dq*A)/dot(dq*A,dq*A),0.,1.);vec2 m=a+dq*t+vec2(0.,.07*sin(t*3.1416));float r=length((u-m)*A)+(n-.5)*.09,w=.165*smoothstep(pr+.02,pr-.10,t);w*=step(.001,w);cl=max(cl,smoothstep(w,w*.70,r)*step(.01,w));gr=max(gr,smoothstep(.035,.0,abs(r-w*1.04))*step(.01,w));}
   float ks=smoothstep(3.2,4.,zas.y);cl=max(cl,ks*smoothstep(.98,.62,length(q0*vec2(1.55,1.))*1.45+(n-.5)*.35));float po=zas.x*(1.-cl);float ka=vn2(mat2(.6,.8,-.8,.6)*q*150.)-.5,sw=.20+.15*n1+.07*n2+.17*smoothstep(-.5,.6,q0.y)+.04*sin(zas.z*1.3)+.09*ka;sw+=.35*smoothstep(.90,.99,vn2(q*115.+31.));/* sylwetka przeswieca przez snieg */sw*=.80+.30*smoothstep(.15,.7,dot(texture2D(tS,u).rgb,vec3(.33)));sw+=.16*gr*(1.-cl);sw*=.90+.20*n3;
   float yb=dot(c,vec3(.3,.55,.15));float kol=1.-zas.x*(1.-smoothstep(.6,3.6,zas.y));c=mix(vec3(yb)*mix(.75,1.,kol),c,kol);vec3 sc=mix(vec3(sw),vec3(sw)*vec3(1.75,1.95,2.25),smoothstep(1.,4.,zas.y));sc=min(sc*mix(1.05,1.25,smoothstep(1.,4.,zas.y)),vec3(.95));c=mix(c,sc,smoothstep(.0,.55,po));}c=mix(c,c*c*(3.-2.*c),.66);float y=dot(c,vec3(.3,.55,.15));c=mix(vec3(y),c,mix(1.26,1.13,outdoor));c+=(1.-y)*vec3(.022,.020,.018);
