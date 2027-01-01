@@ -8,6 +8,16 @@ float ej(vec2 p){float x=p.x,y=-p.y;vec2 h=jez.zw,k=vec2(x-jez.x,y-jez.y)/h;floa
 float gb(vec2 p){float x=p.x,y=-p.y;return .22*sin(x*.31+y*.17)+.12*sin(y*.43-x*.5)+.05*clamp(abs(x-cxf(y))-3.,0.,22.)+ter.x*sin(y/ter.y)+(gor.x>0.?gor.x*(1.-smoothstep(gor.y,gor.z,y))+gor.w*smoothstep(13.,38.,abs(x-cxf(y))):0.);}
 float g0(vec2 p){float b=gb(p);return jez.w>0.?b*smoothstep(2.,12.,ej(p)):b;}
 float gz(vec2 p){if(jez.w>0.){float e=ej(p),t=clamp((1.5-e)/6.5,0.,1.);return gb(p)*smoothstep(2.,12.,e)-1.3*t*t*(3.-2.*t);}float q=(-p.y-ter.z+.35*sin(p.x*.7))/1.75;q*=q;return g0(p)-ter.w*exp(-min(q*q,40.));}
+// Ground irradiance baked in Cycles. Positive course distance is -Z.
+// Only Polana uses this map. Blend out before the edge of its UV island.
+uniform sampler2D tWypiek;
+vec4 forestGI(vec2 p){
+ vec2 uv=vec2((p.x+12.)/24.,(8.-p.y)/168.);
+ vec2 border=min(uv,1.-uv)*vec2(24.,168.);
+ float w=smoothstep(.15,2.4,min(border.x,border.y));
+ vec4 dataGI=texture2D(tWypiek,uv);
+ return mix(vec4(1.),vec4(dataGI.rgb*2.,dataGI.a),w);
+}
 vec3 light(vec2 p){vec2 u=vec2((p.x+lsz)/(2.*lsz),(-p.y+12.)/ln);vec3 l=textureLod(tLight,clamp(u,vec2(.004),vec2(.996)),0.).rgb;float e=smoothstep(.0,.06,u.x)*smoothstep(1.,.94,u.x)*smoothstep(1.,.96,u.y)*smoothstep(0.,.03,u.y);return mix(vec3(.24,.25,.19),l,e);}
 // czy slonce dochodzi do punktu: idziemy wzdluz promienia az do ziemi i czytamy policzony tam cien
 float crown(vec2 uv,float y){
@@ -115,6 +125,11 @@ export const bark={vert:COMMON+V+vs,frag:COMMON+BUMP+V+`uniform sampler2D tBark;
 #endif
  float up=n.y*.5+.5;vec3 amb=pano(normalize(vec3(n.x,max(n.y,-.1)+.15,n.z<0.?n.z:-abs(n.z)*.4-.2)),6.)*.26+vec3(.07,.085,.03)*(1.-up)+vec3(.08,.095,.09)*up;amb*=.42+.58*smoothstep(-.05,1.2,h);if(noc>.5)amb=vec3(.40,.45,.43)*(.62+.38*up);
  float nl=max(dot(n,sun),0.),sv=sunVis(wp+normalize(wn)*vec3(.34,.0,.34));float gr=pow(max(1.-abs(dot(n,v)),0.),3.)*smoothstep(-.45,.4,dot(n,sun));
+ if(gaj>.5&&h<3.6){
+  vec4 gi=forestGI(wp.xz);
+  // A ground sample describes the foot of the trunk, not its crown.
+  amb*=mix(vec3(1.),max(gi.rgb,vec3(.62)),.68*(1.-smoothstep(.15,3.6,h)));
+ }
  gN=n;vec3 c=t*amb*1.15+t*kolSun*(nl*6.0+pow(max(dot(n,sun)*.5+.5,0.),3.)*.8)*sv+kolSun*gr*.42*sv+t*light(wp.xz)*kolSun*.7*exp(-max(h,0.)*1.6);
  if(sz>0.)c=mix(c,snieg(normalize(mix(normalize(wn),n,.35)),wp,sv,.55+.45*up),sz);
 gl_FragColor=vec4(fogged(c,wp),1.);}`};
@@ -243,7 +258,13 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
  }
  vec3 n=bump(normalize(wn),wp,(relief*.013-.026*rut)*(1.-smoothstep(2.,11.,d)));
  float sv=sunVis(wp);vec3 l=light(p);float nl=max(dot(n,sun),0.);
- vec3 c=t*(vec3(.18,.20,.16)+l*.40)+t*kolSun*sv*(nl*5.2+.35);vec2 bk=p-kosz;float bd=dot(bk,bk);c*=1.-.55*exp(-bd/.012)-.30*exp(-bd/.16);vec2 q=p-disc.xz;float h=disc.y-wp.y;if(gaj>.5){
+ vec3 base=vec3(.18,.20,.16)+l*.40;
+ if(gaj>.5){
+  vec4 gi=forestGI(p);
+  base=(vec3(.32,.33,.29)+.17*l)*gi.rgb;
+  sv*=mix(.73,1.,gi.a);
+ }
+ vec3 c=t*base+t*kolSun*sv*(nl*5.2+.35);vec2 bk=p-kosz;float bd=dot(bk,bk);c*=1.-.55*exp(-bd/.012)-.30*exp(-bd/.16);vec2 q=p-disc.xz;float h=disc.y-wp.y;if(gaj>.5){
   // Project along the sun. Keep a softer occlusion lobe under the disc.
   float ht=max(h,0.);
   vec2 projectedDisc=q+sun.xz*ht/max(sun.y,.22);
@@ -251,7 +272,7 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
   float contact=exp(-dot(q,q)/(.013+.052*ht*ht))/(1.+ht*4.);
   float direct=exp(-dot(projectedDisc,projectedDisc)/pen)*sv*(1.-smoothstep(.15,2.4,ht));
   c*=1.-(.49*contact+.42*direct)*smoothstep(-.08,.0,h);
-  c+=t*vec3(.11,.092,.043)*(1.-sv)*(.4+.6*moss);
+
  }else c*=1.-.38*exp(-dot(q,q)/(.02+.03*h*h))/(1.+max(h,0.));
  if(gaj>.5){
   float sheen=pow(max(0.,dot(reflect(-sun,n),normalize(cam-wp))),15.);
@@ -294,6 +315,8 @@ export const grass={vert:COMMON+`attribute vec4 seed;uniform vec2 patchS;uniform
  float rim=pow(s,5.)*sv*smoothstep(.22,1.,t);
  col+=kolSun*tip*rim*(ear?1.75:.69);
  if(gaj>.5){
+  vec4 soilGI=forestGI(p);
+  col*=mix(vec3(1.),soilGI.rgb,(.88-.52*t)*(1.-.7*sv));
   col*=mix(vec3(.62,.81,.84),vec3(1.13,1.04,.94),smoothstep(.0,.9,t));
   // Dew glints only on nearby, sunlit tips.
   float dew=fract(seed.z*51.7+seed.w*27.3);
@@ -455,7 +478,7 @@ void main(){vec2 d=u-ctr;float r=length(d*vec2(asp,1.));float z=texture2D(tD,u).
   // Screen-space indirect light from the blurred surroundings.
   vec3 bleed=min(texture2D(tS,u).rgb,vec3(.9));
   float shade=1.-smoothstep(.06,.68,dot(c,vec3(.24,.67,.09)));
-  c+=sqrt(max(c,vec3(0.)))*bleed*vec3(.39,.32,.18)*shade*nearWeight;
+  c+=sqrt(max(c,vec3(0.)))*bleed*vec3(.15,.12,.08)*shade*nearWeight;
   c*=1.-occ;
   c*=mix(vec3(1.),vec3(.94,1.015,.91),nearWeight*shade);
  }
