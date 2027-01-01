@@ -175,9 +175,10 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
  const flowers=zawilce(T,S,U,world,cx,gz,length,rand);
  const pines=iglaki(T,S,U,world,cx,gz,length,rand);
  const bells=naparstnice(T,S,U,world,cx,gz,length,rand);
+ const litter=sciolka(T,S,U,world,cx,gz,length,rand);
  return {
   update(R,z,quality){
-   flowers.update(z);pines.update(z);bells.update(z);
+   litter.update(z,quality);flowers.update(z);pines.update(z);bells.update(z);
    U.gaj.value=1;
    const now=U.time.value,low=quality<.65;
    const center=Math.round((z-9)/4)*4;
@@ -196,7 +197,7 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
    finally{R.setRenderTarget(old);R.setClearColor(c,a)}
   },
   dispose(){
-   flowers.dispose();pines.dispose();bells.dispose();U.gaj.value=0;U.tGaj.value=null;
+   litter.dispose();flowers.dispose();pines.dispose();bells.dispose();U.gaj.value=0;U.tGaj.value=null;
    shadow.children.forEach(x=>x.dispose());materials.forEach(x=>x.dispose());rt.dispose();
   }
  };
@@ -441,4 +442,86 @@ function naparstnice(T,S,U,world,cx,gz,length,rand){
   mesh.userData.moja=!groups.length;groups.push({mesh,b});world.add(mesh);
  }
  return {update(z){for(const x of groups)x.mesh.visible=Math.abs(x.b+12+z)<34},dispose(){mat.dispose()}};
+}
+
+// Static litter in 10 m strips. All coordinates here use positive course distance.
+function sciolka(T,S,U,world,cx,gz,length,r){
+ const chunks=[],tau=2*Math.PI;
+ const mat=new T.ShaderMaterial({uniforms:U,vertexColors:true,side:T.DoubleSide,
+ vertexShader:S.COMMON+`varying vec3 tint;
+ void main(){
+  float lit=sunVis(position)*max(.0,dot(normal,sun));
+  tint=color*(vec3(.39,.43,.45)+kolSun*lit*2.7);
+  gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+ }`,fragmentShader:'varying vec3 tint;void main(){gl_FragColor=vec4(tint,1.);}'});
+ for(let start=0;start<length;start+=10){
+  const pos=[],rgb=[],idx=[];
+  function point(x,y,h,c,f){
+   pos.push(x,gz(x,y)+h,-y);rgb.push(c[0]*f,c[1]*f,c[2]*f);
+   return pos.length/3-1;
+  }
+  function quad(a,b,c,d){idx.push(a,b,c,a,c,d)}
+  function wood(x,y,a,len,R,n,steps,cone=false){
+   const u=Math.cos(a),v=Math.sin(a),base=pos.length/3;
+   for(let i=0;i<=steps;i++){
+    const t=i/steps,bend=Math.sin(t*5)*R*.28;
+    for(let j=0;j<n;j++){
+     const b=tau*(j+(cone?i*.42:0))/n;
+     const radius=R*(cone?.18+.88*Math.sin(Math.PI*t)**.65:1-.32*t)*(.86+.24*r());
+     const w=radius*Math.cos(b)+bend,l=len*t+(i===steps?R*r():0);
+     const moss=R>.1&&Math.sin(b)>.48&&Math.sin(i*.8+j*.42)>-.2;
+     const c=moss?[.087,.102,.024]:[.11,.052,.021];
+     const k=point(x+u*l-v*w,y+v*l+u*w,R*.64+radius*Math.sin(b),c,(.42+.65*r())*(cone&&i%2?.46:1));
+     if(i){const p=j?k-1:k+n-1;quad(p-n,k-n,k,p)}
+    }
+   }
+   for(const end of [0,steps]){
+    const l=end*len/steps,k=point(x+u*l,y+v*l,.64*R,[.1,.048,.02],.6),b=base+n*end;
+    for(let j=0;j<n;j++)idx.push(k,b+j,b+(j+1)%n);
+   }
+  }
+  // Decaying windfall with a broken fork, beside the playable lane.
+  if(start%20===0){
+   const y=start+3,x=cx(y)+3.2*(start%40?1:-1),a=1.57+(start%40?.24:-.24);
+   wood(x,y,a,3.8,.24,19,30);
+   wood(x+Math.cos(a)*2,y+Math.sin(a)*2,a+.89,1.2,.095,9,7);
+  }
+  for(let i=0;i<6;i++){
+   const y=start+10*r(),x=cx(y)+(r()>.5?1:-1)*(1.32+r()*1.7);
+   const R=.36+r()*.61,H=.08+r()*.16;
+   for(let j=0;j<=6;j++)for(let k=0;k<=6;k++){
+    const u=j/3-1,v=k/3-1,h=H*Math.max(0,1-u*u-v*v)**2;
+    const p=point(x+R*u,y+R*v,h-.025,[.086,.082,.026],.5+.65*r());
+    if(j&&k)quad(p-8,p-1,p,p-7);
+   }
+  }
+  for(let i=0;i<29;i++){
+   const y=start+10*r(),x=cx(y)+(r()>.5?1:-1)*(.18+r()*1.55),a=r()*tau;
+   if(i%3===0)wood(x,y,a,.105,.039,8,7,true);
+   else{
+    const L=.2+r()*.49;
+    wood(x,y,a,L,.009+r()*.012,5,3);
+    wood(x+Math.cos(a)*L*.5,y+Math.sin(a)*L*.5,a+.65,L*.37,.007,4,2);
+   }
+   for(let j=0;j<7;j++){
+    const X=x+r()-.5,Y=y+r()-.5,b=tau*r(),u=Math.cos(b),v=Math.sin(b);
+    const c=[[.29,.109,.024],[.35,.21,.062],[.16,.061,.018],[.21,.16,.046]][j%4];
+    const L=.049+r()*.054;
+    for(let k=0;k<=4;k++){
+     const l=(k-2)*L*.5,w=Math.sin(k*tau/8)*L*.46;
+     for(let s=-1;s<=1;s++){
+      const p=point(X+l*u-w*s*v,Y+l*v+w*s*u,.007+.016*(l/L)**2+Math.abs(s)*w*r(),c,s===0?.52:.7+.42*r());
+      if(k&&s>-1)quad(p-4,p-1,p,p-3);
+     }
+    }
+   }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+  g.setIndex(idx);g.computeVertexNormals();
+  const mesh=new T.Mesh(g,mat);mesh.userData.moja=true;world.add(mesh);
+  chunks.push({mesh,mid:start+5});
+ }
+ return {update(z,q){for(const c of chunks)c.mesh.visible=Math.abs(c.mid+z)<(q<.65?17:24)},dispose(){mat.dispose()}};
 }
