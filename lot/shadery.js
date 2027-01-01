@@ -202,6 +202,11 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
  vec3 n=bump(normalize(wn),wp,relief*.013*(1.-smoothstep(2.,11.,d)));
  float sv=sunVis(wp);vec3 l=light(p);float nl=max(dot(n,sun),0.);
  vec3 c=t*(vec3(.18,.20,.16)+l*.40)+t*kolSun*sv*(nl*5.2+.35);vec2 bk=p-kosz;float bd=dot(bk,bk);c*=1.-.55*exp(-bd/.012)-.30*exp(-bd/.16);vec2 q=p-disc.xz;float h=disc.y-wp.y;c*=1.-.38*exp(-dot(q,q)/(.02+.03*h*h))/(1.+h);
+ if(gaj>.5){
+  float sheen=pow(max(0.,dot(reflect(-sun,n),normalize(cam-wp))),15.);
+  c+=kolSun*sv*sheen*(.016+.09*moss)*smoothstep(.03,.24,damp);
+  c*=mix(vec3(.83,.91,1.03),vec3(1.07,1.01,.92),sv);
+ }
  gG=1.;gl_FragColor=vec4(fogged(c,wp),1.);}`};
 const PATCH=`vec2 c=vec2(cam.x,cam.z-patchS.y*.42*pat);vec2 p=c+mod(seed.xy*patchS-c+patchS*.5,patchS)-patchS*.5;float o=abs(p.x-cxf(-p.y));float n=sin(p.x*1.7+sin(p.y*.9))*sin(p.y*1.3)*.5;float path=smoothstep(.7,2.2,o+n*.6);float d=distance(p,cam.xz);float edge=smoothstep(patchS.y*.9,patchS.y*.6,d)*smoothstep(patchS.x*.5,patchS.x*.40,abs(p.x-c.x));float gy=gz(p),dol=g0(p)-gy;
  vec2 q=p-disc.xz;float za=q.y;float slad=exp(-max(za,0.)*.42)*smoothstep(-.25,.15,za)*exp(-q.x*q.x*1.5)*smoothstep(1.7,.25,disc.y-gy)*ped;`;
@@ -237,6 +242,10 @@ export const grass={vert:COMMON+`attribute vec4 seed;uniform vec2 patchS;uniform
  vec3 sn=normalize(vec3(dir.x*.8,.9,dir.y*.8));col=k*(.30+.15*g*t)*ao+k*kolSun*sv*ao*(1.35*max(dot(sn,sun),0.)+.35)+mix(tip,vec3(.70,.80,.20),.32)*kolSun*sv*t*t*(.10+.85*pow(s,2.5));col+=vec3(.05,.055,.025)*g*t*t*(.25+sv);
  float rim=pow(s,5.)*sv*smoothstep(.22,1.,t);
  col+=kolSun*tip*rim*(ear?1.75:.69);
+ if(gaj>.5){
+  col*=mix(vec3(.62,.81,.84),vec3(1.13,1.04,.94),smoothstep(.0,.9,t));
+  col+=vec3(.48,.38,.13)*rim*t*t*(.24+.76*variety);
+ }
  col*=mix(vec3(.68,.89,.95),vec3(1.,1.,.94),variety);
  gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,frag:COMMON+`varying vec3 col,wp;varying float brzeg;void main(){gG=1.;gl_FragColor=vec4(fogged(col*(1.+.24*brzeg+.17*exp(-abs(brzeg)*14.)*(1.-smoothstep(.25,1.1,fwidth(brzeg)))*(1.-smoothstep(2.,5.,distance(wp,cam)))),wp),1.);}`};
 // pojedyncze liscie na sciezce: podrywa je ped dysku
@@ -301,12 +310,23 @@ frag:COMMON+`varying float odprysk;varying vec3 lp,wp,wn;uniform float blurS,moc
  vec3 od=pano(Rg,1.65);
  float canopy=dot(light(wp.xz+Rg.xz*4.8/(.58+Rg.y)),vec3(.32,.54,.14));
  float openSky=smoothstep(.12,.38,canopy);
+ if(gaj>.5){
+  vec2 spot=(wp.xz+Rg.xz*4.2/(.48+Rg.y)-vec2(2.,gajZ))/vec2(22.,38.)+.5;
+  float branches=smoothstep(.28,.65,texture2D(tGaj,spot).r);
+  openSky*=1.-.78*branches;
+  od=mix(vec3(.075,.115,.049),od,.21+.79*openSky);
+ }
  float fres=pow(1.-clamp(dot(n,-v),0.,1.),3.);
  float gloss=1.-.77*smoothstep(.03,.6,odprysk);
  float glint=max(dot(R,sun),0.);
  c*=1.-.14*fres*(1.-openSky);
  c+=od*mix(.23,1.04,openSky)*(.038+.43*fres)*gloss;
  c+=kolSun*sv*(pow(glint,210.)*2.35+pow(glint,24.)*.047)*gloss;
+ if(gaj>.5){
+  float edgeBand=smoothstep(rR-.007,rR+.001,r);
+  c+=gloss*edgeBand*(.12+.32*fres)*od*openSky;
+  c+=b*kolSun*sv*edgeBand*.24*(1.-spod);
+ }
  // Ciepłe światło w cienkiej krawędzi tworzywa.
  c+=b*kolSun*sv*smoothstep(.090,.100,r)*(.18+.64*tr)*(.38+fres);
  {/* stempel z folii: odbija otoczenie jak metal, przy ruchu lekko zmienia barwe */float fo=st*(1.-spod);if(fo>.01){float ph=dot(R,vec3(2.3,1.7,2.9))*3.+a;vec3 te=1.+.16*cos(ph+vec3(0.,2.1,4.2));vec3 me=kolS*te*(.40+.10*n.y+kolSun*sv*(.66*nl+.10)+pano(Rg,4.)*.40)+kolSun*sv*pow(max(dot(R,sun),0.),40.)*.9;c=mix(c,me,fo*.92*(1.-smoothstep(.03,.46,odprysk)));}}
