@@ -240,8 +240,11 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length,disc,barkM
   gl_FragColor=vec4(fogged(color,wp),1.);
  }`;
  const sections=[];let last=-1,previous=Infinity;const shadow=new T.Scene(),camera=new T.Camera(),materials=[];
- const rt=new T.WebGLRenderTarget(512,768);
- U.tGaj.value=rt.texture;
+ // R8 holds the caster height. Both views use the same world-sized texel grid.
+ let rt=new T.WebGLRenderTarget(512,768,{format:T.RedFormat}),history=rt.clone();
+ let period=.075;
+ const stride=80*38/768;
+ U.tGaj.value=U.tGajOld.value=rt.texture;
  for(const [g,list] of [[geo,leaves],[new T.CylinderGeometry(.56,1,1,6),wood],[new T.IcosahedronGeometry(1,1),stones]]){
   const make=depth=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(g===geo?{LEAF:1}:{}),...(depth?{DEPTH:1}:{})},
    uniforms:{bladeMap:{value:bladeMap},...(depth?{time:U.time,sun:U.sun,gajZ:U.gajZ,disc:U.disc}:U)},vertexShader:(depth?'uniform float time,gajZ;uniform vec3 sun,disc;':S.COMMON)+vtx,
@@ -333,8 +336,10 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length,disc,barkM
    scans.update(z,quality);litter.update(z,quality);flowers.update(z);pines.update(z);bells.update(z);
    U.gaj.value=1;
    const now=U.time.value,low=quality<.65;
-   const center=Math.round((z-9)/4)*4;
-   const refresh=center!==previous||now<last||now-last>(low?.16:.075);
+   const center=Math.round((z-9)/stride)*stride;
+   const elapsed=now-last;
+   const reset=last<0||elapsed<0||elapsed>period*2||Math.abs(center-previous)>stride*1.5;
+   const refresh=reset||elapsed>=period;
    for(const {mesh,cast,center:mid,foliage,count} of sections){
     const dist=Math.abs(mid-z);
     mesh.visible=dist<(low?21:30);
@@ -342,15 +347,25 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length,disc,barkM
     cast.visible=Math.abs(mid-center)<24;
     cast.count=mesh.count;
    }
-   if(!refresh)return;
-   previous=center;last=now;U.gajZ.value=center;
+   // Advance even when no depth pass runs. Preserve fractional frame time.
+   if(!refresh){
+    U.gajBlend.value.y=elapsed/period;
+    return;
+   }
+   last=reset?now:last+period;
+   period=low?.12:.075;
+   const swap=history;history=rt;rt=swap;
+   U.tGaj.value=rt.texture;
+   U.tGajOld.value=reset?rt.texture:history.texture;
+   U.gajBlend.value.set(reset?0:(center-previous)/38,Math.min(1,(now-last)/period));
+   previous=center;U.gajZ.value=center;
    const old=R.getRenderTarget(),c=R.getClearColor(new T.Color()),a=R.getClearAlpha();
    try{R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(shadow,camera)}
    finally{R.setRenderTarget(old);R.setClearColor(c,a)}
   },
   dispose(){
-   silkFX.dispose();scans.dispose();litter.dispose();flowers.dispose();pines.dispose();bells.dispose();U.gaj.value=0;U.tGaj.value=null;
-   shadow.children.forEach(x=>x.dispose?.());materials.forEach(x=>x.dispose());rt.dispose();
+   silkFX.dispose();scans.dispose();litter.dispose();flowers.dispose();pines.dispose();bells.dispose();U.gaj.value=0;U.tGaj.value=U.tGajOld.value=null;U.gajBlend.value.set(0,1);
+   shadow.children.forEach(x=>x.dispose?.());materials.forEach(x=>x.dispose());rt.dispose();history.dispose();
   }
  };
 }
