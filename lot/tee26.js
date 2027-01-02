@@ -93,12 +93,9 @@ export function tee(T,S,mat){
    al=mix(al,vec3(.13,.135,.062),worn);
    al*=.65+.65*dirt;
    al*=mix(vec3(1.),vec3(.48,.39,.26),wear*smoothstep(.35,.8,dirt));
-   // Faded ochre alignment chevrons, narrow side stitching.
-   float chevron=abs(p.y+1.36-abs(p.x)*.59);
-   float ink=min(chevron,abs(p.y+1.19-abs(p.x)*.59));
-   float paint=(1.-smoothstep(.021,.029,ink))*(1.-smoothstep(.203,.214,abs(p.x)));
+   // Faded ochre border, clear centre for the gesture prompt.
    float stitch=1.-smoothstep(.008,.015,abs(edge+.065));
-   al=mix(al,vec3(.67,.405,.055),max(.76*stitch,paint)*smoothstep(.16,.56,dirt+.26*(nap-.4)));
+   al=mix(al,vec3(.67,.405,.055),.76*stitch*smoothstep(.16,.56,dirt+.26*(nap-.4)));
    al*=(.45+1.53*nap)*(.84+.32*pores);
    grain=mix(.5,grain,.44);
    if(edge>0.){
