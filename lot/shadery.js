@@ -456,17 +456,18 @@ vec3 skyColor=pano(n,0.);
  if(gaj>.5&&n.y>.25){
   // Continuous projection across the zenith, with two wind speeds.
   vec2 p=n.xz*(.59/(.38+n.y));
-  vec2 uv=p+vec2(.33,.51)+vec2(.0016,.00055)*time;
+  // Keep a break in the cloud bank above the fairway.
+  vec2 uv=p+vec2(.33+.122*smoothstep(.35,.76,-n.z),.51)+vec2(.0016,.00055)*time;
   float fine=texture2D(clouds,uv*3.46-time*.002).r;
   float v=texture2D(clouds,uv).r+.32*(fine-.5);
   float cover=smoothstep(.605,.79,v);
   float lit=texture2D(clouds,uv+sun.xz*.043).r;
   float rim=clamp(.65+(v-lit)*2.1-.58*smoothstep(.72,.99,v),0.,1.);
-  vec3 air=mix(vec3(.71,.85,1.02),vec3(.042,.265,.78),smoothstep(.16,.84,n.y));
-  air+=kolSun*(.17*pow(s,6.)+.38*pow(s,32.));
+  vec3 air=mix(vec3(.71,.85,1.02),vec3(.042,.265,.78),smoothstep(.18,.58,n.y));
+  air+=kolSun*(.055*pow(s,6.)+.16*pow(s,45.));
   vec3 cloud=mix(vec3(.46,.555,.68),vec3(1.47,1.44,1.32),rim);
   cloud+=kolSun*pow(s,10.)*(.25+1.05*(1.-cover));
-  float blend=smoothstep(.25,.58,n.y);
+  float blend=smoothstep(.25,.445,n.y);
   skyColor=mix(skyColor,mix(air,cloud,cover),blend);
   glare*=1.-.88*blend*cover;
  }
@@ -531,7 +532,9 @@ void main(){vec2 d=u-ctr;float r=length(d*vec2(asp,1.));float z=texture2D(tD,u).
   c*=1.-occ;
   c*=mix(vec3(1.),vec3(.94,1.015,.91),nearWeight*shade);
  }
- c+=texture2D(tV,u).rgb+texture2D(tB,u).rgb*.16+texture2D(tR,u).rgb*vec3(1.,.78,.46)*ray;c+=vec3(1.,.55,.12)*moc*pow(r,3.)*.35;
+ // Keep the warm shafts on foliage and limit veiling glare in clear sky.
+ float skyMask=gaj*smoothstep(nf.y*.94,nf.y*.99,D);
+ c+=(texture2D(tV,u).rgb+texture2D(tB,u).rgb*.16+texture2D(tR,u).rgb*vec3(1.,.78,.46)*ray)*(1.-.72*skyMask);c+=vec3(1.,.55,.12)*moc*pow(r,3.)*.35;
  if(zle(c)){c=texture2D(tS,u).rgb;}
  // Miększe światła, chłodniejszy półcień, zachowanie czerwieni dysku.
  float outdoor=smoothstep(.22,1.,D);
@@ -539,7 +542,7 @@ void main(){vec2 d=u-ctr;float r=length(d*vec2(asp,1.));float z=texture2D(tD,u).
  c*=mix(vec3(1.),mix(vec3(.98,1.,1.09),vec3(.79,1.04,1.44),shadow),outdoor);
  // Polana: honey in the sun, preserve cooler occluded areas and the POV disc.
  if(gaj>.5){
-  float sunshine=outdoor*(1.-shadow);
+  float sunshine=outdoor*(1.-shadow)*(1.-skyMask);
   float green=smoothstep(.0,.24,c.g-c.r);
   c.r+=sunshine*(.14+.09*green)*c.g;
   c.gb*=mix(vec2(1.),vec2(1.045,.76),sunshine);
