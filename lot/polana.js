@@ -100,9 +100,13 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
  const vtx=`varying vec3 wp,N,al;varying vec2 st;
  void main(){
   vec4 p=instanceMatrix*vec4(position,1.);
+  // One displacement field for both the colour and the sunlight depth pass.
+  float bend=smoothstep(3.2,5.9,p.y);
+  float wind=sin(time*1.47+p.z*.61+p.x*.39)+.41*sin(time*2.62-p.x*.82+p.y);
+  p.xyz+=vec3(.117,.038,.057)*wind*bend;
   #ifdef LEAF
    float wave=sin(time*2.7+p.x*2.+p.z*1.8)+.36*sin(6.*time+p.y*14.);
-   p.xy+=vec2(.036,.024)*wave*uv.y*smoothstep(.35,2.,p.y);
+   p.xy+=vec2(.046,.032)*wave*uv.y*smoothstep(.35,2.,p.y);
    vec3 delta=p.xyz-disc;
    float wake=max(0.,1.-dot(delta,delta)*1.32)*uv.y;
    p.xz+=delta.xz*wake*.28;
@@ -135,6 +139,8 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
    color+=al*kolSun*(.18+s*1.8)*abs(dot(n,sun))*(.5+pow(max(0.,dot(-v,sun)),4.));
    color*=clamp(bladeTex.g*4.,.23,1.56)*(.35+.62*st.y+vein*.19+vein2*.06);
    float back=pow(max(0.,dot(-v,sun)),6.);
+   float flash=pow(max(0.,dot(-v,sun)),32.)*s*smoothstep(2.5,4.,wp.y);
+   color+=kolSun*vec3(1.5,1.04,.43)*flash*(.26+.74*abs(dot(n,sun)))*bladeTex.g;
    color+=al*vec3(1.6,1.12,.34)*s*back*bladeTex.g*(1.-vein*.78);
    color*=mix(.60,1.,smoothstep(.0,.32,wp.y-gz(wp.xz)));
   #else
@@ -178,8 +184,106 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
  const bells=naparstnice(T,S,U,world,cx,gz,length,rand);
  const scans=skany(T,S,U,world,cx,gz,length,pines,shadow);
  const litter=sciolka(T,S,U,world,cx,gz,length,rand);
- return {
+ // A separate seed keeps the original trees and flower patches in place.
+ let microSeed=421;
+ const roll=()=>((microSeed=Math.imul(microSeed,1664525)+1013904223>>>0)/4294967296);
+ const silk=[],dust=[],ferns=[];
+ for(let d=9;d<length-4;d+=12+roll()*6){
+  const side=d===9?1:roll()<.5?-1:1;
+  const x=cx(d)+side*(d===9?1.52:1.55+roll()*.8),h=gz(x,d);
+  const local=(a,b,c=0)=>new V(x+a,h+b,-d+c);
+  const ground=(a,c)=>new V(x+a,gz(x+a,d-c)+.009,-d+c);
+  ferns.push([x-.38,d+.13],[x+.42,d-.16]);
+  // Two forked stems support a sloping orb web.
+  const size=.21+roll()*.07;
+  for(const sign of [-1,1]){
+   const fork=local(sign*size,.66);
+   stick(ground(sign*.36,0),fork,.018);
+   stick(fork,local(sign*size,1.08,-.035),.009);
+   stick(fork,local(sign*.39,.86,.06),.007);
+  }
+  const hub=local(.014,.772,.008);
+  const nodes=Array.from({length:16},(_,i)=>{
+   const a=i*Math.PI/8;
+   return local(size*Math.cos(a),.78+.198*Math.sin(a),-.02*Math.sin(a));
+  });
+  const line=(a,b)=>silk.push(...a.toArray(),...b.toArray());
+  for(let i=0;i<16;i++){
+   const a=nodes[i],b=nodes[(i+1)%16];
+   line(hub,a);
+   if(i%4===2)line(a,local(Math.sign(a.x-x)*size,i<8?.984:.66,i<8?-.02:0));
+   for(let j=1;j<=9;j++){
+    const r=j/9;
+    const p=hub.clone().lerp(a,r),q=hub.clone().lerp(b,r);
+    const mid=p.clone().lerp(q,.5).lerp(hub,.04);mid.y-=.002;
+    line(p,mid);line(mid,q);
+   }
+  }
+  // Split deadwood with a pale, freshly snapped end.
+  for(let i=0;i<6;i++){
+   const a=roll()-.5,c=roll()*2-1;
+   const root=ground(a,c),joint=ground(a+.26,c+.12),tip=ground(a+.49,c+.17);
+   stick(root,joint,.021);stick(joint,tip,.014);
+   stick(joint,joint.clone().add(new V(.09,.083,-.085)),.008);
+   stick(tip,tip.clone().add(new V(.016,.006,.003)),.012);
+   wood.at(-1)[1].setRGB(.55,.32,.13);
+  }
+ }
+ for(let i=0;i<length*8;i++){
+  const d=roll()*length,x=cx(d)+(roll()-.5)*6;
+  dust.push(x,gz(x,d)+.35+roll()*2.9,-d);
+ }
+ function layer(data,web){
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(data,3));
+  const material=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+   vertexShader:S.COMMON+`
+    varying float alpha,bug,phase;
+    void main(){
+     vec3 p=position;
+     float seed=fract(p.x*71.37+p.z*31.83);
+     phase=seed*53.+time*1.25;
+     bug=0.;
+     ${web?`
+      p.z+=.013*sin(time*2.15+p.x*4.);
+     `:`
+      bug=step(.86,seed);
+      p+=vec3(.23*sin(phase),.12*sin(phase*1.7),.25*cos(phase*.87));
+      p+=bug*vec3(.24*cos(phase*2.3),.08*sin(phase*4.),.16*sin(phase*3.));
+     `}
+     float d=distance(cam,p);
+     float lightAtPoint=sunVis(p);
+     float glint=pow(max(0.,dot(normalize(p-cam),sun)),5.);
+     alpha=(1.-smoothstep(3.,10.,d))*smoothstep(.2,.8,d);
+     ${web?`
+      alpha*=.055+(.14+.34*glint)*lightAtPoint*(.6+.4*sin(time*2.+p.x*38.+p.y*11.));
+     `:`
+      alpha*=mix(.07+.59*lightAtPoint*(.55+glint),.82,bug);
+      gl_PointSize=clamp((4.+bug*10.)/max(.4,d),1.,10.);
+     `}
+     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+    }`,
+   fragmentShader:`varying float alpha,bug,phase;
+    void main(){
+     vec3 color=vec3(1.37,1.15,.82);float a=alpha;
+     ${web?'':`
+      vec2 q=gl_PointCoord-.5;
+      float body=length(q*vec2(2.6,1.2));
+      float wing=length(vec2(abs(q.x)-.24,q.y+.12+.08*sin(phase*27.)));
+      float mask=1.-smoothstep(.19,.42,body);
+      color=mix(color,vec3(.061,.035,.012),bug*mask);
+      a*=mix(1.-smoothstep(.04,.5,length(q)),max(mask,.55*(1.-smoothstep(.06,.22,wing))),bug);
+     `}
+     gl_FragColor=vec4(color,a);
+    }`});
+  materials.push(material);
+  const obj=web?new T.LineSegments(geometry,material):new T.Points(geometry,material);
+  obj.userData.moja=true;world.add(obj);return obj;
+ }
+ layer(silk,true);const swarm=layer(dust,false);
+ return {ferns,
   update(R,z,quality){
+   swarm.geometry.setDrawRange(0,Math.floor(dust.length/3*(quality<.65?.55:1)));
    scans.update(z,quality);litter.update(z,quality);flowers.update(z);pines.update(z);bells.update(z);
    U.gaj.value=1;
    const now=U.time.value,low=quality<.65;
