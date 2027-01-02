@@ -217,6 +217,28 @@ async function start(){
  if(testPolany){
   const css=document.createElement('style');css.textContent='#next,#domenu,#b-menu{display:none!important}';document.head.append(css);
   await graj(0);
+  if(new URLSearchParams(location.search).has('siec')){
+   koniecWstepu();ust.pov=1;
+   const btn=document.createElement('button'),back=document.createElement('a');
+   css.textContent+='body > :not(canvas):not(.test22){display:none!important}.test22{position:fixed;bottom:6%;z-index:10001;padding:12px 16px;color:white;background:#122919ed;border:none;border-radius:22px;font:bold 14px system-ui;text-decoration:none}';
+   btn.className=back.className='test22';btn.style.right='5%';back.style.left='5%';
+   back.textContent='Wróć do gry';const url=new URL(location.href);url.searchParams.delete('siec');back.href=url.href;
+   btn.textContent='Rzuć w sieć';document.body.append(back,btn);
+   let playing=false,prev=performance.now();
+   btn.onclick=()=>{znowu();koniecWstepu();dysk(0);celuj(.85,0);rzut(.85);playing=true;btn.textContent='Powtórz rzut'};
+   function pokaz(now){
+    const dt=Math.min(.05,(now-prev)/1000);prev=now;
+    if(playing){
+     sim(dt*(st.y>9&&st.y<16?.075:st.y>=16?.68:1));draw();
+     if(st.y>72||!['throw','fly'].includes(st.mode))playing=false;
+    }else if(st.mode==='ready'){
+     U.time.value+=dt;const x=cx(13)+.09,h=gz(x,13)+1.26;
+     GRA.rysuj(x,h+.04,-11.8,x,h,-13,49);
+    }
+    requestAnimationFrame(pokaz);
+   }
+   requestAnimationFrame(pokaz);return;
+  }
   const forestDemo=new URLSearchParams(location.search).has('las');
   const runo=new URLSearchParams(location.search).has('runo');
   if(runo||forestDemo||new URLSearchParams(location.search).has('korona')){
@@ -373,7 +395,7 @@ async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad
   }
   many(d.lb,m.card,first?a.filter(t=>t!==first):a,0,swiat);
  }many(d.d,m.bark,b,0,swiat);if(!zim)many(d.ld,m.card,b,0,swiat)});
- cienie(T,R,swiat,m,U);if(i===0)gaj=polana(T,S,U,swiat,w.las,cx,gz,trees,G.bladeMap,L);
+ cienie(T,R,swiat,m,U);if(i===0)gaj=polana(T,S,U,swiat,w.las,cx,gz,trees,G.bladeMap,L,disc);
  if(zim)G.sw.forEach((d,k)=>{const A=w.swierki.filter(t=>t[5]===k),bl=t=>Math.abs(t[0]-cx(-t[2]))<13.5&&-t[2]<L+16;many(d.p,m.swP,A.filter(bl),0,swiat);many(d.g,m.swG,A.filter(bl),0,swiat);many(d.d,m.swD,A.filter(t=>!bl(t)),0,swiat)});
  if(!zim){
   runo(w);
@@ -419,7 +441,7 @@ function chain(t0){const zyje=t0>=0,e=zyje?Math.exp(-t0/.75)*Math.min(1,t0*9+.25
    }
    if(sil){const h=Y-dy,q=Math.exp(-h*h/.0065),ax=x-dx,az=z-dz,d=Math.hypot(ax,az)+1e-5,R=.118;if(q>.02&&d<R){const k=(R-d)*q;x+=ax/d*k;z+=az/d*k}}return o.set(x,Y,z)};
   pt(S0.W[0],cA);for(let k=0;k<S0.sk.length;k++,i++){pt(S0.W[k+1],cB);cT.subVectors(cB,cA);const l=cT.length();cT.multiplyScalar(1/l);cX.set(-s,0,c).addScaledVector(cT,-(-s*cT.x+c*cT.z)).normalize();cZ.crossVectors(cX,cT);const f=(k%2?1.5708:0)+S0.sk[k],cf=Math.cos(f),sf=Math.sin(f);cP.copy(cX).multiplyScalar(cf).addScaledVector(cZ,sf);cZ.crossVectors(cP,cT);cM.makeBasis(cP,cT.multiplyScalar(l/SKOK),cZ);cM.setPosition((cA.x+cB.x)/2,(cA.y+cB.y)/2,(cA.z+cB.z)/2);chains.setMatrixAt(i,cM);cA.copy(cB)}}chains.instanceMatrix.needsUpdate=true}
-function reset(){st.odk=0;zw?.odNowa();st.rzuty=0;st.naj=0;st.res=null;styl.dolek();st.lezy=0;st.lox=0;ustaw()}
+function reset(){gaj?.silkFX.reset();st.odk=0;zw?.odNowa();st.rzuty=0;st.naj=0;st.res=null;styl.dolek();st.lezy=0;st.lox=0;ustaw()}
 // stan przed rzutem: dysk w rece w miejscu, gdzie lezal
 function ustaw(){pw.stop(true);rep=null;pw.czysc();st.blis=null;st.bylaP=0;Object.assign(st,{y:st.lezy,ox:st.lox,oz:1.2,v:0,vx:0,vz:0,tx:st.lox,tz:1.25,spin:0,roll:0,pitch:0,t:0,ts:1,catchT:0,shake:0,wob:0,fo:0,moc:0,ef:0,pc:0,putt:false,dob:false,kx:undefined,cel:0,stoi:0,kacz:0,pw:0,sc:null,mij:null,pien:0,przen:0,proba:(st.proba||0)+1,cam:null,passed:new Set()});Object.assign(st,{gl:0,glC:0,zak:0,bru:0,snp:0});st.x=cx(st.y)+st.ox;F0[0]=st.lezy;F0[1]=Math.max(0,g0(st.x,st.lezy)-HW);profil();st.z=gz(st.x,st.y)+st.oz;tp.fill(0);trail.material.uniforms.sila.value=0;chain(-9);opis();dobierz();$('dyski').classList.add('on')}
 function dysk(i){dy=i;sl?.wybierz(i);const d=DYSKI[i];wyglad();disc.spin.geometry=gDysk[i];discMat.uniforms.rR.value=DW.RANT0[i];discMat.uniforms.rN.value=DW.NAPR[i];rantM();disc.scale.set(d.s[0],d.s[1],d.s[0]);for(const b of $('dyski').children)b.setAttribute('aria-pressed',+b.dataset.d===i);if(st.mode==='ready'&&st.moc>.02)celuj(st.moc,0)}
@@ -450,7 +472,7 @@ const putter=()=>dy===2;
 const zasieg=p=>putter()?putD(p):tor0(p);
 // moc, przy ktorej dysk dolatuje na wysokosc lancuchow
 function mocKosza(D){for(let p=.02;p<=1;p+=.01)if(tor0(p,D)>.98)return p;return 0}
-function rzut(p=.6){if(st.mode!=='ready')return;st.mijany=null;st.szumT=-1;koniecWstepu();Z.init();st.mode='throw';st.kw=[];st.lecS=st.drzS=st.najS=st.kwT=0;Z.cicho();pw.czysc();st.blis=null;st.t=0;st.moc=clamp(p,0,1);st.putt=putter();if(st.putt)st.moc=putMoc(st.moc,Math.max(.5,Math.hypot(L-st.lezy,st.lox)-1));st.v0=st.putt?putT(st.moc).v:predk(st.moc);st.y0=st.y;st.pcel=st.pc||0;st.rzuty++;st.przeszl=new Set();styl.rzut(st.rzuty,PAR[nr]);kropki.visible=false;$('moc').classList.remove('on');$('dyski').classList.remove('on');$('start').classList.add('off');$('hud').classList.add('on');$('wyj').classList.add('on')}
+function rzut(p=.6){if(st.mode!=='ready')return;gaj?.silkFX.clear();st.mijany=null;st.szumT=-1;koniecWstepu();Z.init();st.mode='throw';st.kw=[];st.lecS=st.drzS=st.najS=st.kwT=0;Z.cicho();pw.czysc();st.blis=null;st.t=0;st.moc=clamp(p,0,1);st.putt=putter();if(st.putt)st.moc=putMoc(st.moc,Math.max(.5,Math.hypot(L-st.lezy,st.lox)-1));st.v0=st.putt?putT(st.moc).v:predk(st.moc);st.y0=st.y;st.pcel=st.pc||0;st.rzuty++;st.przeszl=new Set();styl.rzut(st.rzuty,PAR[nr]);kropki.visible=false;$('moc').classList.remove('on');$('dyski').classList.remove('on');$('start').classList.add('off');$('hud').classList.add('on');$('wyj').classList.add('on')}
 function sypnij(x,y,z,n,k,sila=1,wake=0){if(zim&&k===LISC){zi.smuga(x,y,z,0,0,.6);return}let i=0;const rodz=k===DREW?1:k===WODA?2:k===ZLOTE?3:0;for(const b of bitS){if(b.t<b.zy)continue;b.t=rodz?0:-Math.random()*.35;b.rs=rodz;b.wake=wake;b.q=.7+Math.random()*.8;b.zy=rodz?1.2:1.5+Math.random()*1.3;b.f=Math.random()*6;b.p.set(x,y,z);if(!rodz){b.p.x+=(Math.random()-.5)*.55;b.p.y+=(Math.random()-.5)*.3;b.p.z+=(Math.random()-.5)*.7}b.v.set((Math.random()-.5)*2*sila,Math.random()*1.2*sila,-st.v*.2*Math.random()+(Math.random()-.5)*1.2);b.s=.7+Math.random()*.7;
  if(wake){
   b.t=0;b.zy=.68+Math.random()*.45;b.s*=.72;
@@ -597,7 +619,7 @@ function komentuj(s){if(!s.kw||s.putt||s.t<.45)return;woda1(s);
  if(s.kw.length)return;if(!s.najS&&drzewoPrzed(s)){s.najS=1;if(Math.random()<.65){mow('najs');return}}
  if(s.t>1.15&&!s.lecS){s.lecS=1;if(Math.random()<.4)mow(['leci','lot','najs'][Math.random()*3|0])}}
 // po uderzeniu w drzewo: jesli wczesniej nie chwalil, robi to teraz
-function oDrzewo(){const s=st;if(!s.kw||s.kw.includes('drzewo')||s.drzS)return;s.drzS=1;s.kw.includes('najs')||s.kw.includes('leci')||s.kw.includes('lot')?mow(Math.random()<.5?'drzewo':'ktodrzewo',.35):Math.random()<.75&&mow('najs',.1)}
+function oDrzewo(){gaj?.silkFX.clear();const s=st;if(!s.kw||s.kw.includes('drzewo')||s.drzS)return;s.drzS=1;s.kw.includes('najs')||s.kw.includes('leci')||s.kw.includes('lot')?mow(Math.random()<.5?'drzewo':'ktodrzewo',.35):Math.random()<.75&&mow('najs',.1)}
 // --- putt: w zwolnionym tempie dysk ucieka z linii, a gracz trzyma kropke w kolku przy koszu
 function puttStart(s){const d=s.pd,A=d<3.6?0:.62+.62*clamp((d-3.6)/22,0,1)**.7;s.pA=A;s.pv=0;s.ph=0;s.phv=0;if(!A)return;s.ts=.45;s.uczT=0;s.ucz=0;{let n=0;try{n=+localStorage.getItem('lot-wiatr')||0;localStorage.setItem('lot-wiatr',n+1)}catch{}s.ucz=n<3}s.sercT=.35;Z.zwolnij();if(d>8&&Math.random()<.35)mow('spokojnie',.3);
  /* wiatr: x w bok, z w gore, sila docelowa zmienia sie co chwile */s.wi={x:0,z:0,tx:0,tz:0,k:Math.random()<.5?-1:1,t:.10,m:.85+.35*Math.random()}}
@@ -751,7 +773,12 @@ function loop(now){requestAnimationFrame(loop);if(frozen)return;let dt=Math.min(
  if(st.mode==='fly'||st.mode==='ready'){fr.push(real);if(fr.length>=40){fr.sort((a,b)=>a-b);const k=fr[20],zle=fr[32];fr=[];if(k>20.5&&gfx>.36){if(gora)sufit=gfx=gora;else gfx=Math.max(.36,gfx*(k>34?.70:.85));gora=0;dobrze=0;kw()}else if(zle<18.5&&gfx<sufit&&st.mode==='ready'&&++dobrze>=2){gora=gfx;gfx=Math.min(sufit,gfx*1.25);dobrze=0;kw()}else if(k<=20.5)gora=0}}}
 let zmianaKw=false;const kw=()=>{zmianaKw=true};
 function kw1(){zmianaKw=false;pr=Math.max(.55,Math.min(devicePixelRatio||1,1.5*Math.sqrt(gfx)));for(const x of lawn)x.geometry.instanceCount=x.userData.n*Math.min(1,lerp(.35,1,gfx))|0;size()}
-function sim(dt){U.time.value+=dt*st.ts;let g=dt*st.ts;while(g>1e-6){const d=Math.min(g,1/120);step(d);g-=d}view(dt)}
+function sim(dt){U.time.value+=dt*st.ts;let g=dt*st.ts;while(g>1e-6){const d=Math.min(g,1/120);const x=st.x,y=st.y,z=st.z,flight=st.mode==='fly'&&!rep;
+ step(d);
+ if(flight&&st.mode==='fly')gaj?.silkFX.cross(x,y,z,st);
+ g-=d}
+ gaj?.silkFX.update(dt*st.ts,st,U.time.value,!!rep||!!st.menu);
+ view(dt)}
 function tick(dt){if(zmianaKw)kw1();if(st.menu==='pauza')dt=0;kartaWiatru();sim(dt);Z.tlo(dt,!st.menu&&!rep&&!st.sc?.snieg,!zim&&!U.noc.value);Z.speed(rep?rep.v*.8:st.mode==='fly'?st.v:0);Z.menu(!!st.menu&&st.menu!=='pauza'?1:0,ust.muz);Z.noc(U.noc.value&&!st.menu?1:0);Z.wiatr(zim&&!st.menu?1:0);if(!st.sc?.snieg||st.menu){if(m.zas.value.x&&st.menu!=='pauza'){m.zas.value.x=0;Z.stlum(0)}}if(KRYTE.includes(ek)&&st.menu){if(++zakryte>14)return}else zakryte=0;draw()}
 // podstrony zaslaniaja cala scene, wiec las nie musi sie wtedy rysowac
 const KRYTE=['online','rek','dolki','jak','ust','karta','mecz'];let zakryte=0;
