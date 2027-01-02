@@ -93,7 +93,7 @@ const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),l
 {const c=document.createElement('style');c.textContent=ST.CSS+AS.CSS+SY.CSS+PW.CSS+ON.CSS+RE.CSS;document.querySelector('link[href="komiks.css"]').before(c);$('hud').insertAdjacentHTML('afterend',SY.HTML+ST.HTML+AS.HTML+PW.HTML+ON.HTML)}
 const styl=SY.stworz({dzwiek:n=>{Z.kombo(n);if(n===4&&st.kw&&!st.kw.includes('kombo')&&!(st.kw.length&&st.t-st.kwT<1.6))mow('kombo',.1)}}),PROGI=[[3500,6500,9500],[3500,6500,9500],[4000,7500,11000],[2400,4200,6200],[2200,3600,5000],[2800,5000,7200],[2600,4300,6300],[3000,5400,7800]];let bramy=[],rst=[];
 const strz=$('strz');
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NAZWY=['Polana','Strumień','Złota jesień','Jezioro','Szansa na asa','Ruiny','Noc Kupały','Zjazd zimowy'],DLUG=[150,170,190,122,90,102,130,150],OPIS=['Prosta ścieżka między drzewami','Strumień przecina drogę','Wąsko, w złotych liściach','Rzut z pomostu nad wodą','Jeden dobry rzut wystarczy','Przez kamienne bramy, da się trafić asa','Nocą przez ogniste kręgi','Z górki nad zamarznięte jezioro'],PAR=[3,4,4,3,3,3,3,3],ILE=8,KOL=[4,3,7,6,5,2,1,0],ASY=[4,5],PARS=PAR.reduce((a,b)=>a+b),HW=-.20;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NAZWY=['Polana','Strumień','Złota jesień','Jezioro','Szansa na asa','Ruiny','Noc Kupały','Zjazd zimowy'],DLUG=[150,170,190,122,90,102,130,150],OPIS=['Prosta ścieżka między drzewami','Strumień przecina drogę','Wąsko, w złotych liściach','Rzut z pomostu nad wodą','Jeden dobry rzut wystarczy','Przez kamienne bramy, da się trafić asa','Nocą przez ogniste kręgi','Z górki nad zamarznięte jezioro'],PAR=[3,4,4,3,3,3,3,3],ILE=8,KOL=[4,0,3,7,6,5,2,1],ASY=[4,5],PARS=PAR.reduce((a,b)=>a+b),HW=-.20;
 // dyski: predkosc, opor, predkosc potrzebna do niesienia, sterownosc, skret koncowy, wyglad
 const DYSKI=[{n:'Driver',v0:6,v1:21.5,op:.0062,no:11.6,st:.62,fd:1.75,k:[1.30,.095,.008],s:[1.16,.86]},{n:'Midrange',v0:4.5,v1:17.6,op:.0088,no:9.6,st:1.0,fd:.8,k:[.02,.42,.62],s:[1.14,1.08]},{n:'Putter',v0:3.4,v1:9.6,op:.0125,no:8.4,st:1.3,fd:.25,k:[.85,.62,.02],s:[1.12,1.38]}];let dy=0;const DY=()=>DYSKI[dy];
 let L=150,tor=[2.1,21,0,9],ter=[0,30,-999,0],jez=null,gor=null,zim=false;
@@ -440,17 +440,91 @@ function podszytPolany(length,existing){
  }
  return list;
 }
+// Dąb na dołku otwierającym. Jeden bufor drewna i jeden liści.
+function dabAsa(tree){
+ const V=T.Vector3,origin=new V(...tree.slice(0,3)),hits=[];
+ let seed=301;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const wood=[],buv=[],bi=[],leaf=[],luv=[],li=[];
+ function limb(points,r,end,id){
+  const path=new T.CatmullRomCurve3(points),steps=r>.1?16:7,sides=r>.3?20:8;
+  const tube=new T.TubeGeometry(path,steps,1,sides),base=wood.length/3;
+  const pos=tube.attributes.position;
+  for(let i=0;i<=steps;i++){
+   const t=i/steps,c=path.getPointAt(t),size=end+(r-end)*(1-t)**.81;
+   for(let j=0;j<=sides;j++){
+    const u=j/sides,v=new V().fromBufferAttribute(pos,i*(sides+1)+j);
+    v.sub(c).multiplyScalar(size*(1+.08*Math.sin(u*31.416+t*3)+(!id ? .49*Math.exp(-t*28):0))).add(c);
+    wood.push(...v.toArray());buv.push(u*(r>.3?2:1),t*path.getLength()*.57);
+   }
+   if(id>0&&i%4===0&&i)hits.push([...path.getPointAt(t-4/steps).add(origin).toArray(),...c.clone().add(origin).toArray(),size+.02,'galaz',9000+id]);
+  }
+  for(const i of tube.index.array)bi.push(i+base);
+  tube.dispose();return path;
+ }
+ function tuft(center,width){
+  for(let j=0;j<14;j++){
+   const a=rand()*6.283,b=rand()*1.8-.9,u=new V(Math.cos(a),0,Math.sin(a));
+   const v=new V(-u.z*Math.sin(b),Math.cos(b),u.x*Math.sin(b));
+   const p=center.clone().addScaledVector(u,(rand()-.5)*width).addScaledVector(v,(rand()-.5)*width*.8);
+   const k=leaf.length/3,x=rand()<.5?0:.5,y=rand()<.5?0:.5,s=width*(.32+.37*rand());
+   for(const [h,l] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+    leaf.push(...p.clone().addScaledVector(u,h*s).addScaledVector(v,l*s*.81).toArray());
+    luv.push(x+.25+h*.248,y+.25+l*.248);
+   }
+   li.push(k,k+1,k+2,k,k+2,k+3);
+  }
+ }
+ const trunk=limb([new V(0,-.34,0),new V(.06,1.8,0),new V(-.09,3.8,.12),new V(.28,6,-.12),new V(-.4,8,.28),new V(.14,10,0)],.59,.12,0);
+ tuft(trunk.getPoint(1),2.6);
+ for(let i=0;i<19;i++){
+  const a=i*2.4+.22,dir=new V(Math.cos(a),0,Math.sin(a)),side=new V(-dir.z,0,dir.x);
+  const root=trunk.getPoint(.36+i*.031),len=(6.8-i*.19)*(.84+.23*rand());
+  const point=(d,y,w)=>root.clone().addScaledVector(dir,len*d).addScaledVector(side,w).add(new V(0,y,0));
+  const arm=limb([root,point(.22,.86,.22),point(.51,1.12,-.14),point(.78,1.06+rand(),.32),point(1,2+rand(),0)],.235-i*.006,.035,i+1);
+  tuft(arm.getPoint(1),1.85);
+  for(let j=0;j<5;j++){
+   const p=arm.getPoint(.35+j*.115),v=side.clone().multiplyScalar((j%2?1:-1)*(1+rand()*1.32)).addScaledVector(dir,.52+rand());
+   v.y=.44+rand()*1.68;
+   limb([p,p.clone().addScaledVector(v,.48).add(new V(.14,.28,0)),p.clone().add(v)],.087,.012,-1);
+   tuft(p.clone().add(v),1.23+.72*rand());
+  }
+ }
+ function buffer(x,uv,index){
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(x,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  g.setIndex(index);g.computeVertexNormals();return g;
+ }
+ return {wood:buffer(wood,buv,bi).translate(-.08,0,0),leaves:buffer(leaf,luv,li),hits};
+}
+
 async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad=i===3||i===7;for(const k in ile)delete ile[k];nr=i;const pn=i===2?1:i===5?2:i===6?3:i===7?4:0;if(swiat)suma=i===5&&!G.rek.brama?5e6:2.6e6;
  const[w,li,pa,,og]=await Promise.all([cache['d'+i]||=js(`dolek${i}.json`),cache['l'+i]||=tex(`swiatlo${i}.jpg`),cache['p'+pn]||=tex(`tlo${pn}.jpg`),i===5&&!G.rek.brama?m.ruiny():i===6&&!G.rek.obrecz?m.kupala():i===7&&!G.sw?m.zimowe():0,i===6?cache.og6||=tex('ogien6.jpg'):null]).catch(e=>{for(const k of['d'+i,'l'+i,'p'+pn,'og6'])delete cache[k];throw e});
- if(i===0&&!G.tee26){
+ const lasHD=i===0||i===4;
+ const oak=i===4?w.las.find(t=>t[6]&&t[2]===-17&&t[0]===-1.823):null;
+ if(oak){
+  const tree=G.oak30??=dabAsa(oak);
+  if(!w.oak30){
+   const hit=w.kol.find(c=>c[7]==='pien'&&c[0]===oak[0]&&c[2]===oak[2]);
+   if(hit)hit[6]=.55;
+   w.kol.push(...tree.hits);w.oak30=true;
+  }
+ }
+ G.baked0??=U.tWypiek.value;
+ if(!G.neutralGI){
+  G.neutralGI=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1);
+  G.neutralGI.needsUpdate=true;
+ }
+ U.tWypiek.value=i===4?G.neutralGI:G.baked0;
+ if(lasHD&&!G.tee26){
   const mod=await import('./tee26.js');
   G.tee26=mod.tee(T,S,mat);G.sign26=mod.sign;
  }
  if(i===0&&!G.listki18)G.listki18=await listki18(T);
- U.wake19.value.set(0,-1,i===0&&!calm?1:0);
+ U.wake19.value.set(0,-1,lasHD&&!calm?1:0);
  W=w;L=w.L;tor=w.tor;ter=w.ter;jez=w.jez||null;gor=w.gor||null;zim=i===7;U.zima.value=zim?1:0;U.gor.value.set(...(gor||[0,0,1,0]));U.brs.value.set(.1,0);tafla.material=zim?m.lod:m.woda3;U.jez.value.set(...(jez||[0,0,1,0]));U.lsz.value=w.lsz||20;U.mgla.value=zim?215:jez?128:ASY.includes(i)?125:i===6?92:68;ziemia.geometry=jez?G.zieJ:G.zie;tafla.visible=!!jez;U.noc.value=i===6?1:0;U.tOgn.value=og||li;U.tLight.value=li;U.tPano.value=pa;U.ln.value=L+34;U.jes.value=w.jesien;U.tor.value.set(...tor);U.ter.value.set(...ter);U.kolSun.value.set(...(i===0?[1.19,.815,.385]:w.jesien?[1.05,.66,.32]:i===1?[1,.80,.50]:i===3?[1.05,.74,.42]:i===4?[1.08,.77,.44]:i===5?[1.16,.64,.36]:i===6?[.62,.70,.86]:zim?[1.18,.80,.55]:[1,.78,.46]));
- gaj?.dispose();gaj=null;eye.value=1;polanaLight=i===0?samplePolana(li.image):null;if(swiat){scene.remove(swiat);swiat.traverse(x=>{if(x.isInstancedMesh)x.dispose();if(x.userData.moja)x.geometry.dispose()})}swiat=new T.Group();scene.add(swiat);sd=77+i;
- for(const x of lawn)x.visible=!zim;spad.M.visible=!zim;if(jez&&!zim)przyWodzie();const trees=i===0?(G.polanaTrees??=pnie(T,G.drz,w)):G.drz;const distant=i===0?dalszyLas(L,trees.length):null;trees.forEach((d,k)=>{const a=w.las.filter(t=>t[5]===k&&t[6]),b=w.las.filter(t=>t[5]===k&&!t[6]);if(distant)b.push(...distant[k]);many(d.b,m.bark,a,0,swiat);if(!zim){
+ gaj?.dispose();gaj=null;eye.value=1;polanaLight=lasHD?samplePolana(li.image):null;if(swiat){scene.remove(swiat);swiat.traverse(x=>{if(x.isInstancedMesh)x.dispose();if(x.userData.moja)x.geometry.dispose()})}swiat=new T.Group();scene.add(swiat);sd=77+i;
+ for(const x of lawn)x.visible=!zim;spad.M.visible=!zim;if(jez&&!zim)przyWodzie();const trees=lasHD?(G["trees"+i]??=pnie(T,G.drz,w)):G.drz;const distant=lasHD?dalszyLas(L,trees.length):null;trees.forEach((d,k)=>{const a=w.las.filter(t=>t!==oak&&t[5]===k&&t[6]),b=w.las.filter(t=>t[5]===k&&!t[6]);if(distant)b.push(...distant[k]);many(d.b,m.bark,a,0,swiat);if(!zim){
   const first=i===0&&k===3?a.find(t=>t[2]===-17):null;
   if(first){
    const crown=G.firstCrown??=korona18(T,S,U,G.listki18,d.lb);
@@ -462,13 +536,20 @@ async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad
   }
   many(d.lb,m.card,first?a.filter(t=>t!==first):a,0,swiat);
  }many(d.d,m.bark,b,0,swiat);if(!zim)many(d.ld,m.card,b,0,swiat)});
- cienie(T,R,swiat,m,U);if(i===0)gaj=polana(T,S,U,swiat,w.las,cx,gz,trees,G.bladeMap,L,disc,m.bark);
+ if(oak){
+  const at=[[...oak.slice(0,3),1,0]];
+  // Bark species depends on the instance origin. Offset the pivot out
+  // of the birch band, compensating in local space to preserve collisions.
+  many(G.oak30.wood,m.bark,[[oak[0]+.08,oak[1],oak[2],1,0]],0,swiat);
+  many(G.oak30.leaves,m.card,at,0,swiat);
+ }
+ cienie(T,R,swiat,m,U);if(lasHD)gaj=polana(T,S,U,swiat,oak?w.las.filter(t=>t!==oak):w.las,cx,gz,trees,G.bladeMap,L,disc,m.bark);
  if(zim)G.sw.forEach((d,k)=>{const A=w.swierki.filter(t=>t[5]===k),bl=t=>Math.abs(t[0]-cx(-t[2]))<13.5&&-t[2]<L+16;many(d.p,m.swP,A.filter(bl),0,swiat);many(d.g,m.swG,A.filter(bl),0,swiat);many(d.d,m.swD,A.filter(t=>!bl(t)),0,swiat)});
  if(!zim){
   runo(w);
   (m.paprocie??=paprocie(T,S,mat))(swiat,L,cx,gz,(x,y)=>jez?ej(x,y)>1.65:g0(x,y)-gz(x,y)<.045,gaj?.ferns);
  }
- if(!zim)many(G.krzak,m.low,i===0?podszytPolany(L,w.krzaki):w.krzaki,-.05,swiat);const pa2=[];while(!zim&&pa2.length<560){const y=rnd()*(L+28)-3,o=(rnd()+rnd()+rnd()-1.5)*13;if(Math.abs(o)<1.75||(Math.abs(y-L)<3.5&&Math.abs(o)<3)||Math.abs(y-ter[2])<2.2)continue;const x=cx(y)+o*(jez?1.7:1);if(jez&&ej(x,y)<1.2)continue;pa2.push([x,gz(x,y)-.03,-y,.5+rnd()*.6,rnd()*6.28])}if(!zim)many(G.paproc,m.low,pa2,0,swiat);
+ if(!zim)many(G.krzak,m.low,lasHD?podszytPolany(L,w.krzaki):w.krzaki,-.05,swiat);const pa2=[];while(!zim&&pa2.length<560){const y=rnd()*(L+28)-3,o=(rnd()+rnd()+rnd()-1.5)*13;if(Math.abs(o)<1.75||(Math.abs(y-L)<3.5&&Math.abs(o)<3)||Math.abs(y-ter[2])<2.2)continue;const x=cx(y)+o*(jez?1.7:1);if(jez&&ej(x,y)<1.2)continue;pa2.push([x,gz(x,y)-.03,-y,.5+rnd()*.6,rnd()*6.28])}if(!zim)many(G.paproc,m.low,pa2,0,swiat);
  const kam=[];for(let k=0;k<46;k++){if(jez){for(let q=0;q<60;q++){const x=(rnd()-.5)*66,y=rnd()*82-4,e=ej(x,y);if(e>-1.6&&e<.9&&Math.abs(x)>1.9){kam.push([x,gz(x,y)+.04,-y,.12+rnd()*rnd()*.55,rnd()*6]);break}}continue}const r=ter[3]>0&&k<34,y=r?ter[2]+(rnd()<.5?-1:1)*(1.3+rnd()*.9):rnd()*L,o=r?(rnd()-.5)*16:(rnd()<.5?-1:1)*(1.7+rnd()*5),x=cx(y)+o;kam.push([x,gz(x,y)+.02,-y,.08+rnd()*rnd()*.34,rnd()*6])}if(!zim)many(G.kamien,m.kam,kam,0,swiat);
  rekwizyty(w);noc||=NO.stworz({T,S,U,mat,scene});if(i===6)noc.buduj(w.rek,G.rek.wianek,{y:ter[2],wys:(x,y)=>g0(x,y)-.20},motes.material.uniforms.ph);else noc.schowaj();bramy=w.znaki.filter(z=>z[1]!=='WAHADŁO').map(z=>z[1]==='POD PNIEM'?[z[0],0,3,'Pod pniem',2.0]:[z[0],z[2],1.05,'Przez rozwidlenie',3.2]);if(i===6)bramy=[...w.znaki.map(z=>[z[0],z[2],1.12,'Przez ognisty krąg',2.6,400,.42]),[77,2.15,.8,'Kwiat paproci',1.6,600]];if(zim)bramy=[[64,.2,2.3,'Pod lodowym łukiem',3.9,700],[90,-.5,1.8,'Pod lodowym łukiem',3.0,700]];if(i===5)bramy=[[29,1.30,1.7,'Przez bramę',3.4],[55,-1.35,1.7,'Pod łukiem',3.4],[79,1.15,1.7,'Przez bramę',3.4]];
  const a1=add(geo(w.przeszkody),m.bark,swiat),a2=add(listowie(w.listki),m.lis,swiat);a1.userData.moja=a2.userData.moja=1;
@@ -476,7 +557,7 @@ async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad
  B.position.set(cx(L),gz(cx(L),L),-L);m.kosz.value.set(cx(L),-L);woda.visible=ter[3]>0;woda.position.set(0,0,0);if(ter[3]>0){const p=woda.geometry.attributes.position;if(!woda.userData.z0)woda.userData.z0=Array.from({length:p.count},(_,k)=>p.getZ(k));for(let k=0;k<p.count;k++)p.setZ(k,woda.userData.z0[k]-ter[2]);p.needsUpdate=true}
  reset();ready=true;st.mode='ready';$('nd').textContent=NAZWY[i];tabliczka(i);{const c=(w.rek||[]).find(q=>q[0]==='chata');let d=null;if(c){const a=c[5];d=new T.Vector3(.95,4.5,-.55).applyAxisAngle(up1,a).add(g1.set(c[1],c[2],c[3]))}zi.ustaw(zim,d)}zw.dolek({L,cx,gz:(x,y)=>gz(x,y),HW,jez:!!jez&&!zim,noc:i===6,kol:W.kol,woda:(x,y)=>!!jez&&wWodzie(x,y)})}
 // modele z Blendera: rzutnia, tablica, lawka, glazy, klody, grzyby, ruiny
-let noc=null;function rekwizyty(w){const g={};for(const[n,x,y,z,s,a]of w.rek||[])(g[n]||=[]).push([x,y,z,s,a]);for(const n in g){if(!G.rek[n])continue;const[ge0,mt]=G.rek[n],od=swiat.children.length;if(nr===0&&n==='rzutnia'){
+let noc=null;function rekwizyty(w){const g={};for(const[n,x,y,z,s,a]of w.rek||[])(g[n]||=[]).push([x,y,z,s,a]);for(const n in g){if(!G.rek[n])continue;const[ge0,mt]=G.rek[n],od=swiat.children.length;if((nr===0||nr===4)&&n==='rzutnia'){
  many(ge0,G.tee26.base,g[n],0,swiat);
  many(G.tee26.g,G.tee26.details,g[n],0,swiat);
 }else many(ge0,mt,g[n],0,swiat);if(['muchomor','borowik','galazki','glaz1','pniak'].includes(n))for(const x of swiat.children.slice(od))x.userData.bl=1}m.tab=g.tablica?.[0]}
