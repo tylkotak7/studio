@@ -7,6 +7,20 @@ export function stworz({T,S,mat,scene,geoP,geoS,Z,sypnij,WODA,LISC}){
  // jak glosno i z ktorej strony slychac miejsce (x,z)
  const slych=(c,x,z)=>{const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz)+.01;return[cl(1.15/(1+d*.10),.12,1),cl(dx/d*.8,-.8,.8)]};
  function stado(y,n,typ){const b=R()<.5?-1:1;let k=0;for(let pr=0;pr<60&&k<n;pr++){const Y=y+(R()-.5)*3.2,X=w.cx(Y)+b*(typ==='kaczka'?2.2+R()*2.6:1.5+R()*2.4);if(typ==='kaczka'!==w.woda(X,Y))continue;if(w.kol.some(c=>c[7]==='pien'&&Math.hypot(c[0]-X,c[2]+Y)<c[6]+.35))continue;P.push({typ,x:X,y:typ==='kaczka'?w.HW+.03:w.gz(X,Y)+.055,z:-Y,vx:0,vy:0,vz:0,h:R()*6.28,t:-1,f:R()*6,s:typ==='kaczka'?1.75+R()*.2:1.35+R()*.5,op:.02+R()*.26,g:y,fr:typ==='kaczka'?46:58+R()*16});k++}}
+ // Reserve up to seven unused instances for canopy birds. Use no gameplay RNG.
+ function zGalezi(x,y,z,c){
+  if(!w||noc||w.jez||P.some(b=>b.canopy&&b.t<1.6))return;
+  for(let i=P.length-1;i>=0;i--)if(P[i].canopy&&P[i].t>7)P.splice(i,1);
+  const height=Math.max(w.gz(x,-z)+3.05,y+.65);
+  const count=Math.min(3,MX-P.length);
+  for(let i=0;i<count;i++){
+   const side=i===1?-1:1;
+   P.push({typ:'wrobel',canopy:true,x:x+side*(.35+.24*i),y:height+.23*i,z:z+.14*i,
+    vx:side*.8,vy:.6,vz:-1,h:side*.44,t:0,f:i*2.7,s:1.55+i*.12,
+    op:i*.095,fr:66-i*4,zer:1,cx:side*(2.6+i*.37),cy:2.55+i*.68,cz:-5.5-i*.84});
+  }
+  if(count){const [volume,pan]=slych(c,x,z);Z.ptaki(volume*.72,pan)}
+ }
  function odNowa(){P.length=0;D.on=0;sa.visible=false;if(!w)return;const L=w.L;noc=w.noc;if(noc)return;
   if(w.jez){stado(20,5,'kaczka');stado(44,4,'kaczka');stado(L*.86,6,'wrobel');return}
   stado(L*.24,6,'wrobel');stado(L*.52,7,'wrobel');stado(L*.80,6,'wrobel');
@@ -14,7 +28,7 @@ export function stworz({T,S,mat,scene,geoP,geoS,Z,sypnij,WODA,LISC}){
  // kierunek ucieczki: w bok i do przodu, tam gdzie najmniej pni
  function kier(){let nj=-1,k=0;for(const a of[-.60,-.42,-.26,.26,.42,.60]){const dx=Math.sin(a),dz=-Math.cos(a);let m=9;for(const c of w.kol){if(c[7]!=='pien')continue;const X=c[0]-D.x,Zz=c[2]-D.z,l=X*dx+Zz*dz;if(l<.3||l>26)continue;m=Math.min(m,Math.abs(X*dz-Zz*dx)-c[6])}m=Math.min(m,1.2)+R()*.15;if(m>nj){nj=m;k=a}}return k}
  function sploszSarne(c){if(D.st==='bieg')return;D.st='bieg';D.t=0;D.cel=kier();const[g,p]=slych(c,D.x,D.z);Z.sarna(g,p)}
- return{dolek(o){w=o;odNowa()},odNowa,get P(){return P},get D(){return D},splosz(){sploszSarne({x:D.x,z:D.z+9})},
+ return{zGalezi,dolek(o){w=o;odNowa()},odNowa,get P(){return P},get D(){return D},splosz(){sploszSarne({x:D.x,z:D.z+9})},
   // s = dysk {x,z,y}, leci = czy w powietrzu, c = kamera
   klatka(dt,s,leci,c){if(!w)return;const rob=dt>0;
    if(rob&&leci)for(const b of P)if(b.t<0){const l=-b.z-s.y;if(l<10.5&&l>-2&&Math.abs(b.x-s.x)<6){const G=b.g;let pierw=true;for(const o of P)if(o.g===G&&o.t<0){o.t=0;const bok=(Math.sign(o.x-s.x)||1)*(R()<.35?-1:1);o.cx=bok*(.9+R()*2.6);o.cy=1.7+R()*2.0;o.cz=-(6+R()*5);if(pierw){pierw=false;const[g,p]=slych(c,o.x,o.z);Z.ptaki(g,p)}}break}}

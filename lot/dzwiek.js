@@ -89,3 +89,15 @@ export function wiatr(on){if(on===wiaO&&(!on||wiaG))return;if(on&&!gra())return;
 let kwT=null,kwO=null;
 export function cicho(){clearTimeout(kwT);kwT=null;if(kwO&&A){try{kwO.q.gain.setTargetAtTime(0,A.currentTime,.03);kwO.s.stop(A.currentTime+.15)}catch{}}kwO=null}
 export function powiedz(n,po=0){cicho();kwT=setTimeout(()=>{kwT=null;kwO=graj('k_'+n,1)},po*1000)}
+
+// Szum pnia mija dysk w 0,23 s. Ten sam tor głośności i wyciszenie co reszta gry.
+export function przelot(side,v,d){
+ if(!A||A.state!=='running'||!B.lot_1||!master)return;
+ const t=A.currentTime,s=A.createBufferSource(),g=A.createGain(),f=A.createBiquadFilter();
+ s.buffer=B.lot_1;s.playbackRate.setValueAtTime(1.32,t);s.playbackRate.linearRampToValueAtTime(.77,t+.22);
+ f.type='lowpass';f.frequency.setValueAtTime(4900,t);f.frequency.exponentialRampToValueAtTime(560,t+.22);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.44*Math.min(1,v/17)*(1-d/.75),t+.028);g.gain.linearRampToValueAtTime(0,t+.225);
+ s.connect(f);f.connect(g);
+ if(A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=side*.82;g.connect(p);p.connect(master)}else g.connect(master);
+ s.start(t);s.stop(t+.23);
+}
