@@ -229,11 +229,11 @@ async function start(){
    function pokaz(now){
     const dt=Math.min(.05,(now-prev)/1000);prev=now;
     if(playing){
-     sim(dt*(st.y>9&&st.y<16?.075:st.y>=16?.68:1));draw();
+     sim(dt*(st.y>13&&st.y<20?.075:st.y>=20?.68:1));draw();
      if(st.y>72||!['throw','fly'].includes(st.mode))playing=false;
     }else if(st.mode==='ready'){
-     U.time.value+=dt;const x=cx(13)+.09,h=gz(x,13)+1.26;
-     GRA.rysuj(x,h+.04,-11.8,x,h,-13,49);
+     U.time.value+=dt;const {x,y:h,d}=gaj.firstWeb;
+     GRA.rysuj(x,h+.04,1.14-d,x,h,-d,49);
     }
     requestAnimationFrame(pokaz);
    }
@@ -263,8 +263,8 @@ async function start(){
     miernik?.(dt,false);t+=Math.min(.08,dt);U.time.value=t;
     const k=.5-.5*Math.cos(t*.32);
     if(runo){
-     const x=cx(9)+1.52,h=gz(x,9);
-     GRA.rysuj(x-.45+.46*k,h+.68-.28*k,-7.76,x,h+.74-.34*k,-9,54);
+     const {x,y:h,d}=gaj.firstWeb;
+     GRA.rysuj(x-.19+.39*k,h-.07+.12*k,1.09-d,x,h,-d,50);
     }else if(forestDemo){
      const delta=Math.min(.08,dt);
      camera.position.set(1.7,1.15,-11.8);
