@@ -218,11 +218,12 @@ async function start(){
   const css=document.createElement('style');css.textContent='#next,#domenu,#b-menu{display:none!important}';document.head.append(css);
   await graj(0);
   const forestDemo=new URLSearchParams(location.search).has('las');
-  if(forestDemo||new URLSearchParams(location.search).has('korona')){
+  const runo=new URLSearchParams(location.search).has('runo');
+  if(runo||forestDemo||new URLSearchParams(location.search).has('korona')){
    koniecWstepu();
    const back=document.createElement('a'),url=new URL(location.href);
    const macro=url.searchParams.has('liscie');
-   url.searchParams.delete('las');url.searchParams.delete('korona');url.searchParams.delete('liscie');
+   url.searchParams.delete('runo');url.searchParams.delete('las');url.searchParams.delete('korona');url.searchParams.delete('liscie');
    back.href=url.href;back.textContent='Wróć do gry';back.id='back18';
    back.style.cssText='position:fixed;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10001;padding:10px 16px;color:white;background:#122919db;border-radius:20px;font:bold 14px system-ui;text-decoration:none';
    document.body.append(back);
@@ -239,7 +240,10 @@ async function start(){
     const dt=Math.max(0,(now-previous)/1000);previous=now;
     miernik?.(dt,false);t+=Math.min(.08,dt);U.time.value=t;
     const k=.5-.5*Math.cos(t*.32);
-    if(forestDemo){
+    if(runo){
+     const x=cx(9)+1.52,h=gz(x,9);
+     GRA.rysuj(x-.45+.46*k,h+.68-.28*k,-7.76,x,h+.74-.34*k,-9,54);
+    }else if(forestDemo){
      const delta=Math.min(.08,dt);
      camera.position.set(1.7,1.15,-11.8);
      butterflies(t);
@@ -373,7 +377,7 @@ async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad
  if(zim)G.sw.forEach((d,k)=>{const A=w.swierki.filter(t=>t[5]===k),bl=t=>Math.abs(t[0]-cx(-t[2]))<13.5&&-t[2]<L+16;many(d.p,m.swP,A.filter(bl),0,swiat);many(d.g,m.swG,A.filter(bl),0,swiat);many(d.d,m.swD,A.filter(t=>!bl(t)),0,swiat)});
  if(!zim){
   runo(w);
-  (m.paprocie??=paprocie(T,S,mat))(swiat,L,cx,gz,(x,y)=>jez?ej(x,y)>1.65:g0(x,y)-gz(x,y)<.045);
+  (m.paprocie??=paprocie(T,S,mat))(swiat,L,cx,gz,(x,y)=>jez?ej(x,y)>1.65:g0(x,y)-gz(x,y)<.045,gaj?.ferns);
  }
  if(!zim)many(G.krzak,m.low,w.krzaki,-.05,swiat);const pa2=[];while(!zim&&pa2.length<560){const y=rnd()*(L+28)-3,o=(rnd()+rnd()+rnd()-1.5)*13;if(Math.abs(o)<1.75||(Math.abs(y-L)<3.5&&Math.abs(o)<3)||Math.abs(y-ter[2])<2.2)continue;const x=cx(y)+o*(jez?1.7:1);if(jez&&ej(x,y)<1.2)continue;pa2.push([x,gz(x,y)-.03,-y,.5+rnd()*.6,rnd()*6.28])}if(!zim)many(G.paproc,m.low,pa2,0,swiat);
  const kam=[];for(let k=0;k<46;k++){if(jez){for(let q=0;q<60;q++){const x=(rnd()-.5)*66,y=rnd()*82-4,e=ej(x,y);if(e>-1.6&&e<.9&&Math.abs(x)>1.9){kam.push([x,gz(x,y)+.04,-y,.12+rnd()*rnd()*.55,rnd()*6]);break}}continue}const r=ter[3]>0&&k<34,y=r?ter[2]+(rnd()<.5?-1:1)*(1.3+rnd()*.9):rnd()*L,o=r?(rnd()-.5)*16:(rnd()<.5?-1:1)*(1.7+rnd()*5),x=cx(y)+o;kam.push([x,gz(x,y)+.02,-y,.08+rnd()*rnd()*.34,rnd()*6])}if(!zim)many(G.kamien,m.kam,kam,0,swiat);
