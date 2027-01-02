@@ -2,7 +2,7 @@ import{VERT as MVERT,FRAG as MFRAG}from'./mimika.js';
 import{GLSL as SLADY}from'./slady.js';
 // Wspolny kod: teren, slonce policzone promieniami w Blenderze, tlo lasu i mgla
 export const COMMON=`
-uniform float gaj,gajZ;uniform sampler2D tGaj;uniform sampler2D tPano,tLight,tKor; uniform vec3 cam,sun,disc,kolSun; uniform float time,ln,jes,wiatr; uniform vec4 tor,ter,jez; uniform float lsz,mgla,pat,noc,zima; uniform vec4 gor,bruz; uniform vec2 brs;
+uniform float gaj,gajZ;uniform sampler2D tGaj,tGajOld;uniform vec2 gajBlend;uniform sampler2D tPano,tLight,tKor; uniform vec3 cam,sun,disc,kolSun; uniform float time,ln,jes,wiatr; uniform vec4 tor,ter,jez; uniform float lsz,mgla,pat,noc,zima; uniform vec4 gor,bruz; uniform vec2 brs;
 float cxf(float y){return (tor.x*sin(y/tor.y)+tor.z*sin(y/tor.w))*clamp(y/25.,0.,1.);}
 float ej(vec2 p){float x=p.x,y=-p.y;vec2 h=jez.zw,k=vec2(x-jez.x,y-jez.y)/h;float r=length(k)+1e-4;return (r-1.)*r/(length(k/h)+1e-5)+1.3*sin(x*.21+y*.13)+.5*sin(x*.55-y*.4);}
 float gb(vec2 p){float x=p.x,y=-p.y;return .22*sin(x*.31+y*.17)+.12*sin(y*.43-x*.5)+.05*clamp(abs(x-cxf(y))-3.,0.,22.)+ter.x*sin(y/ter.y)+(gor.x>0.?gor.x*(1.-smoothstep(gor.y,gor.z,y))+gor.w*smoothstep(13.,38.,abs(x-cxf(y))):0.);}
@@ -24,6 +24,14 @@ float crown(vec2 uv,float y){
  vec2 sampleTree=texture2D(tKor,uv).rg;
  return sampleTree.g*smoothstep(.22,.86,sampleTree.r*64.-12.-y);
 }
+// Blend visibility after the depth comparison, so two heights never form a false occluder.
+float branchLight(vec2 uv,float h,vec2 edge){
+ vec2 old=uv+vec2(0.,gajBlend.x);
+ vec2 heights=vec2(texture2D(tGajOld,old).r,texture2D(tGaj,uv).r);
+ vec2 cover=smoothstep(vec2(edge.x),vec2(edge.y),heights-h);
+ vec2 fade=1.-smoothstep(vec2(.38),vec2(.49),abs(vec2(old.y,uv.y)-.5));
+ return mix(cover.x*fade.x,cover.y*fade.y,gajBlend.y);
+}
 float sunVis(vec3 w){float h=max(w.y-g0(w.xz),0.);vec2 q=w.xz-sun.xz*(h/sun.y);h+=g0(w.xz)-g0(q);q=w.xz-sun.xz*(max(h,0.)/sun.y);float v=smoothstep(.185,.315,dot(light(q),vec3(.4,.45,.15)));
  if(zima<.5&&noc<.5){
   vec2 ground=w.xz-sun.xz*w.y/sun.y;
@@ -37,9 +45,9 @@ float sunVis(vec3 w){float h=max(w.y-g0(w.xz),0.);vec2 q=w.xz-sun.xz*(h/sun.y);h
  if(gaj>0.){
    vec2 proj=w.xz-sun.xz*w.y/sun.y;
    vec2 tc=(proj-vec2(2.,gajZ))/vec2(22.,38.)+.5;
-   if(all(lessThan(abs(tc-.5),vec2(.499)))){
-    float shade=smoothstep(.04,.18,texture2D(tGaj,tc).r*16.-4.-w.y);
-    v*=1.-.84*shade*gaj*(1.-smoothstep(.38,.49,abs(tc.y-.5)));
+   if(abs(tc.x-.5)<.499&&abs(tc.y-.5)<.61){
+    float shade=branchLight(tc,(4.+w.y)/16.,vec2(.04,.18)/16.);
+    v*=1.-.84*shade*gaj;
    }
  }
  float t=(disc.y-w.y)/sun.y;if(t>0.)v*=1.-.9*smoothstep(.135+t*.012,.09-min(t*.01,.05),length(w.xz+sun.xz*t-disc.xz));return v;}
@@ -429,7 +437,7 @@ frag:COMMON+`varying float odprysk;varying vec3 lp,wp,wn;uniform float blurS,moc
  float openSky=smoothstep(.12,.38,canopy);
  if(gaj>.5){
   vec2 spot=(wp.xz+Rg.xz*4.2/(.48+Rg.y)-vec2(2.,gajZ))/vec2(22.,38.)+.5;
-  float branches=smoothstep(.28,.65,texture2D(tGaj,spot).r);
+  float branches=branchLight(spot,0.,vec2(.28,.65));
   openSky*=1.-.78*branches;
   od=mix(vec3(.075,.115,.049),od,.21+.79*openSky);
  }
