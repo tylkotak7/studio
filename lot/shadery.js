@@ -449,9 +449,28 @@ export const wings={vert:COMMON+V+`uniform float fl;void main(){${INS} rnd=fract
  if(wake19.z>.5)beat=time*(19.+float(gl_InstanceID)*2.)+sin(time*4.+float(gl_InstanceID));
  p.y+=abs(p.x)*sin(beat)*.9;vec4 w=M*vec4(p,1.);wp=w.xyz;wn=vec3(0,1,0);vuv=position.xz;gl_Position=projectionMatrix*viewMatrix*w;}`,frag:COMMON+BUMP+V+`uniform vec3 color;void main(){vec2 q=vuv;float kr=smoothstep(.024,.031,length(q*vec2(1.,1.15)))+smoothstep(.0035,.002,abs(q.x));vec3 c=(rnd<.34?color:rnd<.67?vec3(.92,.88,.70):vec3(.20,.42,.85))*(1.-.85*clamp(kr,0.,1.));c=c*(.5+kolSun*sunVis(wp)*1.2);gl_FragColor=vec4(fogged(c,wp),1.);}`};
 export const bitStary={vert:COMMON+V+`attribute vec3 kol;varying vec3 kk;void main(){${INS} vec4 w=M*vec4(position,1.);wp=w.xyz;kk=kol;gl_Position=projectionMatrix*viewMatrix*w;}`,frag:COMMON+BUMP+V+`varying vec3 kk;void main(){gl_FragColor=vec4(fogged(kk*(.6+kolSun*sunVis(wp)*1.3),wp),1.);}`};
-export const sky={vert:COMMON+`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,frag:COMMON+`varying vec3 d;void main(){vec3 n=normalize(d);float s=max(dot(n,sun),0.);if(noc>.5){vec3 c=pano(n,0.);float ja=smoothstep(.09,.17,c.b);vec3 a=n*165.;vec3 f=floor(a),r=fract(a)-.5;float h=fract(sin(dot(f,vec3(12.99,78.23,37.72)))*43758.5);c+=ja*smoothstep(.975,1.,h)*smoothstep(.30,.02,length(r))*vec3(.9,1.,1.2)*(1.1+.6*sin(time*2.5+h*900.));
+export const sky={vert:COMMON+`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,frag:COMMON+`uniform sampler2D clouds;varying vec3 d;void main(){vec3 n=normalize(d);float s=max(dot(n,sun),0.);if(noc>.5){vec3 c=pano(n,0.);float ja=smoothstep(.09,.17,c.b);vec3 a=n*165.;vec3 f=floor(a),r=fract(a)-.5;float h=fract(sin(dot(f,vec3(12.99,78.23,37.72)))*43758.5);c+=ja*smoothstep(.975,1.,h)*smoothstep(.30,.02,length(r))*vec3(.9,1.,1.2)*(1.1+.6*sin(time*2.5+h*900.));
  vec3 e1=normalize(cross(vec3(0.,1.,0.),sun)),e2=cross(sun,e1);vec2 q=vec2(dot(n,e1),dot(n,e2))/.047;float m=s>0.?length(q):9.;float pl=.5+.5*sin(q.x*3.1+sin(q.y*4.3))*sin(q.y*2.7+1.3*sin(q.x*2.1)+.8);vec3 k=vec3(1.55,1.62,1.70)*(.60+.40*smoothstep(.25,.75,pl))*(1.-.25*m*m);c=mix(c,k*.72,smoothstep(1.,.965,m)*step(.02,ja+.6));c+=vec3(.30,.42,.62)*(exp(-max(m-1.,0.)*1.3)*.22+exp(-m*.25)*.12);gl_FragColor=vec4(c,0.);return;}
- gl_FragColor=vec4(pano(n,0.)+kolSun*(pow(s,400.)*3.+smoothstep(.9993,.9998,s)*16.),0.);}`};
+vec3 skyColor=pano(n,0.);
+ float glare=pow(s,400.)*3.+smoothstep(.9993,.9998,s)*16.;
+ if(gaj>.5&&n.y>.25){
+  // Continuous projection across the zenith, with two wind speeds.
+  vec2 p=n.xz*(.59/(.38+n.y));
+  vec2 uv=p+vec2(.33,.51)+vec2(.0016,.00055)*time;
+  float fine=texture2D(clouds,uv*3.46-time*.002).r;
+  float v=texture2D(clouds,uv).r+.32*(fine-.5);
+  float cover=smoothstep(.605,.79,v);
+  float lit=texture2D(clouds,uv+sun.xz*.043).r;
+  float rim=clamp(.65+(v-lit)*2.1-.58*smoothstep(.72,.99,v),0.,1.);
+  vec3 air=mix(vec3(.71,.85,1.02),vec3(.042,.265,.78),smoothstep(.16,.84,n.y));
+  air+=kolSun*(.17*pow(s,6.)+.38*pow(s,32.));
+  vec3 cloud=mix(vec3(.46,.555,.68),vec3(1.47,1.44,1.32),rim);
+  cloud+=kolSun*pow(s,10.)*(.25+1.05*(1.-cover));
+  float blend=smoothstep(.25,.58,n.y);
+  skyColor=mix(skyColor,mix(air,cloud,cover),blend);
+  glare*=1.-.88*blend*cover;
+ }
+ gl_FragColor=vec4(skyColor+kolSun*glare,0.);}`};
 const Q=`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 export const bright={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0);for(int i=0;i<2;i++)for(int j=0;j<2;j++)c+=min(texture2D(t,u+(vec2(i,j)-.5)*px*2.).rgb,vec3(5.));c*=.25;if(zle(c))c=vec3(0.);gl_FragColor=vec4(c*smoothstep(.75,1.5,dot(c,vec3(.3,.5,.2))),1.);}`};
 export const down={vert:Q,frag:`bool zle(vec3 c){return !(c.x>=0.&&c.x<1e4&&c.y>=0.&&c.y<1e4&&c.z>=0.&&c.z<1e4);}varying vec2 u;uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0);for(int i=0;i<2;i++)for(int j=0;j<2;j++)c+=min(texture2D(t,u+(vec2(i,j)-.5)*px*2.).rgb,vec3(4.));if(zle(c))c=vec3(0.);gl_FragColor=vec4(c*.25,1.);}`};
