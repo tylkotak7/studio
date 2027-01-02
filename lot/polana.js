@@ -233,6 +233,10 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length,disc,barkM
    float flash=pow(max(0.,dot(-v,sun)),32.)*s*smoothstep(2.5,4.,wp.y);
    color+=kolSun*vec3(1.5,1.04,.43)*flash*(.26+.74*abs(dot(n,sun)))*bladeTex.g;
    color+=al*vec3(1.6,1.12,.34)*s*back*bladeTex.g*(1.-vein*.78);
+   float crown=smoothstep(1.8,3.4,wp.y-gz(wp.xz));
+   vec3 tint=mix(vec3(.69,.86,1.14),vec3(1.04,1.02,.85),smoothstep(.108,.214,al.g));
+   color*=mix(vec3(1.),tint*(.72+.28*s),crown);
+   color/=1.+.38*crown*max(0.,color.g-.55);
    color*=mix(.60,1.,smoothstep(.0,.32,wp.y-gz(wp.xz)));
   #else
    color*=.86+.22*fract(sin(dot(floor(wp*110.),vec3(3.1,8.7,1.2)))*245.7);
