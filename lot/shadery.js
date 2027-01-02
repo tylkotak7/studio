@@ -149,6 +149,9 @@ export const bark={vert:COMMON+V+vs,frag:COMMON+BUMP+V+`uniform sampler2D tBark;
   t=mix(t,vec3(.265,.257,.177)*(.65+.7*grain),pale*.68*nearB);
   t*=1.+nearB*(.32*peel-.13*(1.-ridges));
   n=bump(n,wp,nearB*(mask*(.009*lip-.009*core)+.002*peel+.0013*pale));
+  float darkBase=(1.-smoothstep(.10,.97,h+.22*warp))*nearB;
+  float fissure=(1.-ridges)*smoothstep(.15,.7,1.-grain);
+  t*=mix(vec3(1.),vec3(.75,.71,.64),darkBase)*(1.+nearB*(.21*(rough-.45)-.32*fissure));
   t+=.11*gaj*nearB*pow(max(0.,dot(n,normalize(sun-v))),mix(60.,5.,rough))*(1.-rough);
  }
 #endif
@@ -190,12 +193,27 @@ void main(){float y=q.y*.5+.5,t=time*1.0+f*37.;vec2 p=vec2(q.x*1.7,y*2.1-t*1.9);
  vec3 c=mix(vec3(1.6,.22,.02),vec3(2.9,1.05,.12),smoothstep(.05,.45,g));c=mix(c,vec3(3.6,2.5,.95),smoothstep(.50,.95,g));c=mix(c,vec3(.25,.45,1.6),smoothstep(.13,.0,y)*.45*step(sz,.3));gl_FragColor=vec4(c*a,a*.55);}`};
 export const poswiata={vert:COMMON+`attribute vec4 og;varying vec2 q;varying float f;void main(){vec3 w0=(modelMatrix*vec4(og.xyz,1.)).xyz;w0.y+=og.w*.45;vec4 v=viewMatrix*vec4(w0,1.);v.xy+=position.xy*(.9+og.w*2.3);v.z+=.3;q=position.xy;f=(.85+.15*sin(time*11.+og.x*9.)*sin(time*7.3+og.z*5.))*smoothstep(.4,2.5,-v.z)*(og.w<.55?.30:1.);gl_Position=projectionMatrix*v;}`,frag:`varying vec2 q;varying float f;void main(){float r=length(q);float a=pow(max(1.-r,0.),2.6);gl_FragColor=vec4(vec3(1.,.36,.07)*a*f*.34,1.);}`};
 export const iskry={vert:COMMON+`attribute vec4 og;attribute vec3 los;varying float a;uniform float ph;void main(){float t=fract(time*(.28+.30*los.x)+los.y);vec3 p=(modelMatrix*vec4(og.xyz,1.)).xyz;float s=og.w;p.y+=s*(.3+t*(2.2+1.6*los.z));p.x+=(los.x-.5)*s*.5+sin(t*7.+los.y*30.)*.16*s*t*2.;p.z+=(los.z-.5)*s*.5+cos(t*6.+los.x*30.)*.16*s*t*2.;vec4 v=viewMatrix*vec4(p,1.);a=(1.-t)*smoothstep(0.,.08,t)*step(.25,s);gl_Position=projectionMatrix*v;gl_PointSize=clamp(ph*.013*(1.-.5*t)/-v.z,1.,ph*.012);}`,frag:`varying float a;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(3.2,1.15,.22)*a*smoothstep(.5,.1,r),1.);}`};
-export const card={vert:COMMON+V+`void main(){${INS} vec4 w=M*vec4(position,1.);float h=max(position.y,0.);float g=podmuch(w.xz);float k=length(position.xz)*.017+h*.0016;vec3 s=vec3(sin(time*1.5+w.x*1.3+w.y*.9),.7*sin(time*2.1+w.z*1.7+w.x),cos(time*1.3+w.z*1.1))*k*(.45+.7*g);w.xyz+=s;w.xyz+=normal*sin(time*5.+w.x*9.+w.z*7.)*.004*g;
+// Stable local crown depth and hue, independent of wind and camera motion.
+const crownV='varying vec3 crownData;';
+export const card={vert:COMMON+V+crownV+`void main(){${INS} vec4 w=M*vec4(position,1.);float h=max(position.y,0.);float g=podmuch(w.xz);float k=length(position.xz)*.017+h*.0016;vec3 s=vec3(sin(time*1.5+w.x*1.3+w.y*.9),.7*sin(time*2.1+w.z*1.7+w.x),cos(time*1.3+w.z*1.1))*k*(.45+.7*g);w.xyz+=s;w.xyz+=normal*sin(time*5.+w.x*9.+w.z*7.)*.004*g;
  if(wake19.z>.5)w.xz+=vec2(.105,.048)*g*g*smoothstep(1.,5.,h);
+ float radius=length(position.xz);
+ crownData=vec3(smoothstep(.35,3.8,radius),fract(dot(M[3].xz,vec2(.738,.437))),
+ .5+.5*sin(position.x*2.7+position.z*1.72+position.y*2.1));
  wp=w.xyz;wn=normalize(mat3(M)*normal);vuv=uv;rnd=fract(M[3][0]*5.31+M[3][2]*2.17+floor(uv.x*2.)*.37+floor(uv.y*2.)*.21);gl_Position=projectionMatrix*viewMatrix*w;}`,
-frag:COMMON+BUMP+V+`uniform sampler2D tLeaf;uniform float shade,siz;void main(){vec4 t=texture2D(tLeaf,vuv);vec2 dx=dFdx(vuv*siz),dy=dFdy(vuv*siz);float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));float a=t.a*(1.+lod*.2);vec3 v=normalize(wp-cam);vec3 gn=normalize(cross(dFdx(wp),dFdy(wp))+vec3(0.,1e-9,0.));a*=smoothstep(.04,.24,abs(dot(gn,v)));a*=smoothstep(.6,1.7,length(wp-cam));{vec3 dd=disc-cam;float tt=dot(wp-cam,dd)/dot(dd,dd);if(tt>0.&&tt<1.02)a*=smoothstep(.10,.34,length(wp-cam-dd*tt)+step(1.,wp.y-gz(wp.xz)-1.8));}
+frag:COMMON+BUMP+V+crownV+`uniform sampler2D tLeaf;uniform float shade,siz;void main(){vec4 t=texture2D(tLeaf,vuv);vec2 dx=dFdx(vuv*siz),dy=dFdy(vuv*siz);float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));float a=t.a*(1.+lod*.2);vec3 v=normalize(wp-cam);vec3 gn=normalize(cross(dFdx(wp),dFdy(wp))+vec3(0.,1e-9,0.));a*=smoothstep(.04,.24,abs(dot(gn,v)));a*=smoothstep(.6,1.7,length(wp-cam));{vec3 dd=disc-cam;float tt=dot(wp-cam,dd)/dot(dd,dd);if(tt>0.&&tt<1.02)a*=smoothstep(.10,.34,length(wp-cam-dd*tt)+step(1.,wp.y-gz(wp.xz)-1.8));}
  a=(a-.42)/max(fwidth(a),.001)+.5;if(a<.05)discard;float s=max(dot(v,sun),0.),h=wp.y-gz(wp.xz);vec3 b=lisc(t.rgb,rnd);vec3 n=normalize(wn);float sv=sunVis(wp);float nl=dot(n,sun);
  vec3 c=b*shade*(.20+.26*clamp(h*.1,0.,1.)+.10*n.y);c+=b*kolSun*sv*(1.05*max(nl,0.)+.55+3.3*pow(s,3.));c*=.55+.45*smoothstep(0.,.5,h);
+ if(gaj>.5){
+  float crowns=smoothstep(1.4,3.4,h);
+  float exposed=mix(.56+.36*crownData.z,clamp(.65*crownData.x+.25*crownData.z+.1*max(n.y,0.),0.,1.),crowns);
+  float tintLeaf=.66*crownData.y+.22*crownData.z+.12*rnd;
+  vec3 tone=mix(vec3(.57,.84,1.22),vec3(1.07,1.03,.86),tintLeaf);
+  c*=tone*mix(.52,1.13,exposed);
+  c+=b*vec3(.029,.053,.085)*(1.-sv);
+  float lum=dot(c,vec3(.28,.62,.10));
+  c/=1.+.47*max(0.,lum-.39);
+ }
  gl_FragColor=vec4(fogged(c,wp),clamp(a,0.,1.));}`};
 // Jedna bezszwowa tekstura gruntu na całą grę. Lokalny generator nie zmienia map.
 export function gleba(T){
