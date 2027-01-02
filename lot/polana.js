@@ -327,7 +327,7 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length,disc,barkM
   obj.userData.moja=true;world.add(obj);return obj;
  }
  const silkFX=pajeczyny(T,disc,layer(silk,true),webs);const swarm=layer(dust,false);
- return {ferns,silkFX,firstWeb:webs[0],
+ return {ferns,silkFX,firstWeb:webs[0],secondWeb:webs[1],
   update(R,z,quality){
    swarm.geometry.setDrawRange(0,Math.floor(dust.length/3*(quality<.65?.55:1)));
    scans.update(z,quality);litter.update(z,quality);flowers.update(z);pines.update(z);bells.update(z);
