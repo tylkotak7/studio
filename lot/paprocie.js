@@ -27,7 +27,7 @@ export function paprocie(T,S,mat){
  }`,
  frag:S.COMMON+`varying vec3 wp,col;void main(){gl_FragColor=vec4(fogged(col,wp),1.);}`
  },{side:T.DoubleSide});
- return (world,L,cx,gz,dry)=>{
+ return (world,L,cx,gz,dry,patches=[])=>{
   const o=new T.Object3D();
   let seed=412+L;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -41,6 +41,15 @@ export function paprocie(T,S,mat){
     for(let i=0;i<8;i++){
      o.rotation.set(0,i*2.4+x,'YXZ');o.rotateZ(.035*i+.13*rand());
      o.scale.setScalar(size*(.82+.30*rand())*(1-i*.044));
+     o.updateMatrix();list.push(o.matrix.clone());
+    }
+   }
+   for(const [x,y] of patches){
+    if(y<z||y>=z+8||!dry(x,y))continue;
+    o.position.set(x,gz(x,y)-.015,-y);
+    for(let i=0;i<10;i++){
+     o.rotation.set(0,i*2.4+x,'YXZ');o.rotateZ(.056*i);
+     o.scale.setScalar(.68+.32*Math.sin(i*1.65+x));
      o.updateMatrix();list.push(o.matrix.clone());
     }
    }
