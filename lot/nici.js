@@ -62,9 +62,9 @@ export function pajeczyny(T,disc,web,webs){
    const phase=time*(14+i)+i*4.3;
    for(let j=0;j<=steps;j++){
     const u=j/steps;
-    const x=Math.sin(a)*.104+u*(.012*Math.sin(phase-u*7)+side*.009)+side*off*.26;
+    const x=Math.sin(a)*.0996+u*(.012*Math.sin(phase-u*7)+side*.009)+side*off*.26;
     const y=.004+u*(.025+i*.005+.009*Math.sin(phase-u*6))+.01*Math.sin(u*3.14)+off*.46;
-    const z=-.104*Math.cos(a)+u*(.037+i*.004)+off*.42;
+    const z=-.0996*Math.cos(a)+u*(.037+i*.004)+off*.42;
     if(j)buf.setXYZ(n++,x,y,z);
     if(j<steps)buf.setXYZ(n++,x,y,z);
    }
