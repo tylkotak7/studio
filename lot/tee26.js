@@ -41,6 +41,20 @@ export function tee(T,S,mat){
   shadow.addColorStop(0,'#1c1309ba');shadow.addColorStop(1,'#1c130900');
   ctx.fillStyle=shadow;ctx.fillRect(X-R,Y-R,2*R,2*R);
  }
+ // Bake the nap into green. Red keeps grit and fastener shadows on the frame.
+ const pixels=ctx.getImageData(0,0,c.width,c.height),data=pixels.data;
+ for(let y=86;y<1450;y+=3){
+  const lean=Math.sin(y*.028)*1.5;
+  for(let x=69;x<697;x+=2){
+   const start=x+(rand()*3|0),row=y+(rand()*3|0);
+   const length=3+(rand()*7|0),dx=lean+rand()*6-3,shade=46+rand()*121;
+   for(let h=0;h<length;h++){
+    const t=h/length,i=4*((row-h)*768+start+Math.round(dx*t*t));
+    data[i+1]=shade*(.52+t);
+   }
+  }
+ }
+ ctx.putImageData(pixels,0,0);
  const tex=new T.CanvasTexture(c);tex.flipY=false;tex.anisotropy=4;
  const common='varying vec3 worldP,localP,norm,pigment;';
  const material=detail=>mat({
@@ -64,23 +78,39 @@ export function tee(T,S,mat){
    vec2 q=vec2(abs(p.x)-.795,abs(p.y-.175)-1.725);
    float edge=max(q.x,q.y);
    vec2 uv=(p+vec2(1.,1.8))/vec2(2.,4.);
-   float grain=texture2D(grit,uv).r;
+   vec2 surface=texture2D(grit,uv).rg;
+   float grain=surface.r;
    float pores=texture2D(grit,uv*.47).r;
    float dirt=zn(p*4.)*.52+zn(p*13.)*.31+zn(p*36.)*.17;
    float wear=1.-smoothstep(.0,.32,abs(edge));
    float mottling=zn(p*2.8+vec2(2.,5.))*.65+zn(p*9.)*.35;
    float rim=1.-smoothstep(.001,.017,abs(edge));
-   al=mix(vec3(.185,.174,.144),vec3(.39,.36,.30),mottling);
-   al*=.64+.66*dirt+.17*(1.-wear);
-   al*=mix(vec3(1.),vec3(.34,.30,.18),wear*smoothstep(.35,.8,dirt));
-   al*=1.+(pores-.5)*.72;
+   // Flattened fibres and dusty pivot patch on the throwing side.
+   float pivot=length((p-vec2(.13,-.96))*vec2(1.35,1.))+.26*(dirt-.5);
+   float worn=(1.-smoothstep(.06,.64,pivot))*.78;
+   float nap=surface.g;
+   al=mix(vec3(.012,.049,.032),vec3(.078,.188,.083),mottling);
+   al=mix(al,vec3(.13,.135,.062),worn);
+   al*=.65+.65*dirt;
+   al*=mix(vec3(1.),vec3(.48,.39,.26),wear*smoothstep(.35,.8,dirt));
+   // Faded ochre alignment chevrons, narrow side stitching.
+   float chevron=abs(p.y+1.36-abs(p.x)*.59);
+   float ink=min(chevron,abs(p.y+1.19-abs(p.x)*.59));
+   float paint=(1.-smoothstep(.021,.029,ink))*(1.-smoothstep(.203,.214,abs(p.x)));
+   float stitch=1.-smoothstep(.008,.015,abs(edge+.065));
+   al=mix(al,vec3(.67,.405,.055),max(.76*stitch,paint)*smoothstep(.16,.56,dirt+.26*(nap-.4)));
+   al*=(.45+1.53*nap)*(.84+.32*pores);
+   grain=mix(.5,grain,.44);
    if(edge>0.){
+    grain=surface.r;
     vec2 pl=q.x>q.y?p:p.yx;
     float knot=zn(pl*vec2(8.,3.));
     float stripe=zn(vec2(pl.x*165.+knot*4.,pl.y*3.));
     float fibres=sin(pl.x*965.+knot*16.+stripe*4.);
     al=mix(vec3(.065,.033,.016),vec3(.32,.204,.102),stripe*.66+knot*.34);
-    al*=.88+.12*fibres;
+    al*=.78+.22*fibres;
+    float seam=abs(abs(p.y-.175)-1.725);
+    if(q.x>q.y)al*=.32+.68*smoothstep(.002,.012,seam);
     al*=.52+.58*dirt;
     rough=.67;
    }
