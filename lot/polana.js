@@ -94,59 +94,10 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length,disc){
  const silk=[],dust=[],ferns=[],webs=[];
  for(let d=9;d<length-4;d+=12+roll()*6){
   const side=d===9?1:roll()<.5?-1:1;
-  const x=cx(d)+side*(d===9?1.52:1.55+roll()*.8),h=gz(x,d);
-  const local=(a,b,c=0)=>new V(x+a,h+b,-d+c);
+  const x=cx(d)+side*(d===9?1.52:1.55+roll()*.8);
   const ground=(a,c)=>new V(x+a,gz(x+a,d-c)+.009,-d+c);
   ferns.push([x-.38,d+.13],[x+.42,d-.16]);
-  // Two forked stems support a sloping orb web.
-  const size=.21+roll()*.07;
-  for(const sign of [-1,1]){
-   const fork=local(sign*size,.66);
-   stick(ground(sign*.36,0),fork,.018);
-   stick(fork,local(sign*size,1.08,-.035),.009);
-   const tip=local(sign*size,1.08,-.035);
-   stick(tip,local(sign*(size+.09),1.19,-.06),.005);
-   stick(tip,local(sign*(size-.04),1.16,.025),.004);
-   stick(fork,local(sign*.39,.86,.06),.007);
-  }
-  web(d,x,h,size);
- }
- // Long support threads span the flight corridor without rigid obstacles.
- for(const [d,offset,height] of [[13,.09,1.26],[46,-.74,1.42],[84,.65,1.17],[118,-.18,1.32]]){
-  if(d>=length-4)continue;
-  const x=cx(d)+offset;
-  web(d,x,gz(x,d)+height-.78,.275,true);
- }
- function web(d,x,h,size,high=false){
-  const start=silk.length;
-  const local=(a,b,c=0)=>new V(x+a,h+b,-d+c);
-  const hub=local(.014,.772,.008);
-  const nodes=Array.from({length:16},(_,i)=>{
-   const a=i*Math.PI/8;
-   return local(size*Math.cos(a),.78+.198*Math.sin(a),-.02*Math.sin(a));
-  });
-  const line=(a,b)=>silk.push(...a.toArray(),...b.toArray());
-  for(let i=0;i<16;i++){
-   const a=nodes[i],b=nodes[(i+1)%16];
-   line(hub,a);
-   if(high&&i%4===2){
-    const px=x+Math.sign(a.x-x)*1.84;
-    const anchor=new V(px,gz(px,d),-d);
-    if(i<8){
-     const top=anchor.clone().add(new V(0,2.1,0));
-     stick(anchor,top,.019);line(a,top);
-    }else line(a,anchor);
-   }else if(i%4===2)line(a,local(Math.sign(a.x-x)*size,i<8?.984:.66,i<8?-.027:0));
-   for(let j=1;j<=9;j++){
-    const r=j/9;
-    const p=hub.clone().lerp(a,r),q=hub.clone().lerp(b,r);
-    const mid=p.clone().lerp(q,.5).lerp(hub,.04);mid.y-=.002;
-    line(p,mid);line(mid,q);
-   }
-  }
-  webs.push({start,end:silk.length,d,x,y:h+.78,size,time:0});
-  if(high)return;
-  const ground=(a,c)=>new V(x+a,gz(x+a,d-c)+.009,-d+c);
+  roll(); // Keep the original litter distribution.
   // Split deadwood with a pale, freshly snapped end.
   for(let i=0;i<6;i++){
    const a=roll()-.5,c=roll()*2-1;
@@ -156,6 +107,53 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length,disc){
    stick(tip,tip.clone().add(new V(.016,.006,.003)),.012);
    wood.at(-1)[1].setRGB(.55,.32,.13);
   }
+ }
+ // Two shaded gaps. The inner support is an existing mature trunk.
+ for(const d of [17,100]){
+  const trunk=trees.find(t=>t[6]&&Math.abs(t[2]+d)<.05&&Math.abs(t[0]-cx(d))<.7);
+  if(!trunk)continue;
+  const x=trunk[0]+.49,h=gz(x,d)+(d===17?1.26:1.13);
+  const local=(u,v,z=0)=>new V(x+u,h+v,-d+z);
+  const root=local(.43,gz(x+.43,d)-h-.045);
+  const stem=[root,local(.363,-.49,.045),local(.32,-.13,.018),local(.341,.19,-.016),
+   local(.42,.55,-.03),local(.395,.97,-.07),local(.49,1.43,-.14),local(.45,1.93,-.09)];
+  for(let i=1;i<stem.length;i++)stick(stem[i-1],stem[i],.069-.007*i);
+  for(let i=0;i<17;i++){
+   const j=4+i%4,ang=i*2.4+d;
+   const tip=stem[j].clone().addScaledVector(dir(ang),.27+rand()*.36);
+   tip.y+=.21+rand()*.27;
+   stick(stem[j],tip,.014);
+   for(let f of [-1,1]){
+    const twig=tip.clone().addScaledVector(dir(ang+f*.79),.23);
+    twig.y+=.14;stick(tip,twig,.006);
+    for(let n=0;n<6;n++)leaf(tip.clone().lerp(twig,n/5),1.57-ang+(n%2?1:-1),rand()-.5,.12+rand()*.08,[.105,.195,.022]);
+   }
+  }
+  const start=silk.length,size=.218;
+  const hub=local(-.017,-.014,.007);
+  const line=(a,b)=>silk.push(...a.toArray(),...b.toArray());
+  const nodes=Array.from({length:20},(_,i)=>{
+   const a=i*Math.PI/10+.037*Math.sin(i*4+d);
+   const v=.198*Math.sin(a)*(.97+.03*Math.cos(i*3));
+   return local(size*Math.cos(a),v,-v*.101);
+  });
+  for(let i=0;i<nodes.length;i++){
+   const a=nodes[i],b=nodes[(i+1)%nodes.length];
+   line(hub,a);
+   if([2,8,12,18].includes(i)){
+    const upper=i<10;
+    const end=i===2||i===18?stem[upper?3:2]:local(-.37,upper?.16:-.155);
+    const mid=a.clone().lerp(end,.5);mid.y-=.008;
+    line(a,mid);line(mid,end);
+   }
+   for(let j=1;j<=10;j++){
+    const r=j/10;
+    const p=hub.clone().lerp(a,r),q=hub.clone().lerp(b,r);
+    const mid=p.clone().lerp(q,.5).lerp(hub,.028);mid.y-=.001;
+    line(p,mid);line(mid,q);
+   }
+  }
+  webs.push({start,end:silk.length,d,x,y:h,size,time:0});
  }
  seed=priorSeed;
  const geo=new T.BufferGeometry(),pos=[],uv=[],faces=[];
@@ -307,7 +305,7 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length,disc){
   obj.userData.moja=true;world.add(obj);return obj;
  }
  const silkFX=pajeczyny(T,disc,layer(silk,true),webs);const swarm=layer(dust,false);
- return {ferns,silkFX,
+ return {ferns,silkFX,firstWeb:webs[0],
   update(R,z,quality){
    swarm.geometry.setDrawRange(0,Math.floor(dust.length/3*(quality<.65?.55:1)));
    scans.update(z,quality);litter.update(z,quality);flowers.update(z);pines.update(z);bells.update(z);
