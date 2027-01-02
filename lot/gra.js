@@ -420,8 +420,15 @@ function dalszyLas(length,types){
  }
  return rows;
 }
-function podszytZaKoszem(length,existing){
+function podszytPolany(length,existing){
  const list=existing.slice();
+ // Patchy groups frame the approach. Leave the playing line and sign clear.
+ for(const [x,d,count] of [[-3.1,4.8,4],[2.76,6.8,4],[-2.8,10.3,5],[4.4,13.3,4],[-2.1,16.7,3]]){
+  for(let j=0;j<count;j++){
+   const a=x+.73*Math.sin(j*2.38+d),b=d+.96*Math.cos(j*2.18);
+   list.push([a,gz(a,b),-b,.48+.68*(.5+.5*Math.sin(j*3.79+d)),d+j*2.4]);
+  }
+ }
  let seed=501;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  for(let i=0;i<26;i++){
@@ -461,7 +468,7 @@ async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad
   runo(w);
   (m.paprocie??=paprocie(T,S,mat))(swiat,L,cx,gz,(x,y)=>jez?ej(x,y)>1.65:g0(x,y)-gz(x,y)<.045,gaj?.ferns);
  }
- if(!zim)many(G.krzak,m.low,i===0?podszytZaKoszem(L,w.krzaki):w.krzaki,-.05,swiat);const pa2=[];while(!zim&&pa2.length<560){const y=rnd()*(L+28)-3,o=(rnd()+rnd()+rnd()-1.5)*13;if(Math.abs(o)<1.75||(Math.abs(y-L)<3.5&&Math.abs(o)<3)||Math.abs(y-ter[2])<2.2)continue;const x=cx(y)+o*(jez?1.7:1);if(jez&&ej(x,y)<1.2)continue;pa2.push([x,gz(x,y)-.03,-y,.5+rnd()*.6,rnd()*6.28])}if(!zim)many(G.paproc,m.low,pa2,0,swiat);
+ if(!zim)many(G.krzak,m.low,i===0?podszytPolany(L,w.krzaki):w.krzaki,-.05,swiat);const pa2=[];while(!zim&&pa2.length<560){const y=rnd()*(L+28)-3,o=(rnd()+rnd()+rnd()-1.5)*13;if(Math.abs(o)<1.75||(Math.abs(y-L)<3.5&&Math.abs(o)<3)||Math.abs(y-ter[2])<2.2)continue;const x=cx(y)+o*(jez?1.7:1);if(jez&&ej(x,y)<1.2)continue;pa2.push([x,gz(x,y)-.03,-y,.5+rnd()*.6,rnd()*6.28])}if(!zim)many(G.paproc,m.low,pa2,0,swiat);
  const kam=[];for(let k=0;k<46;k++){if(jez){for(let q=0;q<60;q++){const x=(rnd()-.5)*66,y=rnd()*82-4,e=ej(x,y);if(e>-1.6&&e<.9&&Math.abs(x)>1.9){kam.push([x,gz(x,y)+.04,-y,.12+rnd()*rnd()*.55,rnd()*6]);break}}continue}const r=ter[3]>0&&k<34,y=r?ter[2]+(rnd()<.5?-1:1)*(1.3+rnd()*.9):rnd()*L,o=r?(rnd()-.5)*16:(rnd()<.5?-1:1)*(1.7+rnd()*5),x=cx(y)+o;kam.push([x,gz(x,y)+.02,-y,.08+rnd()*rnd()*.34,rnd()*6])}if(!zim)many(G.kamien,m.kam,kam,0,swiat);
  rekwizyty(w);noc||=NO.stworz({T,S,U,mat,scene});if(i===6)noc.buduj(w.rek,G.rek.wianek,{y:ter[2],wys:(x,y)=>g0(x,y)-.20},motes.material.uniforms.ph);else noc.schowaj();bramy=w.znaki.filter(z=>z[1]!=='WAHADŁO').map(z=>z[1]==='POD PNIEM'?[z[0],0,3,'Pod pniem',2.0]:[z[0],z[2],1.05,'Przez rozwidlenie',3.2]);if(i===6)bramy=[...w.znaki.map(z=>[z[0],z[2],1.12,'Przez ognisty krąg',2.6,400,.42]),[77,2.15,.8,'Kwiat paproci',1.6,600]];if(zim)bramy=[[64,.2,2.3,'Pod lodowym łukiem',3.9,700],[90,-.5,1.8,'Pod lodowym łukiem',3.0,700]];if(i===5)bramy=[[29,1.30,1.7,'Przez bramę',3.4],[55,-1.35,1.7,'Pod łukiem',3.4],[79,1.15,1.7,'Przez bramę',3.4]];
  const a1=add(geo(w.przeszkody),m.bark,swiat),a2=add(listowie(w.listki),m.lis,swiat);a1.userData.moja=a2.userData.moja=1;
