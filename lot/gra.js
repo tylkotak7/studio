@@ -1,3 +1,25 @@
+// Tileable cloud density. Generate once, sample on the sky dome only.
+function chmury(T){
+ const n=512,data=new Uint8Array(n*n),field=new Float32Array(n*n);
+ let seed=8937;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
+ for(let k=4;k<=256;k*=2){
+  const grid=Float32Array.from({length:k*k},rand),amp=.57**Math.log2(k/4);
+  const smooth=t=>t*t*(3-2*t);
+  for(let y=0;y<n;y++){
+   const j=y*k/n|0,f=smooth(y*k/n-j),a=j*k,b=(j+1)%k*k;
+   for(let x=0;x<n;x++){
+    const i=x*k/n|0,l=(i+1)%k,g=smooth(x*k/n-i);
+    field[y*n+x]+=amp*((grid[a+i]*(1-g)+grid[a+l]*g)*(1-f)+(grid[b+i]*(1-g)+grid[b+l]*g)*f);
+   }
+  }
+ }
+ for(let i=0;i<data.length;i++)data[i]=Math.max(0,Math.min(255,123+field[i]*234));
+ const t=new T.DataTexture(data,n,n,T.RedFormat);
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;
+ t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.needsUpdate=true;
+ return t;
+}
 import {korona18,listki18} from './korona18.js';
 import {wypiek} from './wypiek.js';
 import {opad} from './skany.js';
@@ -200,7 +222,7 @@ async function start(){
  }
  cc=lf?mix(vec3(.85,.45,.06),jes>.5?vec3(.9,.25,.04):vec3(.4,.5,.06),s.x)*(.45+1.3*sv):vec3(1.9,1.45,.75);}`,
  fragmentShader:`uniform sampler2D tL;varying float a,ob,gt;varying vec3 cc;void main(){vec2 p=gl_PointCoord-.5;float k;if(ob<0.)k=smoothstep(.5,.15,length(p));else{float c=cos(ob*.6),s=sin(ob*.6);p=mat2(c,s,-s,c)*p;p.x/=.25+.75*abs(sin(ob));if(max(abs(p.x),abs(p.y))>.49)discard;vec4 t=texture2D(tL,(p+.5+vec2(mod(gt,2.),floor(gt*.5)))*.5);k=smoothstep(.3,.6,t.a);if(k<.02)discard;gl_FragColor=vec4(cc*(.30+.70*dot(t.rgb,vec3(.3,.6,.1))/.37),a*k);return;}if(k<.02)discard;gl_FragColor=vec4(cc,a*k);}`}));motes.frustumCulled=false;motes.renderOrder=6;scene.add(motes)}
- const sk=add(new T.SphereGeometry(100,24,16),mat(S.sky,{},{side:T.BackSide,depthWrite:false,depthFunc:T.LessEqualDepth}));sk.renderOrder=5;niebo=sk;
+ const sk=add(new T.SphereGeometry(100,24,16),mat(S.sky,{clouds:{value:chmury(T)}},{side:T.BackSide,depthWrite:false,depthFunc:T.LessEqualDepth}));sk.renderOrder=5;niebo=sk;
  {const g=new T.PlaneGeometry(60,7,120,28);g.rotateX(-Math.PI/2);m.rip={value:new T.Vector3(0,0,9)};woda=add(g,mat(S.water,{rip:m.rip}));woda.visible=false}
  wodne();m.woda3=tafla.material;m.lod=mat(S.lod,{tO:m.woda3.uniforms.tO,tm:m.woda3.uniforms.tm});
  zi=ZI.stworz({T,scene,U,S,mat});Object.assign(G.rek,zi.mod);
@@ -241,11 +263,13 @@ async function start(){
   }
   const forestDemo=new URLSearchParams(location.search).has('las');
   const runo=new URLSearchParams(location.search).has('runo');
-  if(runo||forestDemo||new URLSearchParams(location.search).has('korona')){
+  const secondTree=new URLSearchParams(location.search).get('runo')==='100';
+  const skyDemo=new URLSearchParams(location.search).has('niebo');
+  if(skyDemo||runo||forestDemo||new URLSearchParams(location.search).has('korona')){
    koniecWstepu();
    const back=document.createElement('a'),url=new URL(location.href);
    const macro=url.searchParams.has('liscie');
-   url.searchParams.delete('runo');url.searchParams.delete('las');url.searchParams.delete('korona');url.searchParams.delete('liscie');
+   url.searchParams.delete('niebo');url.searchParams.delete('runo');url.searchParams.delete('las');url.searchParams.delete('korona');url.searchParams.delete('liscie');
    back.href=url.href;back.textContent='Wróć do gry';back.id='back18';
    back.style.cssText='position:fixed;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10001;padding:10px 16px;color:white;background:#122919db;border-radius:20px;font:bold 14px system-ui;text-decoration:none';
    document.body.append(back);
@@ -262,8 +286,10 @@ async function start(){
     const dt=Math.max(0,(now-previous)/1000);previous=now;
     miernik?.(dt,false);t+=Math.min(.08,dt);U.time.value=t;
     const k=.5-.5*Math.cos(t*.32);
-    if(runo){
-     const {x,y:h,d}=gaj.firstWeb;
+    if(skyDemo){
+     GRA.rysuj(0,1.3,0,-.4+.9*k,3.8,-1.45,76);
+    }else if(runo){
+     const {x,y:h,d}=secondTree&&gaj.secondWeb?gaj.secondWeb:gaj.firstWeb;
      GRA.rysuj(x-.19+.39*k,h-.07+.12*k,1.09-d,x,h,-d,50);
     }else if(forestDemo){
      const delta=Math.min(.08,dt);
@@ -395,7 +421,7 @@ async function dolek(i){pw.stop(true);rep=null;st.mode='load';ready=false;jezLad
   }
   many(d.lb,m.card,first?a.filter(t=>t!==first):a,0,swiat);
  }many(d.d,m.bark,b,0,swiat);if(!zim)many(d.ld,m.card,b,0,swiat)});
- cienie(T,R,swiat,m,U);if(i===0)gaj=polana(T,S,U,swiat,w.las,cx,gz,trees,G.bladeMap,L,disc);
+ cienie(T,R,swiat,m,U);if(i===0)gaj=polana(T,S,U,swiat,w.las,cx,gz,trees,G.bladeMap,L,disc,m.bark);
  if(zim)G.sw.forEach((d,k)=>{const A=w.swierki.filter(t=>t[5]===k),bl=t=>Math.abs(t[0]-cx(-t[2]))<13.5&&-t[2]<L+16;many(d.p,m.swP,A.filter(bl),0,swiat);many(d.g,m.swG,A.filter(bl),0,swiat);many(d.d,m.swD,A.filter(t=>!bl(t)),0,swiat)});
  if(!zim){
   runo(w);
