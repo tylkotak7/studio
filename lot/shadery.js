@@ -256,7 +256,21 @@ export function gleba(T){
     ctx.beginPath();ctx.ellipse(X,Y+r*.23,r*1.14,b*1.12,a,0,Math.PI*2);
     ctx.fillStyle='rgba(41,25,15,.53)';ctx.fill();
     ctx.beginPath();ctx.ellipse(X,Y,r,b,a,0,Math.PI*2);
-    ctx.fillStyle=shade;ctx.fill();
+    // Irregular mineral faces, with a darker edge against the soil.
+    if(r>2.6){
+     const g=ctx.createLinearGradient(X-r*.54,Y-r*.7,X+r*.54,Y+r*.7);
+     g.addColorStop(0,'rgb('+(l+46)+','+(l+30)+','+(l+12)+')');
+     g.addColorStop(.42,shade);
+     g.addColorStop(1,'rgb('+l*.51+','+l*.43+','+l*.36+')');
+     ctx.beginPath();
+     for(let j=0;j<8;j++){
+      const angle=j*Math.PI/4,scale=.88+.12*Math.sin(i*17+j*31.7);
+      const dx=r*Math.cos(angle)*scale,dy=b*Math.sin(angle)*scale;
+      ctx.lineTo(X+dx*Math.cos(a)-dy*Math.sin(a),Y+dx*Math.sin(a)+dy*Math.cos(a));
+     }
+     ctx.closePath();ctx.fillStyle=g;
+    }else ctx.fillStyle=shade;
+    ctx.fill();
    }
   }
  }
@@ -289,7 +303,13 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
  vec3 dust=(earth*.76+fine*.24)*(.72+.47*trail+.21*patchy);
  // Na ścieżce liście dominują, gleba prześwituje w małych lukach.
  float litter=mix(leaves*.86,.74+.26*smoothstep(.22,.51,patchy),trail);
+ float bare=0.;
  if(gaj>.5){
+  // Use the existing samples to break up the trail, preserving leaf beds.
+  float wear=trail*(1.-smoothstep(.24,.62,patchy+.32*(earth.g-.12)+.14*nn));
+  bare=wear*(1.-moss);
+  litter*=1.-.83*bare;
+  dust*=vec3(1.17,1.12,1.04)*(.79+.38*patchy);
   vec3 autumn=texture2D(tOpad,rot/2.42).rgb;
   vec3 leaf=pow(autumn,vec3(2.05))*vec3(1.09,1.13,1.08);
   a=mix(a,leaf,.25+.56*smoothstep(.28,.65,patchy));
@@ -304,12 +324,18 @@ void main(){vec2 p=wp.xz;if(zima>.5){float d=length(wp-cam),e=mix(.012,.12,smoot
  float relief=dot(t,vec3(.45,.44,.11))+.13*patchy;
  float rut=0.;
  if(gaj>.5){
+  // Granular relief fades before it can shimmer in the distance.
+  float closeDetail=1.-smoothstep(1.4,5.8,d);
+  float grain=clamp((grit-.11)*3.,-.24,.34);
+  relief+=closeDetail*(.36+.56*bare)*grain;
+  t*=1.+grain*closeDetail*(.28+.46*bare);
+  t*=mix(vec3(1.),vec3(.62,.67,.71),bare*smoothstep(.08,.32,damp));
   float track=abs(p.x-cxf(-p.y)+.14*sin(p.y*.82)+.08*(patchy-.5));
   rut=(1.-smoothstep(.025,.19,abs(track-.46)))*smoothstep(.23,.68,damp+.29*patchy);
   rut+=.65*smoothstep(.55,.78,patchy)*trail;
   t*=mix(vec3(1.),vec3(.54,.49,.43),rut*.78);
  }
- vec3 n=bump(normalize(wn),wp,(relief*.013-.026*rut)*(1.-smoothstep(2.,11.,d)));
+ vec3 n=bump(normalize(wn),wp,(relief*.013-mix(.026,.011,bare)*rut)*(1.-smoothstep(2.,11.,d)));
  float sv=sunVis(wp);vec3 l=light(p);float nl=max(dot(n,sun),0.);
  vec3 base=vec3(.18,.20,.16)+l*.40;
  if(gaj>.5){
