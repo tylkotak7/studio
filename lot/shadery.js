@@ -48,6 +48,9 @@ vec3 pano(vec3 d,float lod){float lon=atan(d.x,abs(d.z)),lat=asin(clamp(d.y,-1.,
   // Limit correction to sight lines below the crown tops.
   float belt=(1.-smoothstep(.085,.38,d.y))*smoothstep(-.31,-.07,d.y);
   vec3 clear=pow(max(c,vec3(0.)),vec3(1.48,1.39,1.32))*vec3(.56,.71,.64);
+  // Keep the low woodland olive, with a cooler tint towards open sky.
+  float low=1.-smoothstep(-.035,.13,d.y);
+  clear=mix(clear,clear*vec3(.86,.76,.53)+vec3(.018,.021,.009),low);
   c=mix(c,clear,belt);
   return c*1.12+kolSun*(pow(s,8.)*.08+pow(s,50.)*.30)*(1.-.86*belt);
  }
@@ -57,7 +60,11 @@ const vec3 OGK=vec3(1.75,.70,.17);
 vec3 ogien(vec3 p){if(gG>.5){vec2 u=vec2((p.x+lsz)/(2.*lsz),(-p.z+12.)/ln);float q=textureLod(tOgn,clamp(u,vec2(.004),vec2(.996)),0.).g;return OGK*q*2.6*(.90+.10*sin(time*9.+p.x*.7+p.z*.5)*sin(time*13.7+p.z*.3));}
  float a=0.;for(int i=0;i<6;i++){vec3 d=ogn[i].xyz-p;float r2=dot(d,d);if(r2>210.)continue;float k=ogn[i].w/(1.+r2*.62)*(1.-r2/210.);if(dot(gN,gN)>.5)k*=.22+1.25*max(dot(gN,d)/sqrt(r2+.01),0.);a+=k;}return OGK*a;}
 vec3 nocne(vec3 c,vec3 p){float l=dot(c,vec3(.3,.55,.15));vec3 z=min(c,vec3(1.6));return mix(vec3(l),c,.66)*vec3(.125,.185,.32)+z*ogien(p);}
-vec3 fogged(vec3 c,vec3 wp){if(noc>.5)c=nocne(c,wp);vec3 v=wp-cam;float d=length(v);float f=1.-exp(-pow(d/(mgla*(1.+gaj*1.45)),1.75));return mix(c,pano(v/d,1.+2.*(1.-f)),f);}
+vec3 fogged(vec3 c,vec3 wp){if(noc>.5)c=nocne(c,wp);vec3 v=wp-cam;float d=length(v);float f=1.-exp(-pow(d/(mgla*(1.+gaj*1.45)),1.75));if(gaj>.5){
+   float farForest=smoothstep(14.,86.,d);
+   f=mix(f,1.,farForest*.87);
+  }
+  return mix(c,pano(v/d,1.+2.*(1.-f)),f);}
 uniform vec3 wake19;
 float podmuch(vec2 p){
  if(wake19.z>.5){
@@ -231,7 +238,12 @@ export function gleba(T){
  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;
  return tex;
 }
-export const ground={vert:COMMON+V+`void main(){vec3 p=position;p.z=p.z*pat+floor(cam.z/2.)*2.;p.x+=floor(cam.x/2.)*2.;p.y=gz(p.xz);wp=p;vec2 e=vec2(.15,0.);wn=normalize(vec3(gz(p.xz-e.xy)-gz(p.xz+e.xy),.3,gz(p.xz-e.yx)-gz(p.xz+e.yx)));vuv=p.xz;rnd=0.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+export const ground={vert:COMMON+V+`void main(){vec3 p=position;p.z=p.z*pat+floor(cam.z/2.)*2.;p.x+=floor(cam.x/2.)*2.;p.y=gz(p.xz);
+ if(gaj>.5){
+  float beyond=-p.z-(ln-34.);
+  p.y+=smoothstep(17.,41.,beyond)*(.68+.32*sin(p.x*.43+beyond*.1)+.21*sin(p.x*.94-beyond*.21));
+ }
+ wp=p;vec2 e=vec2(.15,0.);wn=normalize(vec3(gz(p.xz-e.xy)-gz(p.xz+e.xy),.3,gz(p.xz-e.yx)-gz(p.xz+e.yx)));vuv=p.xz;rnd=0.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
 frag:COMMON+BUMP+V+`uniform sampler2D tSoil,tMoss,tEarth,tOpad;uniform vec2 kosz;
 float slady(vec2 p){float y=-p.y,x=p.x-cxf(y),s=0.;for(int k=0;k<2;k++){float yy=y/.78+float(k)*.5,id=floor(yy);vec2 q=vec2(x-(k==0?.15:-.13)-(zh(vec2(id,float(k)))-.5)*.10,(fract(yy)-.5)*.78);q.x+=q.y*.12;s=max(s,smoothstep(1.,.55,length(q*vec2(8.2,3.6)+vec2(.25*sin(q.y*9.),0.))));}return s*smoothstep(3.,6.,y)*smoothstep(9.,7.,y)+s*smoothstep(110.,114.,y);}
 float rowek(vec2 p){vec2 d=bruz.zw-bruz.xy;float t=clamp(dot(p-bruz.xy,d)/max(dot(d,d),1e-4),0.,1.);float r=length(p-bruz.xy-d*t)+(zn(p*14.)-.5)*.05;float w=brs.x*(.75+.55*t);return brs.y*(smoothstep(w,w*.35,r)-.45*smoothstep(w*.55,0.,abs(r-w*1.25)));}
