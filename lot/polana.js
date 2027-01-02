@@ -87,6 +87,55 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
    }else leaf(p,rand()*6.28,rand()*.16-.15,.055+.115*u,[.25+u*.24,.085+rand()*.16,.024+rand()*.034]);
   }
  }
+ // A separate seed keeps the original trees and flower patches in place.
+ const priorSeed=seed;let microSeed=421;
+ const roll=()=>((microSeed=Math.imul(microSeed,1664525)+1013904223>>>0)/4294967296);
+ const silk=[],dust=[],ferns=[];
+ for(let d=9;d<length-4;d+=12+roll()*6){
+  const side=d===9?1:roll()<.5?-1:1;
+  const x=cx(d)+side*(d===9?1.52:1.55+roll()*.8),h=gz(x,d);
+  const local=(a,b,c=0)=>new V(x+a,h+b,-d+c);
+  const ground=(a,c)=>new V(x+a,gz(x+a,d-c)+.009,-d+c);
+  ferns.push([x-.38,d+.13],[x+.42,d-.16]);
+  // Two forked stems support a sloping orb web.
+  const size=.21+roll()*.07;
+  for(const sign of [-1,1]){
+   const fork=local(sign*size,.66);
+   stick(ground(sign*.36,0),fork,.018);
+   stick(fork,local(sign*size,1.08,-.035),.009);
+   const tip=local(sign*size,1.08,-.035);
+   stick(tip,local(sign*(size+.09),1.19,-.06),.005);
+   stick(tip,local(sign*(size-.04),1.16,.025),.004);
+   stick(fork,local(sign*.39,.86,.06),.007);
+  }
+  const hub=local(.014,.772,.008);
+  const nodes=Array.from({length:16},(_,i)=>{
+   const a=i*Math.PI/8;
+   return local(size*Math.cos(a),.78+.198*Math.sin(a),-.02*Math.sin(a));
+  });
+  const line=(a,b)=>silk.push(...a.toArray(),...b.toArray());
+  for(let i=0;i<16;i++){
+   const a=nodes[i],b=nodes[(i+1)%16];
+   line(hub,a);
+   if(i%4===2)line(a,local(Math.sign(a.x-x)*size,i<8?.984:.66,i<8?-.027:0));
+   for(let j=1;j<=9;j++){
+    const r=j/9;
+    const p=hub.clone().lerp(a,r),q=hub.clone().lerp(b,r);
+    const mid=p.clone().lerp(q,.5).lerp(hub,.04);mid.y-=.002;
+    line(p,mid);line(mid,q);
+   }
+  }
+  // Split deadwood with a pale, freshly snapped end.
+  for(let i=0;i<6;i++){
+   const a=roll()-.5,c=roll()*2-1;
+   const root=ground(a,c),joint=ground(a+.26,c+.12),tip=ground(a+.49,c+.17);
+   stick(root,joint,.021);stick(joint,tip,.014);
+   stick(joint,joint.clone().add(new V(.09,.083,-.085)),.008);
+   stick(tip,tip.clone().add(new V(.016,.006,.003)),.012);
+   wood.at(-1)[1].setRGB(.55,.32,.13);
+  }
+ }
+ seed=priorSeed;
  const geo=new T.BufferGeometry(),pos=[],uv=[],faces=[];
  for(let i=0;i<=6;i++){
   const t=i/6,r=.31;
@@ -184,51 +233,6 @@ export function polana(T,S,U,world,trees,cx,gz,models,bladeMap,length){
  const bells=naparstnice(T,S,U,world,cx,gz,length,rand);
  const scans=skany(T,S,U,world,cx,gz,length,pines,shadow);
  const litter=sciolka(T,S,U,world,cx,gz,length,rand);
- // A separate seed keeps the original trees and flower patches in place.
- let microSeed=421;
- const roll=()=>((microSeed=Math.imul(microSeed,1664525)+1013904223>>>0)/4294967296);
- const silk=[],dust=[],ferns=[];
- for(let d=9;d<length-4;d+=12+roll()*6){
-  const side=d===9?1:roll()<.5?-1:1;
-  const x=cx(d)+side*(d===9?1.52:1.55+roll()*.8),h=gz(x,d);
-  const local=(a,b,c=0)=>new V(x+a,h+b,-d+c);
-  const ground=(a,c)=>new V(x+a,gz(x+a,d-c)+.009,-d+c);
-  ferns.push([x-.38,d+.13],[x+.42,d-.16]);
-  // Two forked stems support a sloping orb web.
-  const size=.21+roll()*.07;
-  for(const sign of [-1,1]){
-   const fork=local(sign*size,.66);
-   stick(ground(sign*.36,0),fork,.018);
-   stick(fork,local(sign*size,1.08,-.035),.009);
-   stick(fork,local(sign*.39,.86,.06),.007);
-  }
-  const hub=local(.014,.772,.008);
-  const nodes=Array.from({length:16},(_,i)=>{
-   const a=i*Math.PI/8;
-   return local(size*Math.cos(a),.78+.198*Math.sin(a),-.02*Math.sin(a));
-  });
-  const line=(a,b)=>silk.push(...a.toArray(),...b.toArray());
-  for(let i=0;i<16;i++){
-   const a=nodes[i],b=nodes[(i+1)%16];
-   line(hub,a);
-   if(i%4===2)line(a,local(Math.sign(a.x-x)*size,i<8?.984:.66,i<8?-.02:0));
-   for(let j=1;j<=9;j++){
-    const r=j/9;
-    const p=hub.clone().lerp(a,r),q=hub.clone().lerp(b,r);
-    const mid=p.clone().lerp(q,.5).lerp(hub,.04);mid.y-=.002;
-    line(p,mid);line(mid,q);
-   }
-  }
-  // Split deadwood with a pale, freshly snapped end.
-  for(let i=0;i<6;i++){
-   const a=roll()-.5,c=roll()*2-1;
-   const root=ground(a,c),joint=ground(a+.26,c+.12),tip=ground(a+.49,c+.17);
-   stick(root,joint,.021);stick(joint,tip,.014);
-   stick(joint,joint.clone().add(new V(.09,.083,-.085)),.008);
-   stick(tip,tip.clone().add(new V(.016,.006,.003)),.012);
-   wood.at(-1)[1].setRGB(.55,.32,.13);
-  }
- }
  for(let i=0;i<length*8;i++){
   const d=roll()*length,x=cx(d)+(roll()-.5)*6;
   dust.push(x,gz(x,d)+.35+roll()*2.9,-d);
